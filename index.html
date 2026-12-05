@@ -22,13 +22,9 @@
   --lav:#C1B3E0; --lav-d:#9E8EC4; --lav-l:#ECE7F6;
   --moss:#B3CE95; --moss-d:#90AC72; --moss-l:#EBF2E0;
   --grey:#C3CACE; --grey-d:#A0A9AE; --grey-l:#EEF0F1;
-  --bottom-safe:max(18px,env(safe-area-inset-bottom));
+  --bottom-safe:max(14px,env(safe-area-inset-bottom));
 }
 @media (max-width:900px),(pointer:coarse),(hover:none){
-  :root{
-    /* Réserve basse sur mobile pour dégager totalement la bulle flottante Netlify (bas droite) */
-    --bottom-safe:calc(82px + env(safe-area-inset-bottom));
-  }
   .sheet-tall{max-height:92dvh}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -160,12 +156,16 @@ button{font-family:inherit;cursor:pointer}
 .drawer-body p{margin:0 0 8px}
 .drawer-ftr{display:flex;gap:8px;padding:12px 16px calc(var(--bottom-safe) + 8px);border-top:2px solid var(--line);background:#fff;flex-shrink:0}
 /* Bouton global discret Feedback (Bug / Suggestion) */
-.fab-feedback{position:fixed;right:10px;bottom:calc(var(--bottom-safe) + 8px);z-index:45;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:99px;background:rgba(65,80,90,.88);color:#fff;border:1.5px solid rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(0,0,0,.22);font:800 11.5px 'Nunito',sans-serif;backdrop-filter:blur(6px);transition:transform .12s,background .15s}
+.fab-feedback{position:fixed;right:10px;bottom:calc(var(--bottom-safe) + 4px);z-index:45;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;background:rgba(65,80,90,.86);color:#fff;border:1.5px solid rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(0,0,0,.2);font:800 11px 'Nunito',sans-serif;backdrop-filter:blur(6px);transition:transform .12s,background .15s}
 .fab-feedback:hover{background:var(--ink)}
 .fab-feedback:active{transform:scale(.96)}
 #modal-identity-admin-viewer.on ~ #fab-feedback,#modal-docs-strip.secure-strip.on ~ #fab-feedback{display:none!important}
 .fb-item{padding:9px 11px;border-radius:13px;background:#fff;border:1.5px solid var(--line);margin-top:7px;font-size:12px;line-height:1.4}
 .fb-item.resolved{opacity:.65;background:#FAF7F0}
+.fb-shots-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.fb-shot-thumb{position:relative;width:68px;height:68px;border-radius:10px;overflow:hidden;border:1.5px solid var(--line);background:#FAF7F0;cursor:pointer;flex-shrink:0}
+.fb-shot-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.fb-shot-del{position:absolute;top:2px;right:2px;width:20px;height:20px;border-radius:50%;border:none;background:rgba(45,55,65,.85);color:#fff;font:900 11px/1 'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;padding:0}
 .q-text{font-size:19px;line-height:1.3;font-weight:900;margin:10px 2px 14px}
 .dock{display:flex;gap:10px;padding-top:12px;border-top:2px solid var(--line);margin:0 -16px;padding-left:16px;padding-right:16px}
 .dock .btn-main{flex:1}
@@ -210,14 +210,14 @@ button{font-family:inherit;cursor:pointer}
 .dot8.part{background:var(--sand)}
 .dot8.done{background:var(--sage)}
 .code-tag{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--sky-l);border:1.5px solid var(--sky);color:var(--sky-d);font-weight:900;font-size:11.5px;letter-spacing:.06em;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
-.theme-strip{display:flex;gap:6px;overflow-x:auto;padding:2px 0 4px;flex-shrink:0}
-.theme-strip::-webkit-scrollbar{height:0}
-.t-pill{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:13px;border:2px solid var(--line);border-bottom-width:4px;background:#fff;font-weight:900;font-size:12px;color:var(--ink)}
+.theme-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:2px 0;flex-shrink:0}
+.t-pill{width:100%;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:#fff;font-weight:900;font-size:11.5px;color:var(--ink);white-space:nowrap}
 .t-pill.on{background:var(--cl);border-color:var(--cd);color:var(--ink)}
-.t-pill .st{width:8px;height:8px;border-radius:50%;background:#DDD6C6}
+.t-pill .st{width:8px;height:8px;border-radius:50%;background:#DDD6C6;flex-shrink:0}
 .t-pill .st.part{background:var(--sand-d)}
 .t-pill .st.done{background:var(--sage-d)}
-.admin-grid-wrap{flex:1;min-height:190px;display:flex;flex-direction:column;gap:8px}
+.admin-grid-wrap{display:flex;flex-direction:column;gap:8px}
+#ad-grid{flex:none;grid-template-rows:none;grid-auto-rows:42px;min-height:0}
 .banner-complete{padding:10px 12px;border-radius:16px;background:var(--sage-l);border:2px solid var(--sage);display:flex;flex-direction:column;gap:8px}
 .resume-box{padding:11px 13px;margin-bottom:12px;background:var(--sage-l);border:2px solid var(--sage);border-radius:16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
 .sheet-tall{max-height:90dvh;display:flex;flex-direction:column}
@@ -321,7 +321,7 @@ button{font-family:inherit;cursor:pointer}
 <section id="screen-portal" class="screen on">
   <div class="scroll">
     <div class="row" style="justify-content:space-between;align-items:center;margin-top:2px">
-      <span class="pill">🌿 Dojo Mental · v6.5.0</span>
+      <span class="pill">🌿 Dojo Mental · v6.6.0</span>
       <span id="portal-sync" class="sync-pill">⚡ Prêt</span>
     </div>
 
@@ -745,7 +745,19 @@ button{font-family:inherit;cursor:pointer}
         <span id="admin-fb-count" class="code-tag">0 ouvert</span>
       </div>
       <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35">
-        Bugs signalés et suggestions d'amélioration envoyés depuis l'application Web et mobile.
+        Bugs signalés et suggestions d'amélioration envoyés depuis l'application Web et mobile (avec captures jointes).
+      </div>
+      <div class="row" style="gap:5px;flex-wrap:wrap;margin-top:8px;justify-content:space-between">
+        <div class="pass-tabs" id="admin-fb-filters">
+          <button type="button" id="fb-flt-all" class="ptab on" onclick="setAdminFeedbackFilter('all')">Tous</button>
+          <button type="button" id="fb-flt-open" class="ptab" onclick="setAdminFeedbackFilter('open')">Ouverts</button>
+          <button type="button" id="fb-flt-resolved" class="ptab" onclick="setAdminFeedbackFilter('resolved')">Traités</button>
+        </div>
+        <div class="row" style="gap:5px;flex-wrap:wrap">
+          <button type="button" id="btn-fb-export-pdf" class="btn btn-sky btn-sm" style="padding:4px 9px;font-size:11px" onclick="exportAdminFeedbacksPdf()">📄 PDF</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="exportAdminFeedbacksJson()">📦 JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="copyAdminFeedbacksText()">📋 Copier</button>
+        </div>
       </div>
       <div id="admin-feedbacks-list" style="margin-top:6px"></div>
     </div>
@@ -797,6 +809,9 @@ button{font-family:inherit;cursor:pointer}
     </div>
   </div>
 
+  <!-- Corps unifié scrollable sur mobile & desktop (évite tout écrasement du bilan questions) -->
+  <div id="ad-main-scroll" class="scroll" style="display:flex;flex-direction:column;gap:8px;padding-bottom:64px">
+
   <!-- Bandeau Identité / Âge / Sexe / Catégorie & Poids -->
   <div id="ad-demo-bar" class="demo-bar">
     <div id="ad-demo-pills" class="demo-pills" style="flex:1;min-width:0"></div>
@@ -840,8 +855,8 @@ button{font-family:inherit;cursor:pointer}
   </div>
 
   <!-- Panneau Quiz & Passages -->
-  <div id="ad-pane-quiz" class="scroll" style="display:flex;flex-direction:column;gap:7px">
-    <!-- Sélecteur des 8 thèmes -->
+  <div id="ad-pane-quiz" style="display:flex;flex-direction:column;gap:7px">
+    <!-- Sélecteur des 8 thèmes (grille 4 colonnes, tous visibles d'un seul regard) -->
     <div id="ad-theme-strip" class="theme-strip" role="tablist" aria-label="Choisir un thème"></div>
 
     <!-- Barre de contrôle des passages & déblocage -->
@@ -874,13 +889,13 @@ button{font-family:inherit;cursor:pointer}
       </div>
       <div id="ad-counters" class="counters"></div>
       <div id="ad-vakog-chart" style="display:none"></div>
-      <div id="ad-grid" class="grid" style="min-height:195px"></div>
+      <div id="ad-grid" class="grid"></div>
       <div id="ad-dual-list" style="display:none"></div>
     </div>
   </div>
 
   <!-- Panneau Documents (Licences + Pièce d'identité lecture seule) & Profil Judo -->
-  <div id="ad-pane-judo" class="scroll" style="display:none">
+  <div id="ad-pane-judo" style="display:none">
     <div class="card" style="padding:14px 16px;margin-bottom:10px">
       <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:4px">
         <b style="font-size:13.5px;color:var(--lav-d)">📂 Attestations de licence &amp; Identité</b>
@@ -903,7 +918,7 @@ button{font-family:inherit;cursor:pointer}
   </div>
 
   <!-- Panneau Consignes Chaise & Notes Privées Enseignant -->
-  <div id="ad-pane-notes" class="scroll" style="display:none">
+  <div id="ad-pane-notes" style="display:none">
     <div class="card" style="padding:14px 16px">
       <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:4px">
         <b style="font-size:13.5px;color:var(--sage-d)">🪑 Consignes Chaise &amp; Notes Enseignant</b>
@@ -961,6 +976,7 @@ button{font-family:inherit;cursor:pointer}
       </form>
     </div>
   </div>
+  </div><!-- /#ad-main-scroll -->
 </section>
 
 <!-- ADMIN : COMPARATEUR & SUGGESTIONS DE BINÔMES -->
@@ -1324,14 +1340,10 @@ button{font-family:inherit;cursor:pointer}
   <div id="idv-body" class="secure-viewport" oncontextmenu="return false;"></div>
 </div>
 
-<!-- MODALE FRISE HORIZONTALE CONTINUE DES 3 DOCUMENTS (UTILISATEUR / ADMIN / PROFESSEUR — 1 CLIC) -->
+<!-- MODALE FRISE HORIZONTALE CONTINUE DES DOCUMENTS IMPORTÉS (UTILISATEUR / ADMIN / PROFESSEUR — 1 CLIC) -->
 <div id="modal-docs-strip" class="modal-full" oncontextmenu="if(this.classList.contains('secure-strip'))return false;" ondragstart="if(this.classList.contains('secure-strip'))return false;">
   <div class="viewer-bar">
-    <div class="row" style="gap:5px;flex-wrap:wrap">
-      <button type="button" class="viewer-btn" onclick="scrollStripToCol(0)">🪪 Identité</button>
-      <button type="button" class="viewer-btn" onclick="scrollStripToCol(1)">📄 2025-2026</button>
-      <button type="button" class="viewer-btn" onclick="scrollStripToCol(2)">📄 2026-2027</button>
-    </div>
+    <div id="strip-nav-btns" class="row" style="gap:5px;flex-wrap:wrap"></div>
     <div class="row" style="gap:5px">
       <button type="button" class="viewer-btn" onclick="zoomDocsStrip(-0.2)" aria-label="Dézoomer">−</button>
       <button type="button" id="strip-zoom-lbl" class="viewer-btn" onclick="resetDocsStripZoom()">100%</button>
@@ -1442,27 +1454,47 @@ button{font-family:inherit;cursor:pointer}
   <span>💬</span><span>Retour / Bug</span>
 </button>
 
-<!-- MODALE FEEDBACK GLOBAL (BUG / SUGGESTION) -->
+<!-- MODALE FEEDBACK GLOBAL (BUG / SUGGESTION + CAPTURES D'ÉCRAN) -->
 <div id="modal-feedback" class="modal" onclick="closeModal('modal-feedback')">
-  <div class="sheet" onclick="event.stopPropagation()">
-    <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px">
+  <div class="sheet sheet-tall" onclick="event.stopPropagation()">
+    <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px;flex-shrink:0">
       <div style="font-size:16.5px;font-weight:900">💬 Signaler une erreur / Suggestion</div>
       <button type="button" class="x" onclick="closeModal('modal-feedback')" aria-label="Fermer">✕</button>
     </div>
-    <form onsubmit="submitFeedback(event)">
+    <form class="scroll" style="padding:2px" onsubmit="submitFeedback(event)">
       <div class="seg" role="tablist" style="margin-bottom:10px">
         <button type="button" id="fb-type-bug" class="on" onclick="selectFeedbackType('bug')">🐛 Signaler une erreur</button>
         <button type="button" id="fb-type-suggestion" onclick="selectFeedbackType('suggestion')">💡 Suggestion d'amélioration</button>
       </div>
       <label class="field-lbl" for="fb-message" style="margin-top:4px">Votre message</label>
       <textarea id="fb-message" class="textarea" rows="4" maxlength="1500" placeholder="Décrivez le bug rencontré ou votre idée d'amélioration…" required></textarea>
-      <div id="fb-ctx-info" style="font-size:11px;font-weight:700;color:var(--muted);margin-top:5px"></div>
+      <div style="margin-top:10px">
+        <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
+          <span class="field-lbl" style="margin:0">📷 Captures d'écran (optionnel · max 3)</span>
+          <button type="button" id="fb-btn-add-shot" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="triggerFeedbackScreenshotPick()">+ Ajouter un screen</button>
+        </div>
+        <div style="font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px">Astuce : vous pouvez aussi coller une capture (Ctrl+V) directement ici.</div>
+        <input id="fb-shot-input" type="file" accept="image/png,image/jpeg,image/webp,image/*" multiple style="display:none" onchange="handleFeedbackScreenshotsSelected(this)">
+        <div id="fb-shots-preview" class="fb-shots-grid"></div>
+      </div>
+      <div id="fb-ctx-info" style="font-size:11px;font-weight:700;color:var(--muted);margin-top:8px"></div>
       <div id="fb-err" class="err-msg" role="alert"></div>
       <div class="row" style="gap:8px;margin-top:12px">
         <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-feedback')">Annuler</button>
         <button id="fb-btn-submit" type="submit" class="btn btn-main btn-sm" style="flex:1">📨 Envoyer mon retour</button>
       </div>
     </form>
+  </div>
+</div>
+
+<!-- MODALE APERÇU PLEIN ÉCRAN CAPTURE FEEDBACK (ADMIN) -->
+<div id="modal-fb-image" class="modal-full" onclick="closeFeedbackImageModal()">
+  <div class="viewer-bar" onclick="event.stopPropagation()">
+    <span id="fb-img-title" class="truncate" style="font-weight:900;font-size:13px">📷 Capture d'écran</span>
+    <button type="button" class="viewer-btn on" onclick="closeFeedbackImageModal()">✕ Fermer</button>
+  </div>
+  <div class="secure-viewport" style="user-select:auto;-webkit-user-select:auto" onclick="event.stopPropagation()">
+    <img id="fb-img-full" alt="Capture d'écran" style="max-width:100%;max-height:82dvh;border-radius:12px;box-shadow:0 8px 28px rgba(0,0,0,.45)">
   </div>
 </div>
 
@@ -1518,7 +1550,7 @@ const firebaseConfig = {
   measurementId: "G-PZLV9KXFSD"
 };
 
-const APP_VERSION = "6.5.0";
+const APP_VERSION = "6.6.0";
 const CGU_VERSION = "1.0";
 const CGU_STORAGE_KEY = "dojo_mental_cgu_v1";
 const THEME1_DUAL_IDS = new Set(["q1", "f1"]);
@@ -2885,9 +2917,17 @@ function normalizeDocumentsMeta(raw) {
   });
   return out;
 }
-function hasAllThreeDocs(meta) {
+function getAvailableDocKeys(meta, opts = {}) {
   const m = normalizeDocumentsMeta(meta);
-  return !!(m.identity && m.license_2025_2026 && m.license_2026_2027);
+  const hasId = opts.hasIdentity !== undefined ? !!opts.hasIdentity : !!m.identity;
+  const out = [];
+  if (hasId) out.push("identity");
+  if (m.license_2025_2026) out.push("license_2025_2026");
+  if (m.license_2026_2027) out.push("license_2026_2027");
+  return out;
+}
+function hasAllThreeDocs(meta) {
+  return getAvailableDocKeys(meta).length === 3;
 }
 function saveLocalAthlete(id, data) {
   if (!id) return;
@@ -6991,9 +7031,10 @@ function renderUserDocsSection() {
     </div>`;
   }).join("");
 
-  const stripBtn = hasAllThreeDocs(meta)
-    ? `<button type="button" class="btn btn-main doc-btn-strip" onclick="openUserDocsStripModal()">🗂️ Voir mes 3 documents côte à côte (Frise horizontale)</button>`
-    : `<div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--muted)">💡 Importe tes 2 licences + ta pièce d'identité pour débloquer la <b>frise horizontale unifiée en 1 clic</b>.</div>`;
+  const availKeys = getAvailableDocKeys(meta);
+  const stripBtn = availKeys.length > 0
+    ? `<button type="button" class="btn btn-main doc-btn-strip" onclick="openUserDocsStripModal()">🗂️ Voir mes documents côte à côte (${availKeys.length}/3)</button>`
+    : `<div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--muted)">💡 Importe au moins 1 document (licence ou pièce d'identité) pour ouvrir la <b>frise horizontale unifiée en 1 clic</b>.</div>`;
   wrap.innerHTML = rows + stripBtn;
 }
 
@@ -7033,9 +7074,11 @@ function renderAdminDocsSection(ath) {
     </div>
   </div>`;
 
-  const stripBtn = hasAllThreeDocs(meta)
-    ? `<button type="button" class="btn btn-main doc-btn-strip" onclick="openDocsStripModal('admin')">🗂️ Voir les 3 documents côte à côte (Identité filigranée)</button>`
-    : `<div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--muted)">💡 Dès que les 2 licences et la pièce d'identité sont présentes, la <b>frise horizontale unifiée (avec filigrane)</b> est accessible ici en 1 clic.</div>`;
+  const availKeys = getAvailableDocKeys(meta);
+  const idSuffix = availKeys.includes("identity") ? " · Identité filigranée" : "";
+  const stripBtn = availKeys.length > 0
+    ? `<button type="button" class="btn btn-main doc-btn-strip" onclick="openDocsStripModal('admin')">🗂️ Voir les documents importés côte à côte (${availKeys.length}/3${idSuffix})</button>`
+    : `<div style="margin-top:8px;font-size:11px;font-weight:700;color:var(--muted)">💡 Dès qu'au moins 1 document est importé par l'adhérent, la <b>frise horizontale unifiée</b> s'affiche ici en 1 clic.</div>`;
 
   wrap.innerHTML = licRows + idRow + stripBtn;
 }
@@ -7506,16 +7549,18 @@ async function openDocsStripModal(scope = "athlete") {
     : mode === "prof"
       ? (profAthletes[athleteId]?.documentsMeta || {})
       : normalizeDocumentsMeta(state.documentsMeta);
-  const ready = mode === "prof"
-    ? !!(profAthletes[athleteId]?.hasIdentity && athMeta.license_2025_2026 && athMeta.license_2026_2027)
-    : hasAllThreeDocs(athMeta);
+  const availKeys = mode === "prof"
+    ? getAvailableDocKeys(athMeta, { hasIdentity: !!profAthletes[athleteId]?.hasIdentity })
+    : getAvailableDocKeys(athMeta);
 
-  if (!athleteId || !ready) {
-    toast("Les 2 licences et la pièce d'identité doivent être présentes pour ouvrir la frise unifiée.");
+  if (!athleteId || availKeys.length === 0) {
+    toast("Aucun document importé pour cet adhérent.");
     return;
   }
 
   const isStaff = mode === "admin" || mode === "prof";
+  const includesIdentity = availKeys.includes("identity");
+  const secureMode = isStaff && includesIdentity;
   const watermarkText = mode === "admin"
     ? `CONSULTATION ADMIN UNIQUEMENT · ${new Date().toLocaleDateString("fr-FR")}`
     : mode === "prof"
@@ -7523,31 +7568,44 @@ async function openDocsStripModal(scope = "athlete") {
       : "";
 
   const modalEl = $("modal-docs-strip");
-  modalEl.classList.toggle("secure-strip", isStaff);
-  if ($("strip-secure-banner")) $("strip-secure-banner").style.display = isStaff ? "block" : "none";
-  if (isStaff) {
+  modalEl.classList.toggle("secure-strip", secureMode);
+  if ($("strip-secure-banner")) $("strip-secure-banner").style.display = secureMode ? "block" : "none";
+  if (secureMode) {
     secureIdentityActive = true;
     window.addEventListener("keydown", secureIdentityKeyGuard, true);
+  }
+
+  const navBtns = $("strip-nav-btns");
+  if (navBtns) {
+    navBtns.innerHTML = availKeys.map((k, idx) => {
+      const lbl = k === "identity" ? "🪪 Identité" : k === "license_2025_2026" ? "📄 2025-2026" : "📄 2026-2027";
+      return `<button type="button" class="viewer-btn" onclick="scrollStripToCol(${idx})">${lbl}</button>`;
+    }).join("");
   }
 
   stripState.scale = 1;
   stripState.scope = mode;
   stripState.identityWatermark = watermarkText;
   $("strip-zoom-lbl").textContent = "100%";
-  $("strip-track").innerHTML = `<div style="color:#fff;font-weight:800;padding:48px 24px">⏳ Préparation de la frise horizontale (3 documents)…</div>`;
+  $("strip-track").innerHTML = `<div style="color:#fff;font-weight:800;padding:48px 24px">⏳ Préparation de la frise horizontale (${availKeys.length} document${availKeys.length > 1 ? "s" : ""})…</div>`;
   openModal("modal-docs-strip");
   try {
-    const order = ["identity", "license_2025_2026", "license_2026_2027"];
-    const fetched = await Promise.all(order.map(async k => {
+    const fetched = await Promise.all(availKeys.map(async k => {
       const d = await fetchAthleteDocument(athleteId, k);
       if (!d) return null;
       const prepared = await prepareDocRenderSource(d.bytes, d.mimeType);
       return { key: k, def: DOC_DEFS[k], ...d, pdfDoc: prepared.pdfDoc, imgEl: prepared.imgEl };
     }));
     stripState.docs = fetched.filter(Boolean);
-    if (stripState.docs.length < 3) {
-      $("strip-track").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:40px">Un des 3 documents est manquant.</div>`;
+    if (!stripState.docs.length) {
+      $("strip-track").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:40px">Aucun document disponible à l'affichage.</div>`;
       return;
+    }
+    if (navBtns) {
+      navBtns.innerHTML = stripState.docs.map((item, idx) => {
+        const lbl = item.key === "identity" ? "🪪 Identité" : item.key === "license_2025_2026" ? "📄 2025-2026" : "📄 2026-2027";
+        return `<button type="button" class="viewer-btn" onclick="scrollStripToCol(${idx})">${lbl}</button>`;
+      }).join("");
     }
     await renderDocsStrip();
     attachStripPinchHandlers();
@@ -8682,8 +8740,10 @@ function renderProfAthleteDetail() {
       <div class="row" style="gap:5px;flex-shrink:0">${actions}</div>
     </div>`;
   }).join("");
-  const profStripBtn = (ath.hasIdentity && meta.license_2025_2026 && meta.license_2026_2027)
-    ? `<button type="button" class="btn btn-main doc-btn-strip" onclick="openDocsStripModal('prof')">🗂️ Voir les 3 documents côte à côte (Identité filigranée)</button>`
+  const profAvail = getAvailableDocKeys(meta, { hasIdentity: !!ath.hasIdentity });
+  const profIdSuffix = profAvail.includes("identity") ? " · Identité filigranée" : "";
+  const profStripBtn = profAvail.length > 0
+    ? `<button type="button" class="btn btn-main doc-btn-strip" onclick="openDocsStripModal('prof')">🗂️ Voir les documents importés côte à côte (${profAvail.length}/3${profIdSuffix})</button>`
     : "";
   $("pf-docs-list").innerHTML = licHtml + profStripBtn;
 }
@@ -9811,10 +9871,13 @@ async function toggleAthleteProfAssignment(profId) {
   }
 }
 
-/* ---------- 2. Bouton global Feedback (Bug / Suggestion) + Vue Admin ---------- */
+/* ---------- 2. Bouton global Feedback (Bug / Suggestion + Captures + Export Admin) ---------- */
+const MAX_FEEDBACK_SHOTS = 3;
 let feedbackDraftType = "bug";
+let feedbackDraftShots = [];
 let adminFeedbacksUnsub = null;
 let adminFeedbacksList = [];
+let adminFeedbackFilter = "all";
 
 function detectCurrentWebContext() {
   const activeScreen = document.querySelector(".screen.on")?.id || "screen-portal";
@@ -9842,8 +9905,122 @@ function selectFeedbackType(t) {
   if ($("fb-type-suggestion")) $("fb-type-suggestion").classList.toggle("on", feedbackDraftType === "suggestion");
 }
 
+function renderFeedbackDraftShots() {
+  const wrap = $("fb-shots-preview");
+  const btn = $("fb-btn-add-shot");
+  if (btn) {
+    btn.textContent = `+ Ajouter un screen (${feedbackDraftShots.length}/${MAX_FEEDBACK_SHOTS})`;
+    btn.disabled = feedbackDraftShots.length >= MAX_FEEDBACK_SHOTS;
+  }
+  if (!wrap) return;
+  if (!feedbackDraftShots.length) {
+    wrap.innerHTML = "";
+    return;
+  }
+  wrap.innerHTML = feedbackDraftShots.map((s, idx) => `
+    <div class="fb-shot-thumb" title="${esc(s.name)}">
+      <img src="data:${esc(s.mimeType || "image/jpeg")};base64,${s.dataBase64}" alt="Capture ${idx + 1}">
+      <button type="button" class="fb-shot-del" onclick="removeFeedbackScreenshot(${idx})" aria-label="Retirer">✕</button>
+    </div>
+  `).join("");
+}
+
+function removeFeedbackScreenshot(idx) {
+  feedbackDraftShots.splice(idx, 1);
+  renderFeedbackDraftShots();
+}
+
+function triggerFeedbackScreenshotPick() {
+  if (feedbackDraftShots.length >= MAX_FEEDBACK_SHOTS) {
+    toast(`Maximum ${MAX_FEEDBACK_SHOTS} captures par retour.`);
+    return;
+  }
+  const inp = $("fb-shot-input");
+  if (inp) { inp.value = ""; inp.click(); }
+}
+
+function compressFeedbackImageFile(file) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Lecture de l'image impossible."));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => reject(new Error("Format d'image non pris en charge."));
+      img.onload = () => {
+        const maxSide = 1200;
+        let w = img.naturalWidth || img.width;
+        let h = img.naturalHeight || img.height;
+        if (w > maxSide || h > maxSide) {
+          const sc = maxSide / Math.max(w, h);
+          w = Math.max(1, Math.round(w * sc));
+          h = Math.max(1, Math.round(h * sc));
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        let q = 0.72;
+        let dataUrl = canvas.toDataURL("image/jpeg", q);
+        while (dataUrl.length > 240000 && q > 0.36) {
+          q -= 0.12;
+          dataUrl = canvas.toDataURL("image/jpeg", q);
+        }
+        const b64 = dataUrl.split(",")[1] || "";
+        resolve({
+          name: (file.name || `capture_${Date.now()}.jpg`).replace(/\.[^.]+$/, "") + ".jpg",
+          mimeType: "image/jpeg",
+          size: Math.round((b64.length * 3) / 4),
+          dataBase64: b64
+        });
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
+async function addFeedbackImageFiles(fileList) {
+  const files = Array.from(fileList || []).filter(f => f && String(f.type || "").startsWith("image/"));
+  if (!files.length) return;
+  showErr("fb-err", "");
+  for (const file of files) {
+    if (feedbackDraftShots.length >= MAX_FEEDBACK_SHOTS) {
+      toast(`Limite atteinte (${MAX_FEEDBACK_SHOTS} captures max).`);
+      break;
+    }
+    try {
+      const compressed = await compressFeedbackImageFile(file);
+      if (compressed.dataBase64) feedbackDraftShots.push(compressed);
+    } catch (err) {
+      showErr("fb-err", err?.message || "Impossible de traiter cette image.");
+    }
+  }
+  renderFeedbackDraftShots();
+}
+
+async function handleFeedbackScreenshotsSelected(input) {
+  await addFeedbackImageFiles(input?.files);
+  if (input) input.value = "";
+}
+
+document.addEventListener("paste", e => {
+  const modal = $("modal-feedback");
+  if (!modal || !modal.classList.contains("on")) return;
+  const items = Array.from(e.clipboardData?.items || []);
+  const imgFiles = items.filter(it => it.type && it.type.startsWith("image/")).map(it => it.getAsFile()).filter(Boolean);
+  if (imgFiles.length) {
+    e.preventDefault();
+    addFeedbackImageFiles(imgFiles);
+  }
+});
+
 function openFeedbackModal() {
   selectFeedbackType("bug");
+  feedbackDraftShots = [];
+  renderFeedbackDraftShots();
   if ($("fb-message")) $("fb-message").value = "";
   showErr("fb-err", "");
   const ctx = detectCurrentWebContext();
@@ -9873,7 +10050,7 @@ async function submitFeedback(e) {
     }
     const ctx = detectCurrentWebContext();
     const fbId = `fb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    await withTimeout(fsApi.setDoc(fsApi.doc(db, "feedbacks", fbId), {
+    const payload = {
       type: feedbackDraftType,
       message: msg,
       role: ctx.role,
@@ -9884,7 +10061,13 @@ async function submitFeedback(e) {
       app_version: APP_VERSION,
       status: "open",
       created_at: nowISO()
-    }), 10000);
+    };
+    if (feedbackDraftShots.length) {
+      payload.screenshots = feedbackDraftShots.slice(0, MAX_FEEDBACK_SHOTS);
+    }
+    await withTimeout(fsApi.setDoc(fsApi.doc(db, "feedbacks", fbId), payload), 12000);
+    feedbackDraftShots = [];
+    renderFeedbackDraftShots();
     closeModal("modal-feedback");
     toast(feedbackDraftType === "bug" ? "✅ Erreur signalée, merci !" : "💡 Suggestion envoyée, merci !");
   } catch (err) {
@@ -9917,32 +10100,229 @@ function startAdminFeedbacksRealtime() {
   } catch (_) {}
 }
 
+function setAdminFeedbackFilter(flt) {
+  adminFeedbackFilter = flt === "open" || flt === "resolved" ? flt : "all";
+  ["all", "open", "resolved"].forEach(k => {
+    const b = $(`fb-flt-${k}`);
+    if (b) b.classList.toggle("on", adminFeedbackFilter === k);
+  });
+  renderAdminFeedbacks();
+}
+
+function getFilteredAdminFeedbacks() {
+  if (adminFeedbackFilter === "open") return adminFeedbacksList.filter(f => f.status !== "resolved");
+  if (adminFeedbackFilter === "resolved") return adminFeedbacksList.filter(f => f.status === "resolved");
+  return adminFeedbacksList;
+}
+
+function openFeedbackImageModal(fbId, shotIdx) {
+  const item = adminFeedbacksList.find(f => f.id === fbId);
+  const shot = item && Array.isArray(item.screenshots) ? item.screenshots[shotIdx] : null;
+  if (!shot || !shot.dataBase64) return;
+  if ($("fb-img-title")) $("fb-img-title").textContent = `📷 ${shot.name || `Capture ${shotIdx + 1}`}`;
+  if ($("fb-img-full")) $("fb-img-full").src = `data:${shot.mimeType || "image/jpeg"};base64,${shot.dataBase64}`;
+  openModal("modal-fb-image");
+}
+
+function closeFeedbackImageModal() {
+  closeModal("modal-fb-image");
+  if ($("fb-img-full")) $("fb-img-full").src = "";
+}
+
 function renderAdminFeedbacks() {
   const listEl = $("admin-feedbacks-list");
   const cntEl = $("admin-fb-count");
   if (!listEl) return;
   const openCount = adminFeedbacksList.filter(f => f.status !== "resolved").length;
   if (cntEl) cntEl.textContent = `${openCount} ouvert${openCount > 1 ? "s" : ""}`;
-  if (!adminFeedbacksList.length) {
-    listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);font-weight:700;padding:4px 0">Aucun retour utilisateur reçu pour le moment.</div>`;
+  const filtered = getFilteredAdminFeedbacks();
+  if (!filtered.length) {
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);font-weight:700;padding:4px 0">${adminFeedbacksList.length ? "Aucun retour dans ce filtre." : "Aucun retour utilisateur reçu pour le moment."}</div>`;
     return;
   }
-  listEl.innerHTML = adminFeedbacksList.slice(0, 20).map(f => {
+  listEl.innerHTML = filtered.slice(0, 30).map(f => {
     const isResolved = f.status === "resolved";
     const icon = f.type === "suggestion" ? "💡 Suggestion" : "🐛 Erreur";
     const dt = f.created_at ? formatShortDate(f.created_at) : "";
+    const shots = Array.isArray(f.screenshots) ? f.screenshots.filter(s => s && s.dataBase64) : [];
+    const shotsHtml = shots.length
+      ? `<div class="fb-shots-grid">${shots.map((s, sIdx) => `
+          <div class="fb-shot-thumb" onclick="openFeedbackImageModal('${esc(f.id)}', ${sIdx})" title="Agrandir la capture ${sIdx + 1}">
+            <img src="data:${esc(s.mimeType || "image/jpeg")};base64,${s.dataBase64}" alt="Capture ${sIdx + 1}">
+          </div>`).join("")}</div>`
+      : "";
     return `<div class="fb-item ${isResolved ? "resolved" : ""}">
       <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
         <b>${icon} · ${esc(f.user_name || f.role || "Utilisateur")}</b>
         <span style="font-size:10.5px;color:var(--muted);font-weight:800">${esc(f.platform || "")} · ${esc(dt)}</span>
       </div>
       <div style="margin-top:4px;white-space:pre-line">${esc(f.message || "")}</div>
+      ${shotsHtml}
       <div class="row" style="justify-content:space-between;gap:6px;margin-top:6px;flex-wrap:wrap">
-        <span style="font-size:10.5px;color:var(--muted);font-weight:700" class="truncate">📍 ${esc(f.current_view || "")}</span>
+        <span style="font-size:10.5px;color:var(--muted);font-weight:700" class="truncate">📍 ${esc(f.current_view || "")}${shots.length ? ` · 📷 ${shots.length}` : ""}</span>
         <button type="button" class="btn ${isResolved ? "btn-ghost" : "btn-main"} btn-sm" style="padding:3px 8px;font-size:10.5px" onclick="toggleFeedbackResolved('${esc(f.id)}')">${isResolved ? "↺ Rouvrir" : "✓ Traité"}</button>
       </div>
     </div>`;
   }).join("");
+}
+
+function buildAdminFeedbacksTextReport(items) {
+  const fltLbl = adminFeedbackFilter === "open" ? "Ouverts uniquement" : adminFeedbackFilter === "resolved" ? "Traités uniquement" : "Tous";
+  const bugs = items.filter(f => f.type !== "suggestion").length;
+  const sugg = items.filter(f => f.type === "suggestion").length;
+  const lines = [
+    "============================================================",
+    "DOJO MENTAL — EXPORT DES RETOURS & SIGNALEMENTS",
+    `Date d'export : ${new Date().toLocaleString("fr-FR")}`,
+    `Filtre : ${fltLbl} · Total : ${items.length} (${bugs} erreur(s), ${sugg} suggestion(s))`,
+    "============================================================",
+    ""
+  ];
+  items.forEach((f, idx) => {
+    const kind = f.type === "suggestion" ? "SUGGESTION" : "ERREUR";
+    const st = f.status === "resolved" ? "TRAITE" : "OUVERT";
+    const shotsCount = Array.isArray(f.screenshots) ? f.screenshots.filter(s => s && s.dataBase64).length : 0;
+    lines.push(`#${idx + 1} [${kind} · ${st}] — ${f.user_name || f.role || "Utilisateur"} (${f.role || "?"})`);
+    lines.push(`Date : ${f.created_at ? formatShortDate(f.created_at) : "-"} · Plateforme : ${f.platform || "-"} · Version : ${f.app_version || "-"}`);
+    if (f.current_view) lines.push(`Vue : ${f.current_view}`);
+    if (shotsCount) lines.push(`Captures jointes : ${shotsCount}`);
+    lines.push(`Message :\n${f.message || ""}`);
+    lines.push("------------------------------------------------------------");
+  });
+  return lines.join("\n");
+}
+
+function copyAdminFeedbacksText() {
+  const items = getFilteredAdminFeedbacks();
+  if (!items.length) { toast("Aucun retour à copier."); return; }
+  const txt = buildAdminFeedbacksTextReport(items);
+  navigator.clipboard?.writeText(txt)
+    .then(() => toast(`📋 ${items.length} retour${items.length > 1 ? "s" : ""} copié${items.length > 1 ? "s" : ""} !`))
+    .catch(() => toast("Copie impossible dans ce navigateur."));
+}
+
+function exportAdminFeedbacksJson() {
+  const items = getFilteredAdminFeedbacks();
+  if (!items.length) { toast("Aucun retour à exporter."); return; }
+  const payload = {
+    exported_at: nowISO(),
+    app_version: APP_VERSION,
+    platform: "web",
+    filter: adminFeedbackFilter,
+    count: items.length,
+    feedbacks: items
+  };
+  const datePart = new Date().toISOString().slice(0, 10);
+  const fileName = `dojo-mental-retours-${datePart}.json`;
+  const bytes = new TextEncoder().encode(JSON.stringify(payload, null, 2));
+  triggerBytesDownload(bytes, "application/json;charset=utf-8", fileName);
+  toast(`📦 Export JSON téléchargé : ${fileName}`);
+}
+
+async function exportAdminFeedbacksPdf() {
+  const items = getFilteredAdminFeedbacks();
+  if (!items.length) { toast("Aucun retour à exporter en PDF."); return; }
+  const btn = $("btn-fb-export-pdf");
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ PDF…"; }
+  try {
+    const PDFLib = await loadPdfLib();
+    const { PDFDocument, StandardFonts, rgb } = PDFLib;
+    const pdfDoc = await PDFDocument.create();
+    const fontReg = await pdfDoc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await pdfDoc.embedFont(StandardFonts.HelveticaBold);
+    const W = 595.28, H = 841.89, M = 36;
+    const C_INK = rgb(0.25, 0.31, 0.35);
+    const C_MUTED = rgb(0.45, 0.50, 0.53);
+    const C_LINE = rgb(0.86, 0.83, 0.77);
+    const C_ROSE = rgb(0.75, 0.34, 0.30);
+    const C_SKY = rgb(0.32, 0.52, 0.66);
+    const C_SAGE = rgb(0.38, 0.58, 0.49);
+
+    let page = pdfDoc.addPage([W, H]);
+    let y = H - 72;
+
+    const ensureSpace = needed => {
+      if (y - needed < 44) {
+        page = pdfDoc.addPage([W, H]);
+        y = H - 72;
+      }
+    };
+
+    // Résumé en tête
+    const bugs = items.filter(f => f.type !== "suggestion").length;
+    const sugg = items.filter(f => f.type === "suggestion").length;
+    const openCnt = items.filter(f => f.status !== "resolved").length;
+    page.drawRectangle({ x: M, y: y - 48, width: W - 2 * M, height: 48, color: rgb(0.95, 0.94, 0.91), borderColor: C_LINE, borderWidth: 1 });
+    page.drawText(pdfSafeAscii("DOJO MENTAL - RAPPORT DES ERREURS & SUGGESTIONS"), { x: M + 12, y: y - 20, size: 12, font: fontBold, color: C_INK });
+    page.drawText(pdfSafeAscii(`Export du ${new Date().toLocaleDateString("fr-FR")}  |  ${items.length} retour(s) : ${bugs} erreur(s), ${sugg} suggestion(s), ${openCnt} ouvert(s)`), { x: M + 12, y: y - 37, size: 9, font: fontReg, color: C_MUTED });
+    y -= 62;
+
+    for (let i = 0; i < items.length; i++) {
+      const f = items[i];
+      const isSugg = f.type === "suggestion";
+      const isRes = f.status === "resolved";
+      const msgLines = wrapPdfLines(fontReg, f.message || "", 9.5, W - 2 * M - 24);
+      const boxH = 44 + msgLines.length * 13 + 10;
+      ensureSpace(boxH + 10);
+
+      const accent = isRes ? C_SAGE : (isSugg ? C_SKY : C_ROSE);
+      page.drawRectangle({ x: M, y: y - boxH, width: W - 2 * M, height: boxH, color: rgb(1, 1, 1), borderColor: accent, borderWidth: 1 });
+      page.drawRectangle({ x: M, y: y - 22, width: W - 2 * M, height: 22, color: accent });
+      const hdr = `#${i + 1} ${isSugg ? "SUGGESTION" : "ERREUR"} (${isRes ? "TRAITE" : "OUVERT"}) - ${f.user_name || f.role || "Utilisateur"} (${f.platform || "web"})`;
+      page.drawText(pdfSafeAscii(hdr), { x: M + 10, y: y - 15, size: 9, font: fontBold, color: rgb(1, 1, 1) });
+
+      const metaTxt = `${f.created_at ? formatShortDate(f.created_at) : "-"}  |  Vue : ${f.current_view || "-"}  |  v${f.app_version || "-"}`;
+      page.drawText(pdfSafeAscii(metaTxt).slice(0, 105), { x: M + 10, y: y - 35, size: 8, font: fontReg, color: C_MUTED });
+
+      let ly = y - 50;
+      msgLines.forEach(ln => {
+        page.drawText(ln, { x: M + 10, y: ly, size: 9.5, font: fontReg, color: C_INK });
+        ly -= 13;
+      });
+      y -= boxH + 8;
+
+      const shots = Array.isArray(f.screenshots) ? f.screenshots.filter(s => s && s.dataBase64) : [];
+      for (let sIdx = 0; sIdx < shots.length; sIdx++) {
+        const s = shots[sIdx];
+        try {
+          const bytes = base64ToUint8(s.dataBase64);
+          const imgObj = String(s.mimeType || "").toLowerCase().includes("png")
+            ? await pdfDoc.embedPng(bytes)
+            : await pdfDoc.embedJpg(bytes);
+          const maxW = W - 2 * M - 16;
+          const maxH = 220;
+          const sc = Math.min(maxW / imgObj.width, maxH / imgObj.height, 1);
+          const dw = imgObj.width * sc;
+          const dh = imgObj.height * sc;
+          ensureSpace(dh + 24);
+          page.drawText(pdfSafeAscii(`Capture ${sIdx + 1}/${shots.length} (${s.name || "image.jpg"})`), { x: M + 8, y: y - 10, size: 8, font: fontBold, color: C_MUTED });
+          page.drawImage(imgObj, { x: M + 8, y: y - 16 - dh, width: dw, height: dh });
+          y -= dh + 26;
+        } catch (_) {}
+      }
+    }
+
+    const pages = pdfDoc.getPages();
+    pages.forEach((pg, idx) => {
+      pg.drawRectangle({ x: 0, y: H - 46, width: W, height: 46, color: rgb(0.95, 0.94, 0.91) });
+      pg.drawLine({ start: { x: 0, y: H - 46 }, end: { x: W, y: H - 46 }, thickness: 1, color: C_LINE });
+      pg.drawText(pdfSafeAscii("DOJO MENTAL  |  RETOURS & SIGNALEMENTS UTILISATEURS"), { x: M, y: H - 28, size: 10, font: fontBold, color: C_INK });
+      const pt = `Page ${idx + 1} / ${pages.length}`;
+      const tw = fontBold.widthOfTextAtSize(pt, 9);
+      pg.drawText(pt, { x: W - M - tw, y: H - 28, size: 9, font: fontBold, color: C_SAGE });
+    });
+
+    const outBytes = await pdfDoc.save();
+    const datePart = new Date().toISOString().slice(0, 10);
+    const fileName = `DojoMental_Retours_${datePart}.pdf`;
+    triggerBytesDownload(outBytes, "application/pdf", fileName);
+    toast(`📄 PDF généré : ${fileName}`);
+  } catch (err) {
+    console.error("Feedback PDF export error:", err);
+    toast("❌ Export PDF impossible : " + (err?.message || "erreur"));
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "📄 PDF"; }
+  }
 }
 
 async function toggleFeedbackResolved(fbId) {
@@ -10189,6 +10569,9 @@ Object.assign(window, {
   exportFullDatabaseJson,
   toggleCreateDraftProf, toggleAthleteProfAssignment,
   openFeedbackModal, selectFeedbackType, submitFeedback, toggleFeedbackResolved,
+  triggerFeedbackScreenshotPick, handleFeedbackScreenshotsSelected, removeFeedbackScreenshot,
+  setAdminFeedbackFilter, openFeedbackImageModal, closeFeedbackImageModal,
+  exportAdminFeedbacksPdf, exportAdminFeedbacksJson, copyAdminFeedbacksText,
   onPortalCguChange, openCguDrawer, closeCguDrawer, acceptCguFromDrawer,
   selectAdminTheme, selectAdminPass, toggleAdminUnkFilter, setAthleteThemeUnlock,
   showAdminDetail, saveCoachNotes, openBinomeScreen, switchBinomeMode, setBinomeAutoFilter, setBinomeAutoStrategy, openBinomeWithPair, renderBinomeComparison,
