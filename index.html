@@ -126,6 +126,46 @@ button{font-family:inherit;cursor:pointer}
 .bilan-tag.primary{background:var(--cd);color:#fff;border:1.5px solid var(--cd)}
 .bilan-tag.secondary{background:#FAF7F0;color:var(--cd);border:1.5px dashed var(--cd)}
 .bilan-tag.single{background:var(--cl);color:var(--cd);border:1.5px solid var(--c)}
+/* Diagnostic Thèmes 2-8 (Feu tricolore & barres sémantiques) */
+.diag-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:900;border:1.5px solid;white-space:nowrap}
+.diag-pill.green{background:#E8F4ED;border-color:#5A9E76;color:#266542}
+.diag-pill.amber{background:#FDF3DE;border-color:#D8A33E;color:#8A5B0B}
+.diag-pill.red{background:#FCE8E6;border-color:#D66B63;color:#9B2E26}
+.diag-pill.pending{background:#F3EFE4;border-color:var(--line);color:var(--muted)}
+.diag-bar-g{height:100%;background:#5A9E76;transition:width .35s ease}
+.diag-bar-a{height:100%;background:#D8A33E;transition:width .35s ease}
+.diag-bar-r{height:100%;background:#D66B63;transition:width .35s ease}
+.cell-val-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0;display:inline-block}
+.cell-val-dot.g{background:#5A9E76}
+.cell-val-dot.a{background:#D8A33E}
+.cell-val-dot.r{background:#D66B63}
+/* Assignation Professeur (Admin) */
+.prof-assign-bar{padding:8px 10px;border-radius:14px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;gap:6px}
+.prof-chip-row{display:flex;flex-wrap:wrap;gap:6px}
+.prof-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1.5px solid var(--line);background:#FAF7F0;font:800 11.5px 'Nunito',sans-serif;color:var(--muted);cursor:pointer;transition:background .15s,border-color .15s,color .15s}
+.prof-chip.on{background:var(--sand-l);border-color:var(--sand-d);color:#5A4315}
+/* CGU obligatoire & Panneau coulissant (Drawer) */
+.cgu-box{margin-top:12px;padding:10px 12px;border-radius:15px;background:#fff;border:2px solid var(--line);display:flex;align-items:flex-start;gap:9px;font-size:12.5px;font-weight:800;line-height:1.4;color:var(--ink)}
+.cgu-box.ok{background:var(--sage-l);border-color:var(--sage)}
+.cgu-box input{accent-color:var(--sage-d);width:18px;height:18px;margin-top:2px;flex-shrink:0;cursor:pointer}
+.cgu-link{color:var(--sky-d);text-decoration:underline;font-weight:900;cursor:pointer}
+.drawer-backdrop{position:fixed;inset:0;background:rgba(31,39,45,.52);z-index:70;opacity:0;pointer-events:none;transition:opacity .24s ease;display:flex;justify-content:flex-end}
+.drawer-backdrop.on{opacity:1;pointer-events:auto}
+.drawer-panel{width:min(440px,92vw);height:100%;background:var(--bg);box-shadow:-12px 0 32px rgba(0,0,0,.28);transform:translateX(100%);transition:transform .28s cubic-bezier(.22,1,.36,1);display:flex;flex-direction:column}
+.drawer-backdrop.on .drawer-panel{transform:translateX(0)}
+.drawer-hdr{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:max(14px,env(safe-area-inset-top)) 16px 12px;border-bottom:2px solid var(--line);background:#fff;flex-shrink:0}
+.drawer-body{flex:1;min-height:0;overflow-y:auto;padding:14px 16px;font-size:13px;line-height:1.55;color:var(--ink)}
+.drawer-body h4{margin:14px 0 5px;font-size:13.5px;font-weight:900;color:var(--sage-d)}
+.drawer-body h4:first-child{margin-top:0}
+.drawer-body p{margin:0 0 8px}
+.drawer-ftr{display:flex;gap:8px;padding:12px 16px calc(var(--bottom-safe) + 8px);border-top:2px solid var(--line);background:#fff;flex-shrink:0}
+/* Bouton global discret Feedback (Bug / Suggestion) */
+.fab-feedback{position:fixed;right:10px;bottom:calc(var(--bottom-safe) + 8px);z-index:45;display:inline-flex;align-items:center;gap:5px;padding:7px 11px;border-radius:99px;background:rgba(65,80,90,.88);color:#fff;border:1.5px solid rgba(255,255,255,.25);box-shadow:0 4px 14px rgba(0,0,0,.22);font:800 11.5px 'Nunito',sans-serif;backdrop-filter:blur(6px);transition:transform .12s,background .15s}
+.fab-feedback:hover{background:var(--ink)}
+.fab-feedback:active{transform:scale(.96)}
+#modal-identity-admin-viewer.on ~ #fab-feedback,#modal-docs-strip.secure-strip.on ~ #fab-feedback{display:none!important}
+.fb-item{padding:9px 11px;border-radius:13px;background:#fff;border:1.5px solid var(--line);margin-top:7px;font-size:12px;line-height:1.4}
+.fb-item.resolved{opacity:.65;background:#FAF7F0}
 .q-text{font-size:19px;line-height:1.3;font-weight:900;margin:10px 2px 14px}
 .dock{display:flex;gap:10px;padding-top:12px;border-top:2px solid var(--line);margin:0 -16px;padding-left:16px;padding-right:16px}
 .dock .btn-main{flex:1}
@@ -269,7 +309,7 @@ button{font-family:inherit;cursor:pointer}
 .fit-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 .fit-tbl th,.fit-tbl td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .fit-tbl th{background:#F3EFE4;font-weight:900;color:var(--ink)}
-@media print{#modal-identity-admin-viewer,#modal-docs-strip.secure-strip{display:none!important}}
+@media print{#modal-identity-admin-viewer,#modal-docs-strip.secure-strip,#fab-feedback{display:none!important}}
 @media (max-height:760px){.q-text{font-size:17px;margin:8px 2px 10px}.choice{padding:10px 12px;margin-bottom:7px;font-size:13.5px}.grid{gap:6px}.cell{padding:0 8px;font-size:12.5px}}
 @media (max-height:660px){.q-text{font-size:15.5px;margin:6px 2px 8px}.choice{padding:8px 11px;margin-bottom:6px;font-size:13px}.ath-card{padding:10px}.dock{padding-top:8px}.btn{padding:11px 14px}}
 </style>
@@ -281,7 +321,7 @@ button{font-family:inherit;cursor:pointer}
 <section id="screen-portal" class="screen on">
   <div class="scroll">
     <div class="row" style="justify-content:space-between;align-items:center;margin-top:2px">
-      <span class="pill">🌿 Dojo Mental · v6.4.1</span>
+      <span class="pill">🌿 Dojo Mental · v6.5.0</span>
       <span id="portal-sync" class="sync-pill">⚡ Prêt</span>
     </div>
 
@@ -300,6 +340,13 @@ button{font-family:inherit;cursor:pointer}
       <button type="button" id="tab-portal-athlete" class="on" onclick="switchPortalTab('athlete')">🥋 Adhérent</button>
       <button type="button" id="tab-portal-prof" onclick="switchPortalTab('prof')">👨‍🏫 Professeur</button>
       <button type="button" id="tab-portal-admin" onclick="switchPortalTab('admin')">🛡️ Admin</button>
+    </div>
+
+    <div id="portal-cgu-box" class="cgu-box">
+      <input id="portal-cgu-chk" type="checkbox" onchange="onPortalCguChange()">
+      <label for="portal-cgu-chk" style="cursor:pointer;flex:1">
+        J'ai lu et j'accepte les <a href="#" class="cgu-link" onclick="openCguDrawer(event)">Conditions Générales d'Utilisation</a> (obligatoire pour entrer).
+      </label>
     </div>
 
     <!-- Formulaire Adhérent / Judoka -->
@@ -610,6 +657,11 @@ button{font-family:inherit;cursor:pointer}
 
         <div id="new-ath-demo-preview" class="demo-preview" style="display:none"></div>
 
+        <div id="new-ath-profs-wrap" style="margin-top:10px;display:none">
+          <label class="field-lbl" style="margin-top:0">👨‍🏫 Assigner à un ou plusieurs Professeurs (optionnel)</label>
+          <div id="new-ath-profs-list" class="prof-chip-row"></div>
+        </div>
+
         <div id="create-ath-err" class="err-msg" role="alert"></div>
 
         <button id="btn-create-ath" type="submit" class="btn btn-main" style="width:100%;margin-top:14px">✓ Créer l'accès athlète</button>
@@ -687,6 +739,17 @@ button{font-family:inherit;cursor:pointer}
       <div id="admin-lcvss-err" class="err-msg" role="alert"></div>
     </div>
 
+    <div class="card" style="padding:14px 16px;margin-top:12px">
+      <div class="row" style="justify-content:space-between;gap:8px">
+        <b style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--lav-d)">📬 Retours &amp; Signalements utilisateurs</b>
+        <span id="admin-fb-count" class="code-tag">0 ouvert</span>
+      </div>
+      <div style="font-size:12px;color:var(--muted);margin-top:4px;line-height:1.35">
+        Bugs signalés et suggestions d'amélioration envoyés depuis l'application Web et mobile.
+      </div>
+      <div id="admin-feedbacks-list" style="margin-top:6px"></div>
+    </div>
+
     <div class="card" style="padding:14px 16px;margin-top:12px;border-color:var(--sky)">
       <b style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sky-d)">💾 Sauvegarde &amp; Migration (VPS / Hostinger)</b>
       <p style="font-size:12px;color:var(--muted);margin:6px 0 8px;line-height:1.4">
@@ -738,6 +801,15 @@ button{font-family:inherit;cursor:pointer}
   <div id="ad-demo-bar" class="demo-bar">
     <div id="ad-demo-pills" class="demo-pills" style="flex:1;min-width:0"></div>
     <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px;flex-shrink:0" onclick="openAdminProfileInfoModal()">✏️ Infos</button>
+  </div>
+
+  <!-- Assignation Professeur(s) (contrôle strict de la vue Professeur) -->
+  <div id="ad-assigned-profs-bar" class="prof-assign-bar">
+    <div class="row" style="justify-content:space-between;gap:6px">
+      <span style="font-size:11px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)">👨‍🏫 Professeur(s) assigné(s)</span>
+      <span id="ad-assigned-profs-count" style="font-size:11px;font-weight:800;color:var(--sand-d)">0 assigné</span>
+    </div>
+    <div id="ad-assigned-profs-list" class="prof-chip-row"></div>
   </div>
 
   <!-- Carte avancement + Téléchargement & Import -->
@@ -1364,6 +1436,68 @@ button{font-family:inherit;cursor:pointer}
 
 <input id="hidden-doc-file-input" type="file" accept="application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png,image/webp,.webp" style="display:none" onchange="handleHiddenDocFileSelected(this)">
 <input id="hidden-lcvss-file-input" type="file" accept="application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png,image/webp,.webp" style="display:none" onchange="handleHiddenLcvssFileSelected(this)">
+
+<!-- BOUTON GLOBAL DISCRET FEEDBACK (PRÉSENT SUR TOUTES LES VUES) -->
+<button id="fab-feedback" type="button" class="fab-feedback" onclick="openFeedbackModal()" title="Signaler une erreur ou proposer une amélioration" aria-label="Signaler une erreur ou suggérer une amélioration">
+  <span>💬</span><span>Retour / Bug</span>
+</button>
+
+<!-- MODALE FEEDBACK GLOBAL (BUG / SUGGESTION) -->
+<div id="modal-feedback" class="modal" onclick="closeModal('modal-feedback')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px">
+      <div style="font-size:16.5px;font-weight:900">💬 Signaler une erreur / Suggestion</div>
+      <button type="button" class="x" onclick="closeModal('modal-feedback')" aria-label="Fermer">✕</button>
+    </div>
+    <form onsubmit="submitFeedback(event)">
+      <div class="seg" role="tablist" style="margin-bottom:10px">
+        <button type="button" id="fb-type-bug" class="on" onclick="selectFeedbackType('bug')">🐛 Signaler une erreur</button>
+        <button type="button" id="fb-type-suggestion" onclick="selectFeedbackType('suggestion')">💡 Suggestion d'amélioration</button>
+      </div>
+      <label class="field-lbl" for="fb-message" style="margin-top:4px">Votre message</label>
+      <textarea id="fb-message" class="textarea" rows="4" maxlength="1500" placeholder="Décrivez le bug rencontré ou votre idée d'amélioration…" required></textarea>
+      <div id="fb-ctx-info" style="font-size:11px;font-weight:700;color:var(--muted);margin-top:5px"></div>
+      <div id="fb-err" class="err-msg" role="alert"></div>
+      <div class="row" style="gap:8px;margin-top:12px">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="closeModal('modal-feedback')">Annuler</button>
+        <button id="fb-btn-submit" type="submit" class="btn btn-main btn-sm" style="flex:1">📨 Envoyer mon retour</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- PANNEAU COULISSANT (DRAWER) DE LECTURE DES CGU -->
+<div id="drawer-cgu" class="drawer-backdrop" onclick="closeCguDrawer()" aria-hidden="true">
+  <aside class="drawer-panel" role="dialog" aria-modal="true" aria-label="Conditions Générales d'Utilisation" onclick="event.stopPropagation()">
+    <div class="drawer-hdr">
+      <div>
+        <div style="font-size:16px;font-weight:900">📜 Conditions Générales d'Utilisation</div>
+        <div style="font-size:11px;font-weight:800;color:var(--muted)">Dojo Mental · Version 1.0</div>
+      </div>
+      <button type="button" class="x" onclick="closeCguDrawer()" aria-label="Fermer les CGU">✕</button>
+    </div>
+    <div class="drawer-body">
+      <h4>1. Objet du service</h4>
+      <p><b>Dojo Mental</b> (site web et application mobile <i>Dojo Mental Coach</i>) est un outil pédagogique d'accompagnement et de profilage mental destiné aux pratiquants sportifs, aux professeurs / enseignants et aux encadrants du club.</p>
+      <h4>2. Nature non médicale</h4>
+      <p>Les questionnaires, indicateurs VAKOG, diagnostics automatiques et repères de coaching fournis par l'application ont une vocation exclusivement sportive et éducative. Ils ne constituent en aucun cas un diagnostic médical, psychologique ou thérapeutique et ne remplacent pas l'avis d'un professionnel de santé.</p>
+      <h4>3. Accès, comptes et rôles</h4>
+      <p>L'accès s'effectue par code personnel ou rôle dédié (<b>Adhérent</b>, <b>Professeur</b>, <b>Administrateur</b>). Chaque utilisateur s'engage à préserver la confidentialité de son code d'accès. Les Professeurs n'accèdent qu'aux élèves qui leur sont explicitement assignés par l'Administrateur.</p>
+      <h4>4. Données personnelles, pièces justificatives &amp; RGPD</h4>
+      <p>Les données saisies (identité, parcours, réponses aux questionnaires, attestations de licence, badges LCVSS et retours d'amélioration) sont hébergées sur Firebase Firestore exclusivement pour le suivi sportif au sein du club. La <b>pièce d'identité</b> déposée par l'adhérent est strictement protégée en consultation filigranée seule et exclue de tout export PDF ou JSON.</p>
+      <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, de réinitialisation et de suppression de vos données sur simple demande auprès de l'administrateur du club.</p>
+      <h4>5. Propriété intellectuelle &amp; bon usage</h4>
+      <p>Les questionnaires, textes, algorithmes d'analyse et contenus de Dojo Mental sont protégés et réservés à un usage strictement interne au club. Toute reproduction ou diffusion commerciale non autorisée est interdite.</p>
+      <h4>6. Évolution des CGU</h4>
+      <p>Les présentes CGU peuvent être mises à jour pour accompagner l'évolution de l'application. En cas de modification substantielle, une nouvelle validation vous sera demandée à l'entrée.</p>
+    </div>
+    <div class="drawer-ftr">
+      <button type="button" class="btn btn-ghost btn-sm" onclick="closeCguDrawer()">Fermer</button>
+      <button type="button" class="btn btn-main btn-sm" style="flex:1" onclick="acceptCguFromDrawer()">✓ J'accepte les CGU</button>
+    </div>
+  </aside>
+</div>
+
 <div id="toast" class="toast"></div>
 </div>
 
@@ -1384,7 +1518,9 @@ const firebaseConfig = {
   measurementId: "G-PZLV9KXFSD"
 };
 
-const APP_VERSION = "6.4.1";
+const APP_VERSION = "6.5.0";
+const CGU_VERSION = "1.0";
+const CGU_STORAGE_KEY = "dojo_mental_cgu_v1";
 const THEME1_DUAL_IDS = new Set(["q1", "f1"]);
 const VAKOG_CHANNEL_META = {
   A: { label: "Visuel", icon: "👁️" },
@@ -3609,6 +3745,7 @@ function initApp() {
   $("input-name").addEventListener("input", e => setName(e.target.value));
   setSyncBadges("", "⚡ Prêt");
   renderPortalResume();
+  syncPortalCguUI();
   nav("portal");
   // Chargement Firebase asynchrone en arrière-plan (0 ms de blocage au démarrage)
   loadFirebase();
@@ -3648,6 +3785,7 @@ function renderPortalResume() {
 }
 
 async function resumeSavedSession() {
+  if (!requireCguAccepted("login-athlete-err")) return;
   const sess = getSavedSession();
   if (!sess) return;
   $("login-prenom").value = sess.prenom || "";
@@ -3657,6 +3795,7 @@ async function resumeSavedSession() {
 
 async function loginAthlete(e) {
   e.preventDefault();
+  if (!requireCguAccepted("login-athlete-err")) return;
   await performAthleteLogin($("login-prenom").value, $("login-code").value);
 }
 
@@ -3977,6 +4116,7 @@ async function updateProfCode(e) {
 async function loginAdmin(e) {
   e.preventDefault();
   showErr("login-admin-err", "");
+  if (!requireCguAccepted("login-admin-err")) return;
   const entered = $("login-admin-code").value.trim();
   if (!entered) { showErr("login-admin-err", "Saisis le code administrateur."); return; }
 
@@ -4002,12 +4142,14 @@ function openAdminDashboard() {
   nav("admin");
   startAdminRealtime();
   startLcvssListener("admin");
+  startAdminFeedbacksRealtime();
   updateSettingsInfo();
 }
 
 function logoutAdmin() {
   stopAdminRealtime();
   stopLcvssListener("admin");
+  stopAdminFeedbacksRealtime();
   adminCurrentAthleteId = null;
   nav("portal");
 }
@@ -4030,12 +4172,14 @@ function startAdminRealtime() {
       weight: normalizeWeight(local[id].weight),
       judoProfile: normalizeJudoProfile(local[id].judoProfile),
       documentsMeta: normalizeDocumentsMeta(local[id].documentsMeta),
+      assignedProfIds: normalizeAssignedProfIds(local[id].assignedProfIds),
       createdAt: local[id].createdAt || "",
       themes: normalizeThemesMap(local[id].themes),
       coachNotes: getLocalCoachNotes(id)
     };
   });
   renderAdminList();
+  renderCreateAthleteProfsPicker();
 
   if (!firestoreAvailable || !db || !fsApi) {
     setSyncBadges("local", "🟠 Mode local");
@@ -4068,6 +4212,7 @@ function startAdminRealtime() {
           weight: normalizeWeight(d.weight),
           judoProfile: normalizeJudoProfile(d.judoProfile),
           documentsMeta: normalizeDocumentsMeta(d.documentsMeta),
+          assignedProfIds: normalizeAssignedProfIds(d.assignedProfIds),
           createdAt: d.createdAt || "",
           themes: normalizeThemesMap(d.themes),
           coachNotes: mergedNotes
@@ -4080,13 +4225,14 @@ function startAdminRealtime() {
         cacheOut[a.id] = {
           prenom: a.prenom, nom: a.nom, role: a.role, code: a.code, profileType: a.profileType,
           birthDate: a.birthDate, sex: a.sex, weight: a.weight, judoProfile: a.judoProfile,
-          documentsMeta: a.documentsMeta, createdAt: a.createdAt, themes: a.themes
+          documentsMeta: a.documentsMeta, assignedProfIds: a.assignedProfIds, createdAt: a.createdAt, themes: a.themes
         };
       });
       writeLocalMap(CACHE_ATHLETES_KEY, cacheOut);
 
       firestoreErrorMsg = "";
       setSyncBadges("live", "🟢 Temps réel");
+      renderCreateAthleteProfsPicker();
       if ($("screen-admin").classList.contains("on")) renderAdminList();
       if (adminCurrentAthleteId && $("screen-admin-athlete").classList.contains("on")) {
         if (adminAthletes[adminCurrentAthleteId]) renderAdminAthleteDetail(false);
@@ -4189,6 +4335,7 @@ async function createAthlete(e) {
     birthDate,
     sex,
     weight,
+    assignedProfIds: Array.from(createDraftAssignedProfs),
     createdAt: nowISO(),
     themes: {}
   };
@@ -4196,6 +4343,8 @@ async function createAthlete(e) {
   // Mise à jour optimiste locale immédiate (interface ultra-réactive)
   adminAthletes[id] = { id, ...newDoc, judoProfile: emptyJudoProfile(), documentsMeta: {}, themes: normalizeThemesMap({}), coachNotes: emptyCoachNotes() };
   saveLocalAthlete(id, { ...newDoc, judoProfile: emptyJudoProfile(), documentsMeta: {}, themes: normalizeThemesMap({}) });
+  createDraftAssignedProfs = new Set();
+  renderCreateAthleteProfsPicker();
 
   lastCreatedCreds = { prenom, code };
   $("created-creds-txt").innerHTML = `Pratiquant : <b>${esc(formatFullName({ prenom, nom }))}</b> · <span class="prof-badge T-${profMeta.tone}">${profMeta.icon} ${esc(profMeta.short)}</span><br>Code d'accès : <span class="code-tag">${esc(code)}</span>`;
@@ -4777,6 +4926,7 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   $("ad-profile-select").value = prof.id;
   if ($("ad-role-select")) $("ad-role-select").value = normalizeUserRole(ath.role);
   if ($("ad-demo-pills")) $("ad-demo-pills").innerHTML = renderDemoPillsHtml(ath, false);
+  renderAdminAssignedProfs(ath);
   if ($("ad-judo-content")) $("ad-judo-content").innerHTML = renderJudoProfileSummaryHtml(ath.judoProfile, true);
   if ($("ad-btn-fitness-report")) $("ad-btn-fitness-report").style.display = prof.id === "fitness_wellbeing" ? "inline-flex" : "none";
   renderAdminDocsSection(ath);
@@ -4941,21 +5091,26 @@ function renderAdminAthleteDetail(refreshNotes = false) {
     const counts = getLetterCounts(quiz, activePass.answers);
     cBar.innerHTML = quiz.letters.map(l => `<div class="cnt L-${l}"><span class="badge">${l}</span>${counts[l]}</div>`).join("");
     if ($("ad-vakog-chart")) {
-      $("ad-vakog-chart").innerHTML = "";
-      $("ad-vakog-chart").style.display = "none";
+      const diagHtml = renderThemeDiagnosticCardHtml(quiz, activePass);
+      $("ad-vakog-chart").innerHTML = diagHtml;
+      $("ad-vakog-chart").style.display = diagHtml ? "block" : "none";
     }
   }
 
-  // Grille Q1 à Q20 cliquable (avec surbrillance évolution, choix secondaire Thème 1 & filtre NSP)
+  // Grille Q1 à Q20 cliquable (avec surbrillance évolution, choix secondaire Thème 1, pastille diagnostic Thèmes 2-8 & filtre NSP)
   $("ad-grid").innerHTML = activePass.answers.map((ans, i) => {
     const code = ans || "-";
     const sec = isDual ? (activePass.secondaryAnswers?.[i] || null) : null;
     const secHtml = sec ? `<span class="cell-sec">+${sec}</span>` : "";
+    const valCode = !isDual && ans ? getQuestionValence(quiz.id, i, ans) : "";
+    const valDotHtml = valCode === "G" ? `<span class="cell-val-dot g" title="Ressource"></span>`
+      : valCode === "A" ? `<span class="cell-val-dot a" title="Vigilance modérée"></span>`
+      : valCode === "R" ? `<span class="cell-val-dot r" title="Signal d'alerte"></span>` : "";
     const isChanged = !!(evo && evo.changedIndices.has(i));
     const isUnk = ans === quiz.unk;
     let extraCls = isChanged ? " changed" : "";
     if (adminFilterUnk) extraCls += isUnk ? " unk-hi" : " dimmed";
-    return `<button type="button" class="cell ${ans ? "L-" + ans : "L-F"}${extraCls}" onclick="showAdminDetail('${quiz.id}',${i})"><span>Q${i + 1}</span><span class="row" style="gap:0"><span class="badge">${code}</span>${secHtml}</span></button>`;
+    return `<button type="button" class="cell ${ans ? "L-" + ans : "L-F"}${extraCls}" onclick="showAdminDetail('${quiz.id}',${i})"><span class="row" style="gap:4px">${valDotHtml}<span>Q${i + 1}</span></span><span class="row" style="gap:0"><span class="badge">${code}</span>${secHtml}</span></button>`;
   }).join("");
 
   // Liste détaillée Thème 1 (affiche les 2 réponses dès qu'un choix secondaire existe)
@@ -6465,8 +6620,9 @@ function renderResultsView() {
     const counts = getLetterCounts(activeQuiz, slot.answers);
     cBar.innerHTML = activeQuiz.letters.map(l => `<div class="cnt L-${l}"><span class="badge">${l}</span>${counts[l]}</div>`).join("");
     if ($("r-vakog-chart")) {
-      $("r-vakog-chart").innerHTML = "";
-      $("r-vakog-chart").style.display = "none";
+      const diagHtml = renderThemeDiagnosticCardHtml(activeQuiz, slot);
+      $("r-vakog-chart").innerHTML = diagHtml;
+      $("r-vakog-chart").style.display = diagHtml ? "block" : "none";
     }
   }
 
@@ -6474,7 +6630,11 @@ function renderResultsView() {
     const code = ans || "-";
     const sec = isDual && ans !== activeQuiz.unk ? (slot.secondaryAnswers?.[i] || null) : null;
     const secHtml = sec ? `<span class="cell-sec">+${sec}</span>` : "";
-    return `<button type="button" class="cell ${ans ? "L-" + ans : "L-F"}" onclick="showDetail(${i})"><span>Q${i + 1}</span><span class="row" style="gap:0"><span class="badge">${code}</span>${secHtml}</span></button>`;
+    const valCode = !isDual && ans ? getQuestionValence(activeQuiz.id, i, ans) : "";
+    const valDotHtml = valCode === "G" ? `<span class="cell-val-dot g"></span>`
+      : valCode === "A" ? `<span class="cell-val-dot a"></span>`
+      : valCode === "R" ? `<span class="cell-val-dot r"></span>` : "";
+    return `<button type="button" class="cell ${ans ? "L-" + ans : "L-F"}" onclick="showDetail(${i})"><span class="row" style="gap:4px">${valDotHtml}<span>Q${i + 1}</span></span><span class="row" style="gap:0"><span class="badge">${code}</span>${secHtml}</span></button>`;
   }).join("");
   if ($("r-dual-list")) {
     if (isDual) {
@@ -8168,6 +8328,7 @@ const PROF_CHANNEL_TIPS = {
 async function loginProf(e) {
   e.preventDefault();
   showErr("login-prof-err", "");
+  if (!requireCguAccepted("login-prof-err")) return;
   const rawPrenom = ($("login-prof-prenom")?.value || "").trim();
   const entered = ($("login-prof-code")?.value || "").trim();
   if (!entered) {
@@ -8285,6 +8446,7 @@ function sanitizeAthleteForProf(id, d, localNotesFallback = null) {
     judoProfile: normalizeJudoProfile(d.judoProfile),
     documentsMeta: safeLicensesMeta,
     hasIdentity: !!allMeta.identity,
+    assignedProfIds: normalizeAssignedProfIds(d.assignedProfIds),
     themes: normalizeThemesMap(d.themes),
     coachNotes: safeNotes
   };
@@ -8292,10 +8454,25 @@ function sanitizeAthleteForProf(id, d, localNotesFallback = null) {
 
 function startProfRealtime() {
   stopProfRealtime();
+  const profId = normalizeId(profSessionOwnerId || "");
+
+  // Filtrage nominatif strict : un accès sans compte Professeur nominatif ne voit aucun élève
+  if (!profId) {
+    profAthletes = {};
+    renderProfList();
+    if (profCurrentAthleteId && $("screen-prof-athlete").classList.contains("on")) {
+      backToProfList();
+    }
+    return;
+  }
+
   const local = getLocalAthletes();
   profAthletes = {};
   Object.keys(local).forEach(id => {
-    profAthletes[id] = sanitizeAthleteForProf(id, local[id], getLocalCoachNotes(id));
+    const assigned = normalizeAssignedProfIds(local[id]?.assignedProfIds);
+    if (assigned.includes(profId)) {
+      profAthletes[id] = sanitizeAthleteForProf(id, local[id], getLocalCoachNotes(id));
+    }
   });
   renderProfList();
 
@@ -8310,10 +8487,16 @@ function startProfRealtime() {
   }
 
   try {
-    profUnsubscribe = fsApi.onSnapshot(fsApi.collection(db, "athletes"), snapshot => {
+    const qAssigned = fsApi.query(
+      fsApi.collection(db, "athletes"),
+      fsApi.where("assignedProfIds", "array-contains", profId)
+    );
+    profUnsubscribe = fsApi.onSnapshot(qAssigned, snapshot => {
       const next = {};
       snapshot.forEach(docSnap => {
         const d = docSnap.data() || {};
+        const assigned = normalizeAssignedProfIds(d.assignedProfIds);
+        if (!assigned.includes(profId)) return;
         next[docSnap.id] = sanitizeAthleteForProf(docSnap.id, d, getLocalCoachNotes(docSnap.id));
       });
       profAthletes = next;
@@ -8321,7 +8504,10 @@ function startProfRealtime() {
       renderProfList();
       if (profCurrentAthleteId && $("screen-prof-athlete").classList.contains("on")) {
         if (profAthletes[profCurrentAthleteId]) renderProfAthleteDetail();
-        else backToProfList();
+        else {
+          backToProfList();
+          toast("🔒 Cet élève ne vous est plus assigné.");
+        }
       }
     }, err => {
       console.error("Prof Firestore listener error:", err);
@@ -8335,18 +8521,35 @@ function startProfRealtime() {
 function renderProfList() {
   const listEl = $("prof-athletes-list");
   if (!listEl) return;
-  const all = Object.values(profAthletes).sort((a, b) => formatFullName(a).localeCompare(formatFullName(b), "fr"));
+  const profId = normalizeId(profSessionOwnerId || "");
+  if (!profId) {
+    if ($("prof-summary-bar")) {
+      $("prof-summary-bar").textContent = "Connexion nominative requise pour voir vos élèves assignés.";
+    }
+    listEl.innerHTML = `<div class="card" style="padding:18px;text-align:center;line-height:1.45">
+      <div style="font-size:26px;margin-bottom:6px">🔒</div>
+      <div style="font-weight:900;font-size:14px;color:var(--ink)">Compte Professeur nominatif requis</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:4px;font-weight:700">
+        Pour afficher les élèves qui vous sont assignés par l'administrateur, reconnectez-vous en saisissant votre <b>prénom</b> et votre <b>code personnel Professeur</b>.
+      </div>
+    </div>`;
+    return;
+  }
+
+  const all = Object.values(profAthletes)
+    .filter(a => normalizeAssignedProfIds(a.assignedProfIds).includes(profId))
+    .sort((a, b) => formatFullName(a).localeCompare(formatFullName(b), "fr"));
   const query = normalizeId($("prof-search")?.value || "");
   const filtered = all.filter(a => !query || normalizeId(a.prenom).includes(query) || normalizeId(a.nom).includes(query) || a.id.includes(query));
 
   if ($("prof-summary-bar")) {
     $("prof-summary-bar").textContent = all.length === 0
-      ? "Aucun pratiquant enregistré."
-      : `${filtered.length} pratiquant${filtered.length > 1 ? "s" : ""} · Accès Fiches Chaise & Licences`;
+      ? "Aucun élève ne vous est assigné pour le moment."
+      : `${filtered.length} élève${filtered.length > 1 ? "s" : ""} assigné${filtered.length > 1 ? "s" : ""} · Fiches Chaise & Licences`;
   }
 
   if (filtered.length === 0) {
-    listEl.innerHTML = `<div class="card" style="padding:20px;text-align:center;color:var(--muted);font-weight:800">Aucun pratiquant trouvé.</div>`;
+    listEl.innerHTML = `<div class="card" style="padding:20px;text-align:center;color:var(--muted);font-weight:800">${all.length === 0 ? "Aucun élève assigné par l'administrateur pour le moment." : "Aucun élève trouvé."}</div>`;
     return;
   }
 
@@ -9363,8 +9566,11 @@ async function exportFullDatabaseJson() {
     const rawArchives = await fetchCollectionPaginated("archives", 100, n => setProg(`⏳ 2/3 — ${n} archives chargées…`))
       .catch(() => []);
 
-    setProg("⏳ 3/3 — Lecture des paramètres & métadonnées LCVSS (config)…");
+    setProg("⏳ 3/4 — Lecture des paramètres & métadonnées LCVSS (config)…");
     const rawConfig = await fetchCollectionPaginated("config", 100).catch(() => []);
+
+    setProg("⏳ 4/4 — Lecture paginée des retours utilisateurs (feedbacks)…");
+    const rawFeedbacks = await fetchCollectionPaginated("feedbacks", 100).catch(() => []);
 
     setProg("⏳ Structuration du fichier JSON pour migration…");
     const users = [];
@@ -9385,6 +9591,7 @@ async function exportFullDatabaseJson() {
         weight: normalizeWeight(a.weight),
         judo_profile: normalizeJudoProfile(a.judoProfile),
         documents_meta: normalizeDocumentsMeta(a.documentsMeta),
+        assigned_prof_ids: normalizeAssignedProfIds(a.assignedProfIds),
         created_at: a.createdAt || null
       });
 
@@ -9469,6 +9676,7 @@ async function exportFullDatabaseJson() {
           responses: responses.length,
           coach_notes: coachNotes.length,
           archives: rawArchives.length,
+          feedbacks: rawFeedbacks.length,
           config: sanitizedConfig.length,
           referentiels_themes: referentiels.themes.length
         }
@@ -9477,6 +9685,7 @@ async function exportFullDatabaseJson() {
       responses,
       coach_notes: coachNotes,
       archives: rawArchives,
+      feedbacks: rawFeedbacks,
       config: sanitizedConfig,
       referentiels
     };
@@ -9503,6 +9712,445 @@ async function exportFullDatabaseJson() {
     btn.disabled = false;
     btn.textContent = "📦 Télécharger toutes les données (JSON)";
   }
+}
+
+/* ============================================================================
+   v6.5.0 — 1) ASSIGNATION PROFESSEUR · 2) FEEDBACK GLOBAL · 3) CGU DRAWER
+   4) DIAGNOSTIC AUTOMATIQUE & FEU TRICOLORE SUR LES THÈMES 2 À 8 (ET Q9)
+   ============================================================================ */
+
+/* ---------- 1. Assignation des élèves aux Professeurs ---------- */
+let createDraftAssignedProfs = new Set();
+
+function normalizeAssignedProfIds(raw) {
+  if (!Array.isArray(raw)) return [];
+  const seen = new Set();
+  const out = [];
+  raw.forEach(item => {
+    const norm = normalizeId(String(item || ""));
+    if (norm && !seen.has(norm)) { seen.add(norm); out.push(norm); }
+  });
+  return out;
+}
+
+function getAdminProfAccounts() {
+  return Object.values(adminAthletes)
+    .filter(a => normalizeUserRole(a.role) === "professeur")
+    .sort((a, b) => formatFullName(a).localeCompare(formatFullName(b), "fr"));
+}
+
+function renderCreateAthleteProfsPicker() {
+  const wrap = $("new-ath-profs-wrap");
+  const list = $("new-ath-profs-list");
+  if (!wrap || !list) return;
+  const profs = getAdminProfAccounts();
+  if (!profs.length) {
+    wrap.style.display = "none";
+    list.innerHTML = "";
+    return;
+  }
+  wrap.style.display = "block";
+  list.innerHTML = profs.map(p => {
+    const on = createDraftAssignedProfs.has(p.id);
+    return `<button type="button" class="prof-chip ${on ? "on" : ""}" onclick="toggleCreateDraftProf('${esc(p.id)}')">${on ? "✓" : "+"} 👨‍🏫 ${esc(formatFullName(p))}</button>`;
+  }).join("");
+}
+
+function toggleCreateDraftProf(profId) {
+  if (createDraftAssignedProfs.has(profId)) createDraftAssignedProfs.delete(profId);
+  else createDraftAssignedProfs.add(profId);
+  renderCreateAthleteProfsPicker();
+}
+
+function renderAdminAssignedProfs(ath) {
+  const list = $("ad-assigned-profs-list");
+  const cnt = $("ad-assigned-profs-count");
+  if (!list || !ath) return;
+  const profs = getAdminProfAccounts();
+  const assigned = normalizeAssignedProfIds(ath.assignedProfIds);
+  if (cnt) cnt.textContent = `${assigned.length} assigné${assigned.length > 1 ? "s" : ""}`;
+  if (!profs.length) {
+    list.innerHTML = `<span style="font-size:11.5px;color:var(--muted);font-weight:700">Aucun compte Professeur créé (onglet « ➕ Nouvel accès » → rôle Professeur).</span>`;
+    return;
+  }
+  list.innerHTML = profs.map(p => {
+    const isOn = assigned.includes(p.id);
+    return `<button type="button" class="prof-chip ${isOn ? "on" : ""}" onclick="toggleAthleteProfAssignment('${esc(p.id)}')">${isOn ? "✓" : "+"} 👨‍🏫 ${esc(formatFullName(p))}</button>`;
+  }).join("");
+}
+
+async function toggleAthleteProfAssignment(profId) {
+  const ath = adminAthletes[adminCurrentAthleteId];
+  if (!ath || !profId) return;
+  const prev = normalizeAssignedProfIds(ath.assignedProfIds);
+  const next = prev.includes(profId)
+    ? prev.filter(x => x !== profId)
+    : [...prev, profId];
+  ath.assignedProfIds = next;
+  saveLocalAthlete(ath.id, {
+    prenom: ath.prenom, nom: ath.nom, role: ath.role, code: ath.code, profileType: ath.profileType,
+    birthDate: ath.birthDate, sex: ath.sex, weight: ath.weight, judoProfile: ath.judoProfile,
+    documentsMeta: ath.documentsMeta, assignedProfIds: next, createdAt: ath.createdAt, themes: ath.themes
+  });
+  renderAdminAssignedProfs(ath);
+  try {
+    if (firestoreAvailable && db && fsApi) {
+      await withTimeout(
+        fsApi.setDoc(fsApi.doc(db, "athletes", ath.id), { assignedProfIds: next }, { merge: true }),
+        FIRESTORE_TIMEOUT_MS
+      );
+    }
+    const profName = adminAthletes[profId]?.prenom || profId;
+    toast(next.includes(profId)
+      ? `👨‍🏫 ${ath.prenom} assigné(e) à ${profName} !`
+      : `Assignation à ${profName} retirée.`
+    );
+  } catch (err) {
+    console.error("Assign prof error:", err);
+    toast("⚠️ Erreur de synchronisation de l'assignation.");
+  }
+}
+
+/* ---------- 2. Bouton global Feedback (Bug / Suggestion) + Vue Admin ---------- */
+let feedbackDraftType = "bug";
+let adminFeedbacksUnsub = null;
+let adminFeedbacksList = [];
+
+function detectCurrentWebContext() {
+  const activeScreen = document.querySelector(".screen.on")?.id || "screen-portal";
+  const path = `${window.location.pathname || "/"}${window.location.hash || ""}#${activeScreen}`;
+  if (activeScreen.startsWith("screen-admin")) {
+    return { role: "admin", userId: "admin", userName: "Administrateur", currentView: path };
+  }
+  if (activeScreen.startsWith("screen-prof")) {
+    return {
+      role: "professeur",
+      userId: profSessionOwnerId || "prof_shared",
+      userName: profSessionOwnerName || profSessionLabel || "Professeur",
+      currentView: path
+    };
+  }
+  if (state.id) {
+    return { role: "adherent", userId: state.id, userName: state.name || state.id, currentView: path };
+  }
+  return { role: "guest", userId: "", userName: "Visiteur", currentView: path };
+}
+
+function selectFeedbackType(t) {
+  feedbackDraftType = t === "suggestion" ? "suggestion" : "bug";
+  if ($("fb-type-bug")) $("fb-type-bug").classList.toggle("on", feedbackDraftType === "bug");
+  if ($("fb-type-suggestion")) $("fb-type-suggestion").classList.toggle("on", feedbackDraftType === "suggestion");
+}
+
+function openFeedbackModal() {
+  selectFeedbackType("bug");
+  if ($("fb-message")) $("fb-message").value = "";
+  showErr("fb-err", "");
+  const ctx = detectCurrentWebContext();
+  if ($("fb-ctx-info")) {
+    $("fb-ctx-info").textContent = `Contexte joint automatiquement : ${ctx.role} (${ctx.userName}) · ${ctx.currentView}`;
+  }
+  openModal("modal-feedback");
+}
+
+async function submitFeedback(e) {
+  e.preventDefault();
+  showErr("fb-err", "");
+  const msg = String($("fb-message")?.value || "").trim();
+  if (msg.length < 5) {
+    showErr("fb-err", "Merci de saisir au moins 5 caractères.");
+    return;
+  }
+  const btn = $("fb-btn-submit");
+  btn.disabled = true;
+  btn.textContent = "Envoi…";
+  try {
+    if (!firestoreAvailable) {
+      await withTimeout(loadFirebase(), 3500).catch(() => {});
+    }
+    if (!firestoreAvailable || !db || !fsApi) {
+      throw new Error("Connexion Firestore requise pour envoyer votre retour.");
+    }
+    const ctx = detectCurrentWebContext();
+    const fbId = `fb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    await withTimeout(fsApi.setDoc(fsApi.doc(db, "feedbacks", fbId), {
+      type: feedbackDraftType,
+      message: msg,
+      role: ctx.role,
+      user_id: ctx.userId,
+      user_name: ctx.userName,
+      current_view: ctx.currentView,
+      platform: "web",
+      app_version: APP_VERSION,
+      status: "open",
+      created_at: nowISO()
+    }), 10000);
+    closeModal("modal-feedback");
+    toast(feedbackDraftType === "bug" ? "✅ Erreur signalée, merci !" : "💡 Suggestion envoyée, merci !");
+  } catch (err) {
+    console.error("Feedback submit error:", err);
+    showErr("fb-err", err?.message || "Impossible d'envoyer le retour.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "📨 Envoyer mon retour";
+  }
+}
+
+function stopAdminFeedbacksRealtime() {
+  if (typeof adminFeedbacksUnsub === "function") {
+    adminFeedbacksUnsub();
+    adminFeedbacksUnsub = null;
+  }
+}
+
+function startAdminFeedbacksRealtime() {
+  stopAdminFeedbacksRealtime();
+  if (!firestoreAvailable || !db || !fsApi) return;
+  try {
+    adminFeedbacksUnsub = fsApi.onSnapshot(fsApi.collection(db, "feedbacks"), snap => {
+      const rows = [];
+      snap.forEach(d => rows.push({ id: d.id, ...(d.data() || {}) }));
+      rows.sort((a, b) => String(b.created_at || "").localeCompare(String(a.created_at || "")));
+      adminFeedbacksList = rows;
+      renderAdminFeedbacks();
+    }, () => {});
+  } catch (_) {}
+}
+
+function renderAdminFeedbacks() {
+  const listEl = $("admin-feedbacks-list");
+  const cntEl = $("admin-fb-count");
+  if (!listEl) return;
+  const openCount = adminFeedbacksList.filter(f => f.status !== "resolved").length;
+  if (cntEl) cntEl.textContent = `${openCount} ouvert${openCount > 1 ? "s" : ""}`;
+  if (!adminFeedbacksList.length) {
+    listEl.innerHTML = `<div style="font-size:12px;color:var(--muted);font-weight:700;padding:4px 0">Aucun retour utilisateur reçu pour le moment.</div>`;
+    return;
+  }
+  listEl.innerHTML = adminFeedbacksList.slice(0, 20).map(f => {
+    const isResolved = f.status === "resolved";
+    const icon = f.type === "suggestion" ? "💡 Suggestion" : "🐛 Erreur";
+    const dt = f.created_at ? formatShortDate(f.created_at) : "";
+    return `<div class="fb-item ${isResolved ? "resolved" : ""}">
+      <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
+        <b>${icon} · ${esc(f.user_name || f.role || "Utilisateur")}</b>
+        <span style="font-size:10.5px;color:var(--muted);font-weight:800">${esc(f.platform || "")} · ${esc(dt)}</span>
+      </div>
+      <div style="margin-top:4px;white-space:pre-line">${esc(f.message || "")}</div>
+      <div class="row" style="justify-content:space-between;gap:6px;margin-top:6px;flex-wrap:wrap">
+        <span style="font-size:10.5px;color:var(--muted);font-weight:700" class="truncate">📍 ${esc(f.current_view || "")}</span>
+        <button type="button" class="btn ${isResolved ? "btn-ghost" : "btn-main"} btn-sm" style="padding:3px 8px;font-size:10.5px" onclick="toggleFeedbackResolved('${esc(f.id)}')">${isResolved ? "↺ Rouvrir" : "✓ Traité"}</button>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+async function toggleFeedbackResolved(fbId) {
+  const item = adminFeedbacksList.find(f => f.id === fbId);
+  if (!item || !firestoreAvailable || !db || !fsApi) return;
+  const nextStatus = item.status === "resolved" ? "open" : "resolved";
+  try {
+    await withTimeout(fsApi.setDoc(fsApi.doc(db, "feedbacks", fbId), { status: nextStatus, accessCode: String(adminCurrentCode || "").trim() }, { merge: true }), 8000);
+    toast(nextStatus === "resolved" ? "✅ Retour marqué comme traité." : "Retour rouvert.");
+  } catch (err) {
+    toast("❌ " + (err?.message || "Mise à jour impossible."));
+  }
+}
+
+/* ---------- 3. Validation obligatoire des CGU + Panneau coulissant (Drawer) ---------- */
+function getAcceptedCguRecord() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(CGU_STORAGE_KEY) || "null");
+    if (raw && raw.version === CGU_VERSION && raw.acceptedAt) return raw;
+  } catch (_) {}
+  return null;
+}
+
+function isCguAccepted() {
+  const chk = $("portal-cgu-chk");
+  if (chk) return !!chk.checked;
+  return !!getAcceptedCguRecord();
+}
+
+function syncPortalCguUI() {
+  const accepted = !!getAcceptedCguRecord();
+  const chk = $("portal-cgu-chk");
+  if (chk) chk.checked = accepted;
+  if ($("portal-cgu-box")) $("portal-cgu-box").classList.toggle("ok", accepted);
+  ["btn-login-athlete", "btn-login-prof", "btn-login-admin"].forEach(id => {
+    const b = $(id);
+    if (b) b.disabled = !accepted;
+  });
+}
+
+function onPortalCguChange() {
+  const chk = $("portal-cgu-chk");
+  const ok = !!(chk && chk.checked);
+  if (ok) {
+    try { localStorage.setItem(CGU_STORAGE_KEY, JSON.stringify({ version: CGU_VERSION, acceptedAt: nowISO() })); } catch (_) {}
+  } else {
+    try { localStorage.removeItem(CGU_STORAGE_KEY); } catch (_) {}
+  }
+  if ($("portal-cgu-box")) $("portal-cgu-box").classList.toggle("ok", ok);
+  ["btn-login-athlete", "btn-login-prof", "btn-login-admin"].forEach(id => {
+    const b = $(id);
+    if (b) b.disabled = !ok;
+  });
+  if (ok) {
+    showErr("login-athlete-err", "");
+    showErr("login-prof-err", "");
+    showErr("login-admin-err", "");
+  }
+}
+
+function requireCguAccepted(errBoxId) {
+  if (isCguAccepted()) return true;
+  if (errBoxId) showErr(errBoxId, "Vous devez lire et accepter les Conditions Générales d'Utilisation pour continuer.");
+  toast("📜 Veuillez accepter les CGU pour entrer.");
+  return false;
+}
+
+function openCguDrawer(ev) {
+  if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+  const d = $("drawer-cgu");
+  if (!d) return;
+  d.classList.add("on");
+  d.setAttribute("aria-hidden", "false");
+}
+
+function closeCguDrawer() {
+  const d = $("drawer-cgu");
+  if (!d) return;
+  d.classList.remove("on");
+  d.setAttribute("aria-hidden", "true");
+}
+
+function acceptCguFromDrawer() {
+  const chk = $("portal-cgu-chk");
+  if (chk) chk.checked = true;
+  onPortalCguChange();
+  closeCguDrawer();
+  toast("✅ Conditions Générales d'Utilisation acceptées !");
+}
+
+/* ---------- 4. Diagnostic automatique & Feu tricolore (Thèmes 2 à 8 et q9) ---------- */
+// Matrice sémantique question par question (A, B, C, D) : G=Ressource, A=Mitigé/Vigilance, R=Alerte/Tension, N=Style neutre
+const THEME_DIAG_MATRICES = {
+  q2: ["AGRA","RGRN","RGGR","RGAA","RGRR","GRGA","RGGN","AGNG","GAAA","RGAA","RGAA","GAGA","RGAA","RGNA","RGAN","RGGA","RGRG","AGRG","RGNA","AAAA"],
+  q3: ["GARG","GGRA","GAGA","NNNN","GAAN","AGRG","GANA","NAGA","GRAG","GAAN","GAGA","GNRG","NNNN","RGAN","GRRA","NGAG","NGGN","GANN","NNNN","GARA"],
+  q4: ["NNNN","GRRG","RGAN","RGGN","AGRG","GAGG","GARA","GRGN","GRRG","AGGN","RANN","GGAG","AGGR","NNNN","RGGG","GAGG","RGRG","NNNN","NNNN","GAGA"],
+  q5: ["GGAA","GRGA","GRAG","AGNN","GAGA","GGRG","GGAG","GGNN","AGNG","GAGG","AGGG","AGRG","NGGN","AGAA","GRAG","GAGG","GGAG","GGAG","NNNN","GAGG"],
+  q6: ["NNNN","NNNN","GNNA","NNNN","NNNN","GGAN","NNNN","NNNN","GNAN","GGRG","NNNN","GGAG","GNAG","NNNN","GANN","NNAN","GAGR","NNNN","NNNN","NNNN"],
+  q7: ["GGGR","GGAG","NGGG","GNAG","ARGG","GGGG","GGAG","GGGN","GRGG","AAAA","NGGN","NNNN","GGAG","GGRG","GGAG","GGAG","NNNN","RGGG","GGGG","NGGG"],
+  q8: ["NGGN","GGGR","GRGA","GRGG","AGGG","NNNN","GGNG","GGAG","GGGA","AGGG","GAGG","NNGG","GGAG","GGGG","GGGG","GGGG","GGRG","GGAG","NNGG","GGAG"],
+  q9: ["NNNN","NNNN","NNNN","NNNN","NNNN","GGAG","GRRG","NNNN","GGGN","NNNN","GGNG","GANN","GGNA","NNNN","GNGN","AAAA","GGGN","GNAR","NNNN","NNNN"],
+  f2: ["RGRR","RGAN","RGGR","RGRR","RGRR","GRGA","RGGG","RGRR","GAAN","RGAG","RGAR","GAGA","RGAA","RGAA","RGRR","RGGR","RGRG","AGRG","RGGR","AAAA"],
+  f3: ["GARG","GRRA","GRGG","NNNN","GAAN","RGRG","GRRA","GAGR","GRAG","GARR","GAAA","GNRG","NNNN","RGAG","GRRG","NGAG","NGGG","GRNG","NNNA","GARA"],
+  f4: ["RGRG","RAAG","RGGG","AGGA","RGRG","GAAN","GARG","RGRG","GARG","AGGG","RANG","GAAG","AGGA","NNNN","RGGG","GAGG","RGRG","NNNN","NNNN","GARG"],
+  f5: ["GGRG","GRGG","GRAG","RGRG","GAGR","AGRG","GGGG","GGNN","GGRN","GRAG","AGGG","RGRG","NGGN","AGRG","GARG","GGGG","GGAG","GGAG","NNAR","GGGG"],
+  f6: ["NNNN","NNNN","GNNA","NNNN","NNNN","GANG","NNNN","NNNN","GNAN","GGAG","NNNN","GGNG","GNAG","NNNN","GANN","NNNN","GNGA","NNNN","NNNN","NNNN"],
+  f7: ["GGGR","GGGG","NGGG","GGAG","GRGG","NGGG","GGAG","GGGA","GRGG","AAAA","RAGA","NNNN","GGAG","GGRG","GGAG","GGGG","NNNN","AGGG","GGGG","NGGG"],
+  f8: ["GGNG","GARG","GRGG","GRGG","GRRG","GGAG","GGRG","GGRG","GRGG","GAGG","GRGG","GGGG","GARG","GGAG","GGGG","GRRG","GGRG","GGRA","NGGG","GGAG"]
+};
+
+const THEME_DIAG_COPY = {
+  q2: { green: "État d'esprit de progression", amber: "Exigence & perfectionnisme à équilibrer", red: "Auto-critique ou pression du regard forte" },
+  q3: { green: "Équilibre quotidien fluide", amber: "Rythme & charge à surveiller", red: "Surcharge, fatigue ou sommeil perturbé" },
+  q4: { green: "Régulation émotionnelle solide", amber: "Sensibilité modérée sous pression", red: "Stress, blocage ou rumination à accompagner" },
+  q5: { green: "Rapport sain à l'effort & récupération", amber: "Intensité ou limites à ajuster", red: "Risque de sur-engagement ou appréhension" },
+  q6: { green: "Communication fluide & cadre clair", amber: "Besoin de réassurance / discrétion", red: "Retrait ou malaise relationnel à clarifier" },
+  q7: { green: "Motivation intrinsèque & durable", amber: "Élan sensible aux résultats / paliers", red: "Essoufflement ou motivation par la peur" },
+  q8: { green: "Adaptation tactique & lucidité", amber: "Prudence ou hésitation ponctuelle", red: "Blocage dans la prise de décision" },
+  q9: { green: "Engagement associatif serein", amber: "Besoin de clarification du cadre", red: "Risque d'essoufflement ou surcharge bénévole" },
+  f2: { green: "Rapport bienveillant & réaliste au corps", amber: "Exigence / comparaison à canaliser", red: "Culpabilité, tout-ou-rien ou découragement" },
+  f3: { green: "Organisation & sommeil équilibrés", amber: "Charge mentale ou rythme irrégulier", red: "Fatigue chronique, écrans ou surcharge" },
+  f4: { green: "Gestion sereine du stress & émotions", amber: "Tensions ou grignotage émotionnel modéré", red: "Stress élevé ou compulsions à accompagner" },
+  f5: { green: "Reprise progressive & écoute corporelle", amber: "Allure ou tolérance à l'effort à ajuster", red: "Risque sur-effort ou peur de la douleur" },
+  f6: { green: "Relation coach & dynamique de groupe fluides", amber: "Besoin d'écoute discrète & réassurance", red: "Gêne ou retrait dans le groupe à clarifier" },
+  f7: { green: "Motivation santé & persévérance solides", amber: "Sensibilité aux plateaux de poids", red: "Risque de décrochage ou impatience forte" },
+  f8: { green: "Passage à l'action & plans B efficaces", amber: "Adaptation fragile face aux imprévus", red: "Blocage ou abandon dès un contretemps" }
+};
+
+function getQuestionValence(themeId, qIndex, letter) {
+  const matrix = THEME_DIAG_MATRICES[themeId];
+  if (!matrix || qIndex < 0 || qIndex >= matrix.length) return "";
+  const idx = ["A", "B", "C", "D"].indexOf(letter);
+  if (idx < 0) return "";
+  return matrix[qIndex][idx] || "";
+}
+
+function computeThemeDiagnostic(quiz, passObj) {
+  if (!quiz || isTheme1Dual(quiz.id) || !THEME_DIAG_MATRICES[quiz.id]) return null;
+  const ans = passObj?.answers || [];
+  let green = 0, amber = 0, red = 0, neutral = 0, unk = 0, answered = 0;
+  for (let i = 0; i < 20; i++) {
+    const a = ans[i];
+    if (!a) continue;
+    answered++;
+    if (a === quiz.unk) { unk++; continue; }
+    const v = getQuestionValence(quiz.id, i, a);
+    if (v === "G") green++;
+    else if (v === "A") amber++;
+    else if (v === "R") red++;
+    else neutral++;
+  }
+  const evalTotal = green + amber + red;
+  const unkPct = answered > 0 ? Math.round((unk / answered) * 100) : 0;
+  const redPct = evalTotal > 0 ? Math.round((red / evalTotal) * 100) : 0;
+  const mixedPct = evalTotal > 0 ? Math.round(((red + amber) / evalTotal) * 100) : 0;
+
+  let level = "green";
+  let badge = "🟢 Rien à signaler · État optimal";
+  let keyword = THEME_DIAG_COPY[quiz.id]?.green || "Équilibre satisfaisant";
+
+  if (answered < 5) {
+    level = "pending";
+    badge = "⏳ En cours d'évaluation";
+    keyword = `${answered}/20 réponses — au moins 5 réponses requises pour le diagnostic`;
+  } else if (redPct >= 35 || red >= 6 || unkPct >= 40) {
+    level = "red";
+    badge = "🔴 Attention requise · Échange recommandé";
+    keyword = THEME_DIAG_COPY[quiz.id]?.red || "Signaux de tension ou blocage détectés";
+  } else if (redPct >= 20 || mixedPct >= 45 || unkPct >= 25) {
+    level = "amber";
+    badge = "🟠 À surveiller · Vigilance modérée";
+    keyword = THEME_DIAG_COPY[quiz.id]?.amber || "Points de vigilance modérés";
+  }
+
+  return { green, amber, red, neutral, unk, answered, evalTotal, unkPct, redPct, mixedPct, level, badge, keyword };
+}
+
+function renderThemeDiagnosticCardHtml(quiz, passObj) {
+  const diag = computeThemeDiagnostic(quiz, passObj);
+  if (!diag) return "";
+  const maxRef = Math.max(diag.green, diag.amber, diag.red, 1);
+  const pct = n => Math.round((n / maxRef) * 100);
+  const bars = [
+    { icon: "🟢", label: "Ressources / État optimal", count: diag.green, cls: "diag-bar-g", col: "#266542" },
+    { icon: "🟠", label: "Zone mitigée / Vigilance modérée", count: diag.amber, cls: "diag-bar-a", col: "#8A5B0B" },
+    { icon: "🔴", label: "Signaux d'alerte / Tension ou blocage", count: diag.red, cls: "diag-bar-r", col: "#9B2E26" }
+  ].map(row => `<div class="vakog-row">
+    <div class="vakog-lbl">
+      <span>${row.icon} <b>${row.label}</b></span>
+      <span style="color:${row.col}">${row.count} rép.${diag.evalTotal > 0 ? ` <span style="font-size:10.5px;color:var(--muted);font-weight:800">(${Math.round((row.count / diag.evalTotal) * 100)}%)</span>` : ""}</span>
+    </div>
+    <div class="vakog-bar-track"><div class="${row.cls}" style="width:${pct(row.count)}%"></div></div>
+  </div>`).join("");
+
+  return `<div class="vakog-card">
+    <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap;align-items:center">
+      <div style="min-width:0;flex:1">
+        <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)">📊 Diagnostic &amp; Vigilance</div>
+        <div style="font-size:13px;font-weight:900;color:var(--ink);margin-top:1px">${esc(diag.keyword)}</div>
+      </div>
+      <span class="diag-pill ${diag.level}">${diag.badge}</span>
+    </div>
+    ${bars}
+    <div style="display:flex;justify-content:space-between;gap:8px;font-size:10.5px;font-weight:800;color:var(--muted);padding-top:2px;flex-wrap:wrap">
+      <span>⚪ Style / Préférence neutre : ${diag.neutral}</span>
+      <span>❓ ${quiz.unk} (NSP) : ${diag.unk} (${diag.unkPct}%)</span>
+    </div>
+  </div>`;
 }
 
 /* ---------- Modales & toast ---------- */
@@ -9539,6 +10187,9 @@ Object.assign(window, {
   openLcvssFullscreen, askDeleteLcvss, confirmDeleteLcvss,
   askResetAdminTheme, askResetAllAdminQuizzes, onAdminResetInput, confirmAdminReset,
   exportFullDatabaseJson,
+  toggleCreateDraftProf, toggleAthleteProfAssignment,
+  openFeedbackModal, selectFeedbackType, submitFeedback, toggleFeedbackResolved,
+  onPortalCguChange, openCguDrawer, closeCguDrawer, acceptCguFromDrawer,
   selectAdminTheme, selectAdminPass, toggleAdminUnkFilter, setAthleteThemeUnlock,
   showAdminDetail, saveCoachNotes, openBinomeScreen, switchBinomeMode, setBinomeAutoFilter, setBinomeAutoStrategy, openBinomeWithPair, renderBinomeComparison,
   downloadAthleteReport, downloadAthleteReportById,
