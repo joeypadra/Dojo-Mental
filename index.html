@@ -3,32 +3,37 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<meta name="theme-color" content="#F5F1E8">
+<meta name="theme-color" content="#6D9E86">
 <title>Dojo Mental — Hub Multi-Quiz Judo</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://firestore.googleapis.com" crossorigin>
-<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap">
-<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
-<noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet"></noscript>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<noscript><link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;700;800;900&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet"></noscript>
 <style>
 :root{
-  --bg:#F5F1E8; --card:#FFFFFF; --ink:#41505A; --muted:#8A969D; --line:#E4DED0;
-  --sage:#8DBBA6; --sage-d:#6E9C87; --sage-l:#E3F0E9;
-  --sky:#9CC3DD; --sky-d:#779FBB; --sky-l:#E4EFF7;
-  --sand:#EBCF9A; --sand-d:#CDAE6E; --sand-l:#F8EFD9;
-  --rose:#E8B1AA; --rose-d:#CC8D85; --rose-l:#F8E6E3;
-  --lav:#C1B3E0; --lav-d:#9E8EC4; --lav-l:#ECE7F6;
-  --moss:#B3CE95; --moss-d:#90AC72; --moss-l:#EBF2E0;
-  --grey:#C3CACE; --grey-d:#A0A9AE; --grey-l:#EEF0F1;
+  --bg:#F6F4EC; --bg-2:#EFECE2; --card:#FFFFFF; --card-2:#FBF9F4; --ink:#232D2B; --muted:#596662; --line:#E5E0D3;
+  --sage:#6D9E86; --sage-d:#3B6B54; --sage-l:#EBF5EF;
+  --sky:#7CA9CC; --sky-d:#3C688A; --sky-l:#EBF4FB;
+  --sand:#D4AD63; --sand-d:#856322; --sand-l:#FBF3E2;
+  --rose:#D6918A; --rose-d:#914C45; --rose-l:#FBEDEB;
+  --lav:#A998CF; --lav-d:#5E4D8C; --lav-l:#F2EDFA;
+  --moss:#92B877; --moss-d:#4E7336; --moss-l:#EEF5E8;
+  --grey:#B8B6AD; --grey-d:#5C5B54; --grey-l:#F2F1EB;
+  --shadow-sm:0 2px 8px -2px rgba(35,45,43,.06);
+  --shadow-md:0 10px 26px -8px rgba(35,45,43,.10);
+  --font-display:'Plus Jakarta Sans','Nunito',system-ui,sans-serif;
   --bottom-safe:max(14px,env(safe-area-inset-bottom));
 }
 @media (max-width:900px),(pointer:coarse),(hover:none){
   .sheet-tall{max-height:92dvh}
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Nunito',ui-rounded,'SF Pro Rounded',system-ui,sans-serif;font-weight:600}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font-family:'Nunito',ui-rounded,'SF Pro Rounded',system-ui,sans-serif;font-weight:600;-webkit-font-smoothing:antialiased}
+h1,h2,h3,h4,.q-text{font-family:var(--font-display);letter-spacing:-.015em}
+.cnt,.cell,.vakog-lbl,.score-pill,.diag-pill,.pass-badge{font-variant-numeric:tabular-nums}
 button{font-family:inherit;cursor:pointer}
 #app{max-width:560px;height:100dvh;margin:0 auto;position:relative;background:var(--bg);overflow:hidden}
 .screen{display:none;flex-direction:column;height:100%;padding:max(14px,env(safe-area-inset-top)) 16px var(--bottom-safe)}
@@ -51,7 +56,7 @@ button{font-family:inherit;cursor:pointer}
 .btn-ghost{background:#fff;border-color:var(--line);color:var(--muted)}
 .btn-sky{background:var(--sky);border-color:var(--sky-d);color:#fff}
 .btn-sm{padding:8px 12px;font-size:12px;border-radius:13px;border-bottom-width:4px}
-.card{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:20px}
+.card{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:20px;box-shadow:var(--shadow-sm)}
 .row{display:flex;align-items:center}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
@@ -124,10 +129,10 @@ button{font-family:inherit;cursor:pointer}
 .bilan-tag.single{background:var(--cl);color:var(--cd);border:1.5px solid var(--c)}
 /* Diagnostic Thèmes 2-8 (Feu tricolore & barres sémantiques) */
 .diag-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:99px;font-size:11px;font-weight:900;border:1.5px solid;white-space:nowrap}
-.diag-pill.green{background:#E8F4ED;border-color:#5A9E76;color:#266542}
-.diag-pill.amber{background:#FDF3DE;border-color:#D8A33E;color:#8A5B0B}
-.diag-pill.red{background:#FCE8E6;border-color:#D66B63;color:#9B2E26}
-.diag-pill.pending{background:#F3EFE4;border-color:var(--line);color:var(--muted)}
+.diag-pill.green{background:#EBF5EF;border-color:#B8DAC7;color:#2D5A44}
+.diag-pill.amber{background:#FBF3E2;border-color:#E9D19E;color:#745418}
+.diag-pill.red{background:#FBEDEB;border-color:#EAB9B4;color:#843D37}
+.diag-pill.pending{background:#F2F1EB;border-color:#DCD8CC;color:var(--muted)}
 .diag-bar-g{height:100%;background:#5A9E76;transition:width .35s ease}
 .diag-bar-a{height:100%;background:#D8A33E;transition:width .35s ease}
 .diag-bar-r{height:100%;background:#D66B63;transition:width .35s ease}
@@ -159,7 +164,9 @@ button{font-family:inherit;cursor:pointer}
 .fab-feedback{position:fixed;right:10px;bottom:calc(var(--bottom-safe) + 4px);z-index:45;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;background:rgba(65,80,90,.86);color:#fff;border:1.5px solid rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(0,0,0,.2);font:800 11px 'Nunito',sans-serif;backdrop-filter:blur(6px);transition:transform .12s,background .15s}
 .fab-feedback:hover{background:var(--ink)}
 .fab-feedback:active{transform:scale(.96)}
-#modal-identity-admin-viewer.on ~ #fab-feedback,#modal-docs-strip.secure-strip.on ~ #fab-feedback{display:none!important}
+#modal-identity-admin-viewer.on ~ #fab-feedback,#modal-docs-strip.secure-strip.on ~ #fab-feedback,#modal-identity-admin-viewer.on ~ #btn-oled-toggle,#modal-docs-strip.secure-strip.on ~ #btn-oled-toggle{display:none!important}
+.oled-fab{position:fixed;left:10px;bottom:calc(var(--bottom-safe) + 4px);z-index:45;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.10);font:800 11px 'Nunito',sans-serif;backdrop-filter:blur(6px);transition:transform .12s,background .15s}
+.oled-fab:active{transform:scale(.96)}
 .fb-item{padding:9px 11px;border-radius:13px;background:#fff;border:1.5px solid var(--line);margin-top:7px;font-size:12px;line-height:1.4}
 .fb-item.resolved{opacity:.65;background:#FAF7F0}
 .fb-shots-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -309,9 +316,72 @@ button{font-family:inherit;cursor:pointer}
 .fit-tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:6px}
 .fit-tbl th,.fit-tbl td{border:1.5px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .fit-tbl th{background:#F3EFE4;font-weight:900;color:var(--ink)}
-@media print{#modal-identity-admin-viewer,#modal-docs-strip.secure-strip,#fab-feedback{display:none!important}}
+@media print{#modal-identity-admin-viewer,#modal-docs-strip.secure-strip,#fab-feedback,#btn-oled-toggle{display:none!important}}
+@media (min-width:720px){body{background:var(--bg-2)}#app{box-shadow:var(--shadow-md);border-left:1px solid var(--line);border-right:1px solid var(--line)}}
 @media (max-height:760px){.q-text{font-size:17px;margin:8px 2px 10px}.choice{padding:10px 12px;margin-bottom:7px;font-size:13.5px}.grid{gap:6px}.cell{padding:0 8px;font-size:12.5px}}
 @media (max-height:660px){.q-text{font-size:15.5px;margin:6px 2px 8px}.choice{padding:8px 11px;margin-bottom:6px;font-size:13px}.ath-card{padding:10px}.dock{padding-top:8px}.btn{padding:11px 14px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---- Mode Tapis / Chaise OLED (aligné design-tokens.json) ---- */
+body.oled-tapis{
+  --bg:#000000; --bg-2:#090D0C; --card:#111716; --card-2:#17201E; --ink:#FFFFFF; --muted:#C4D2CF; --line:#2A3B37;
+  --sage:#6FD4AD; --sage-d:#A6EBD0; --sage-l:#102921;
+  --sky:#7EC2F5; --sky-d:#B3DCFA; --sky-l:#0F2436;
+  --sand:#F0C975; --sand-d:#F7DC9E; --sand-l:#2A210C;
+  --rose:#F0958E; --rose-d:#F7BAB5; --rose-l:#301515;
+  --lav:#C3B3F0; --lav-d:#DDD3F7; --lav-l:#211A36;
+  --moss:#9CD684; --moss-d:#C3E8B3; --moss-l:#142610;
+  --grey:#9AA8A5; --grey-d:#D4DEDB; --grey-l:#19211F;
+}
+body.oled-tapis .btn-main{color:#07100E}
+body.oled-tapis .btn-sky,body.oled-tapis .btn-sand{color:#07100E}
+body.oled-tapis .btn-ghost,
+body.oled-tapis .bubble,
+body.oled-tapis .bubble:before,
+body.oled-tapis .input,
+body.oled-tapis .select-in,
+body.oled-tapis .textarea,
+body.oled-tapis .chip,
+body.oled-tapis .choice,
+body.oled-tapis .choice .badge,
+body.oled-tapis .vakog-card,
+body.oled-tapis .bilan-q-card,
+body.oled-tapis .prof-assign-bar,
+body.oled-tapis .prof-chip,
+body.oled-tapis .cgu-box,
+body.oled-tapis .drawer-hdr,
+body.oled-tapis .drawer-ftr,
+body.oled-tapis .fb-item,
+body.oled-tapis .sync-pill,
+body.oled-tapis .t-pill,
+body.oled-tapis .ptab,
+body.oled-tapis .filter-btn,
+body.oled-tapis .unlock-bar,
+body.oled-tapis .prof-select-sm,
+body.oled-tapis .demo-bar,
+body.oled-tapis .sex-btn,
+body.oled-tapis .res-item,
+body.oled-tapis .fchip,
+body.oled-tapis .imp-pill,
+body.oled-tapis .echip,
+body.oled-tapis .seg button.on,
+body.oled-tapis .oled-fab{background:var(--card);color:var(--ink)}
+body.oled-tapis .seg,
+body.oled-tapis .bar,
+body.oled-tapis .prog,
+body.oled-tapis .vakog-bar-track,
+body.oled-tapis .dot8,
+body.oled-tapis .demo-pill,
+body.oled-tapis .fit-tbl th{background:var(--card-2);color:var(--ink)}
+body.oled-tapis .choice.sel-secondary,
+body.oled-tapis .bilan-tag.secondary,
+body.oled-tapis .doc-row,
+body.oled-tapis .fb-item.resolved{background:var(--card-2)}
+body.oled-tapis .diag-pill.green{background:#102921;border-color:#2B6953;color:#A6EBD0}
+body.oled-tapis .diag-pill.amber{background:#2A210C;border-color:#6F551D;color:#F7DC9E}
+body.oled-tapis .diag-pill.red{background:#301515;border-color:#7A3732;color:#F7BAB5}
+body.oled-tapis .diag-pill.pending{background:#19211F;border-color:#33423E;color:var(--muted)}
+body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card) 65%,var(--sage-l) 100%)}
 </style>
 </head>
 <body>
@@ -1448,6 +1518,11 @@ button{font-family:inherit;cursor:pointer}
 
 <input id="hidden-doc-file-input" type="file" accept="application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png,image/webp,.webp" style="display:none" onchange="handleHiddenDocFileSelected(this)">
 <input id="hidden-lcvss-file-input" type="file" accept="application/pdf,.pdf,image/jpeg,.jpg,.jpeg,image/png,.png,image/webp,.webp" style="display:none" onchange="handleHiddenLcvssFileSelected(this)">
+
+<!-- BOUTON DISCRET MODE TAPIS OLED -->
+<button id="btn-oled-toggle" type="button" class="oled-fab" onclick="toggleLegacyOled()" title="Basculer entre Thème Zen et Mode Tapis OLED" aria-label="Basculer le mode Tapis OLED">
+  <span>🌓</span><span id="oled-toggle-lbl">Tapis OLED</span>
+</button>
 
 <!-- BOUTON GLOBAL DISCRET FEEDBACK (PRÉSENT SUR TOUTES LES VUES) -->
 <button id="fab-feedback" type="button" class="fab-feedback" onclick="openFeedbackModal()" title="Signaler une erreur ou proposer une amélioration" aria-label="Signaler une erreur ou suggérer une amélioration">
@@ -9709,8 +9784,8 @@ async function exportFullDatabaseJson() {
     });
 
     const referentiels = {
-      profile_types: Object.values(PROFILE_TYPES).map(p => ({
-        id: p.id, label: p.label, theme_ids: p.themeIds
+      profile_types: Object.values(PROFILES).map(p => ({
+        id: p.id, label: p.label, theme_ids: p.themes
       })),
       themes: QUIZZES.map(q => ({
         id: q.id,
@@ -10543,8 +10618,17 @@ function toast(msg) {
   toastTimer = setTimeout(() => t.style.display = "none", 2800);
 }
 
+function toggleLegacyOled(forceVal) {
+  const next = typeof forceVal === "boolean" ? forceVal : !document.body.classList.contains("oled-tapis");
+  document.body.classList.toggle("oled-tapis", next);
+  const lbl = document.getElementById("oled-toggle-lbl");
+  if (lbl) lbl.textContent = next ? "Mode Zen" : "Tapis OLED";
+  try { localStorage.setItem("dojo_legacy_oled", next ? "1" : "0"); } catch {}
+}
+
 /* Exposition des handlers utilisés par les attributs HTML (type="module") */
 Object.assign(window, {
+  toggleLegacyOled,
   nav, setName, switchPortalTab, togglePwd, resumeSavedSession,
   loginAthlete, logoutAthlete, loginAdmin, logoutAdmin,
   loginProf, logoutProf, renderProfList, openProfAthlete, backToProfList, exportProfChairLicensesPdf,
@@ -10581,6 +10665,7 @@ Object.assign(window, {
   openResults, selectResultsPass, showDetail, toggleSentResult, copySummary, openModal, closeModal
 });
 
+if (localStorage.getItem("dojo_legacy_oled") === "1") toggleLegacyOled(true);
 if (document.readyState === "loading") window.addEventListener("DOMContentLoaded", initApp);
 else initApp();
 </script>
