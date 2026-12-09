@@ -45,7 +45,20 @@ button{font-family:inherit;cursor:pointer}
 @keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
 @keyframes pop{0%{transform:scale(.97)}60%{transform:scale(1.015)}100%{transform:scale(1)}}
 @keyframes up{from{transform:translateY(100%)}to{transform:none}}
-.m-idle{animation:bob 3.6s ease-in-out infinite}.m-nod{animation:nod .7s ease-in-out}.m-breathe{animation:breathe 1.4s ease-in-out}
+@keyframes celebrate{0%,100%{transform:translateY(0) rotate(0) scale(1)}25%{transform:translateY(-5px) rotate(-5deg) scale(1.06)}75%{transform:translateY(-5px) rotate(5deg) scale(1.06)}}
+.m-idle{animation:bob 3.6s ease-in-out infinite}.m-nod{animation:nod .7s ease-in-out}.m-breathe{animation:breathe 1.4s ease-in-out}.m-celebrate{animation:celebrate 1.3s ease-in-out infinite}
+.seg-6{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-2);border:1.5px solid var(--line);border-radius:15px;padding:4px}
+.seg-6 button{border:none;border-radius:11px;padding:7px 4px;font-weight:800;font-size:11px;color:var(--muted);background:transparent}
+.seg-6 button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+.coach-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:900}
+.coach-badge.green{background:var(--sage-l);color:var(--sage-d);border:1px solid var(--sage)}
+.coach-badge.amber{background:var(--sand-l);color:var(--sand-d);border:1px solid var(--sand)}
+.coach-badge.red{background:var(--rose-l);color:var(--rose-d);border:1px solid var(--rose)}
+.perm-tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.perm-tbl th,.perm-tbl td{padding:6px 5px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.perm-tbl select{padding:4px 6px;border-radius:9px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:11px}
+body.oled-tapis .seg-6{background:var(--card-2)}
+body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .eyes{transform-box:fill-box;transform-origin:center;animation:blink 4.5s infinite}
 
 /* Boutons façon "chunky" */
@@ -390,26 +403,32 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 <!-- PORTAIL DE CONNEXION -->
 <section id="screen-portal" class="screen on">
   <div class="scroll">
-    <div class="row" style="justify-content:space-between;align-items:center;margin-top:2px">
-      <span class="pill">🌿 Dojo Mental · v6.6.0</span>
-      <span id="portal-sync" class="sync-pill">⚡ Prêt</span>
+    <div class="row" style="justify-content:space-between;align-items:center;margin-top:2px;gap:6px">
+      <span class="pill">🌿 Dojo Mental · v6.7.0</span>
+      <div class="row" style="gap:6px">
+        <button type="button" id="btn-mascot-toggle" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="toggleMascotVisibility()">🥋 Mascotte ON</button>
+        <span id="portal-sync" class="sync-pill">⚡ Prêt</span>
+      </div>
     </div>
 
-    <div class="row" style="gap:14px;margin:14px 0 8px;align-items:flex-start">
-      <div id="portal-mascot" class="m-idle" style="width:84px;height:84px;flex-shrink:0"></div>
+    <div id="portal-mascot-row" class="row" style="gap:14px;margin:14px 0 8px;align-items:flex-start">
+      <div id="portal-mascot" class="m-idle" style="width:84px;height:84px;flex-shrink:0;cursor:pointer" onclick="tapMascot('portal')" title="Tapoter la mascotte"></div>
       <div class="bubble" style="flex:1">
         <b style="color:var(--sage-d);font-size:12px;text-transform:uppercase;letter-spacing:.06em">Sensei Kumi</b><br>
-        « Bonjour ! Choisis ton espace pour commencer ton profilage en toute sérénité. »
+        <span id="portal-mascot-txt">« Bonjour ! Choisis ton espace pour commencer ton profilage en toute sérénité. »</span>
       </div>
     </div>
 
     <h1 style="font-size:24px;line-height:1.15;font-weight:900;margin:12px 0 4px;text-align:center">Dojo Mental — Portail</h1>
-    <p style="text-align:center;color:var(--muted);font-size:13px;margin:0 0 14px">Profils Sport &amp; Équipe · Sauvegarde synchronisée</p>
+    <p style="text-align:center;color:var(--muted);font-size:13px;margin:0 0 14px">6 niveaux d'accès · Sauvegarde synchronisée</p>
 
-    <div class="seg seg-3" role="tablist" aria-label="Choix du rôle d'accès">
+    <div class="seg-6" role="tablist" aria-label="Choix du rôle d'accès">
       <button type="button" id="tab-portal-athlete" class="on" onclick="switchPortalTab('athlete')">🥋 Adhérent</button>
       <button type="button" id="tab-portal-prof" onclick="switchPortalTab('prof')">👨‍🏫 Professeur</button>
-      <button type="button" id="tab-portal-admin" onclick="switchPortalTab('admin')">🛡️ Admin</button>
+      <button type="button" id="tab-portal-admin" onclick="switchPortalTab('admin')">🛡️ Coach Mental</button>
+      <button type="button" id="tab-portal-superadmin" onclick="switchPortalTab('superadmin')">👑 Super-Admin</button>
+      <button type="button" id="tab-portal-bureau" onclick="switchPortalTab('bureau')">📊 Bureau</button>
+      <button type="button" id="tab-portal-parent" onclick="switchPortalTab('parent')">👪 Parent</button>
     </div>
 
     <div id="portal-cgu-box" class="cgu-box">
@@ -480,7 +499,59 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <button id="btn-login-admin" type="submit" class="btn btn-sky" style="width:100%;margin-top:14px">Ouvrir l'espace Admin</button>
       </form>
       <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
-        Création d'accès athlètes, suivi en temps réel et export du bilan complet (160 questions).
+        Création d'accès athlètes, suivi mental complet (seul rôle autorisé à voir le détail Q1..Q20) et export.
+      </p>
+    </div>
+
+    <!-- Formulaire Super-Admin -->
+    <div id="portal-superadmin-panel" class="card" style="padding:16px;margin-top:12px;display:none">
+      <form onsubmit="loginSuperAdmin(event)" autocomplete="off">
+        <label class="field-lbl" for="login-superadmin-code" style="margin-top:0">Code Super-Admin</label>
+        <div class="input-row">
+          <input id="login-superadmin-code" class="input" type="password" maxlength="40" placeholder="Code Super-Admin" required>
+          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-superadmin-code', this)" aria-label="Afficher le code">👁️</button>
+        </div>
+        <div id="login-superadmin-err" class="err-msg" role="alert"></div>
+        <button id="btn-login-superadmin" type="submit" class="btn btn-main" style="width:100%;margin-top:14px">👑 Ouvrir l'espace Super-Admin</button>
+      </form>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
+        Gestion complète du club, résultats, coaching et matrice des autorisations (sans accès au détail des réponses Q1..Q20).
+      </p>
+    </div>
+
+    <!-- Formulaire Bureau (Statistiques uniquement) -->
+    <div id="portal-bureau-panel" class="card" style="padding:16px;margin-top:12px;display:none">
+      <form onsubmit="loginBureau(event)" autocomplete="off">
+        <label class="field-lbl" for="login-bureau-prenom" style="margin-top:0">Prénom du membre Bureau (optionnel)</label>
+        <input id="login-bureau-prenom" class="input" type="text" maxlength="24" placeholder="Laisser vide si code Bureau global">
+        <label class="field-lbl" for="login-bureau-code">Code d'accès Bureau</label>
+        <div class="input-row">
+          <input id="login-bureau-code" class="input" type="password" maxlength="40" placeholder="Code Bureau" required>
+          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-bureau-code', this)" aria-label="Afficher le code">👁️</button>
+        </div>
+        <div id="login-bureau-err" class="err-msg" role="alert"></div>
+        <button id="btn-login-bureau" type="submit" class="btn btn-sky" style="width:100%;margin-top:14px">📊 Ouvrir l'espace Bureau</button>
+      </form>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
+        Vue strictement statistique et agrégée du club (aucun nom ni détail individuel).
+      </p>
+    </div>
+
+    <!-- Formulaire Parent (Palmarès factuel enfants rattachés) -->
+    <div id="portal-parent-panel" class="card" style="padding:16px;margin-top:12px;display:none">
+      <form onsubmit="loginParent(event)" autocomplete="off">
+        <label class="field-lbl" for="login-parent-prenom" style="margin-top:0">Prénom du compte Parent</label>
+        <input id="login-parent-prenom" class="input" type="text" maxlength="24" placeholder="Ex : Sophie" required>
+        <label class="field-lbl" for="login-parent-code">Code personnel Parent</label>
+        <div class="input-row">
+          <input id="login-parent-code" class="input" type="password" maxlength="40" placeholder="Code personnel" required>
+          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-parent-code', this)" aria-label="Afficher le code">👁️</button>
+        </div>
+        <div id="login-parent-err" class="err-msg" role="alert"></div>
+        <button id="btn-login-parent" type="submit" class="btn btn-sand" style="width:100%;margin-top:14px">👪 Ouvrir l'espace Parent</button>
+      </form>
+      <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
+        Consultation du palmarès factuel des enfants rattachés (aucun accès aux bilans ni ressentis privés).
       </p>
     </div>
   </div>
@@ -494,8 +565,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <span id="welcome-sync" class="sync-pill">☁️</span>
   </div>
   <div class="scroll">
-    <div class="row" style="gap:14px;margin:12px 0 6px;align-items:flex-start">
-      <div id="welcome-mascot" class="m-idle" style="width:92px;height:92px;flex-shrink:0"></div>
+    <div id="welcome-mascot-row" class="row" style="gap:14px;margin:12px 0 6px;align-items:flex-start">
+      <div id="welcome-mascot" class="m-idle" style="width:92px;height:92px;flex-shrink:0;cursor:pointer" onclick="tapMascot('welcome')" title="Tapoter la mascotte"></div>
       <div class="bubble" style="flex:1">
         <b style="color:var(--sage-d);font-size:12px;text-transform:uppercase;letter-spacing:.06em">Sensei Kumi</b><br>
         <span id="welcome-bubble">« Bienvenue dans ton espace <b>Dojo Mental</b>. Ici, personne ne te juge : dépose ce que tu ressens, à ton rythme. Tes réponses sont sauvegardées automatiquement à chaque clic. »</span>
@@ -520,6 +591,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <b style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--sky-d)">🥋 Mon profil Judo &amp; Palmarès</b>
         <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px" onclick="openJudoProfileModal('athlete')">✏️ Compléter</button>
       </div>
+      <div id="welcome-judo-mascot" style="margin-top:7px"></div>
       <div id="welcome-judo-summary" style="margin-top:7px;font-size:12px;line-height:1.45;color:var(--ink)"></div>
     </div>
 
@@ -635,8 +707,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 <section id="screen-admin" class="screen" style="gap:10px">
   <div class="row" style="justify-content:space-between;gap:8px">
     <div class="row" style="gap:8px;min-width:0">
-      <span style="font-size:20px">🛡️</span>
-      <h2 style="margin:0;font-size:18px;font-weight:900" class="truncate">Espace Coach</h2>
+      <span id="admin-space-icon" style="font-size:20px">🛡️</span>
+      <h2 id="admin-space-title" style="margin:0;font-size:18px;font-weight:900" class="truncate">Espace Coach</h2>
     </div>
     <div class="row" style="gap:6px">
       <button id="btn-admin-lcvss" type="button" class="btn btn-sand btn-sm" style="padding:6px 10px;font-size:11.5px" onclick="openLcvssModal('admin')" title="Mon badge / attestation LCVSS">🛡️ LCVSS</button>
@@ -693,7 +765,10 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <select id="new-ath-role" class="select-in">
           <option value="adherent">🥋 Adhérent / Judoka</option>
           <option value="professeur">👨‍🏫 Professeur (Chaise &amp; Licences)</option>
-          <option value="admin">🛡️ Administrateur</option>
+          <option value="admin">🛡️ Coach Mental (Admin)</option>
+          <option value="super_admin">👑 Super-Admin</option>
+          <option value="bureau">📊 Bureau (Statistiques seules)</option>
+          <option value="parent">👪 Parent (Palmarès enfant)</option>
         </select>
 
         <label class="field-lbl" for="new-ath-profile">Parcours / Profil</label>
@@ -783,6 +858,51 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       </form>
     </div>
 
+    <div class="card" style="padding:16px;margin-top:12px">
+      <h3 style="margin:0 0 4px;font-size:17px;font-weight:900">📊 Code d'accès Bureau (Statistiques)</h3>
+      <p style="margin:0 0 10px;font-size:12.5px;color:var(--muted);line-height:1.4">
+        Permet aux membres du Bureau de consulter uniquement les statistiques agrégées du club sans aucun détail nominatif.
+      </p>
+      <form onsubmit="updateBureauCode(event)" autocomplete="off">
+        <label class="field-lbl" for="set-bureau-code" style="margin-top:0">Code Bureau actif</label>
+        <div class="input-row">
+          <input id="set-bureau-code" class="input input-left" type="text" maxlength="40" placeholder="Ex : BUREAU2026" required>
+          <button type="submit" class="btn btn-sky btn-sm">💾 Enregistrer</button>
+        </div>
+        <div id="settings-bureau-err" class="err-msg" role="alert"></div>
+      </form>
+    </div>
+
+    <div class="card" style="padding:14px 16px;margin-top:12px">
+      <div class="row" style="justify-content:space-between;gap:8px">
+        <div>
+          <b style="font-size:13px;color:var(--sage-d)">🥋 Mascotte interactive (Sensei Kumi)</b>
+          <div style="font-size:11.5px;color:var(--muted)">Affichée sur l'accueil, quiz et compétitions (masquée en Fiche Chaise &amp; CNI).</div>
+        </div>
+        <button type="button" id="settings-mascot-btn" class="btn btn-main btn-sm" onclick="toggleMascotVisibility()">Activée</button>
+      </div>
+    </div>
+
+    <div id="settings-superadmin-card" class="card" style="padding:16px;margin-top:12px;display:none;border-color:var(--lav)">
+      <h3 style="margin:0 0 4px;font-size:17px;font-weight:900">👑 Gouvernance Super-Admin &amp; Matrice d'autorisations</h3>
+      <p style="margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.4">
+        Configurez ici qui a accès à <b>Vu</b>, <b>Vu limité</b> ou <b>Édition + Vu</b> sur chaque module (synchronisé dans Firestore <code>config/permissions</code>). Le détail des réponses Q1..Q20 reste verrouillé au Coach Mental seul.
+      </p>
+      <div id="sa-permissions-wrap" style="overflow-x:auto"></div>
+      <div id="sa-permissions-err" class="err-msg" role="alert"></div>
+      <button type="button" class="btn btn-main btn-sm" style="width:100%;margin-top:10px" onclick="savePermissionsMatrix()">💾 Enregistrer les autorisations</button>
+
+      <hr style="border:none;border-top:1px dashed var(--line);margin:14px 0">
+      <form onsubmit="updateSuperAdminCode(event)" autocomplete="off">
+        <label class="field-lbl" for="set-superadmin-code" style="margin-top:0">Code Super-Admin (<code>config/super_admin</code>)</label>
+        <div class="input-row">
+          <input id="set-superadmin-code" class="input input-left" type="text" maxlength="40" placeholder="Ex : SUPERADMIN2026" required>
+          <button type="submit" class="btn btn-sand btn-sm">💾 Enregistrer</button>
+        </div>
+        <div id="settings-superadmin-err" class="err-msg" role="alert"></div>
+      </form>
+    </div>
+
     <div class="card" style="padding:14px 16px;margin-top:12px">
       <b style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sage-d)">🚀 Campagnes de repassage (Déblocage groupé)</b>
       <p style="font-size:12px;color:var(--muted);margin:6px 0 10px;line-height:1.4">
@@ -869,7 +989,10 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <select id="ad-role-select" class="prof-select-sm" aria-label="Rôle d'accès" onchange="changeAdminAthleteRole(this.value)">
           <option value="adherent">🥋 Adhérent</option>
           <option value="professeur">👨‍🏫 Professeur</option>
-          <option value="admin">🛡️ Admin</option>
+          <option value="admin">🛡️ Coach Mental</option>
+          <option value="super_admin">👑 Super-Admin</option>
+          <option value="bureau">📊 Bureau</option>
+          <option value="parent">👪 Parent</option>
         </select>
       </div>
     </div>
@@ -926,6 +1049,14 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 
   <!-- Panneau Quiz & Passages -->
   <div id="ad-pane-quiz" style="display:flex;flex-direction:column;gap:7px">
+    <div id="ad-quiz-locked-banner" class="card" style="display:none;padding:18px;text-align:center;background:var(--sand-l);border-color:var(--sand)">
+      <div style="font-size:26px;margin-bottom:6px">🔒</div>
+      <div style="font-weight:900;font-size:14.5px;color:var(--ink)">Détail des réponses réservé exclusivement au Coach Mental</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-top:4px;line-height:1.4">
+        Conformément aux règles de confidentialité, seul le Coach Mental peut consulter le détail question par question (Q1..Q20) des adhérents. Vous conservez l&apos;accès complet aux résultats compétitions, ressentis coaching, profil judo, chaise et documents dans les autres onglets.
+      </div>
+    </div>
+    <div id="ad-quiz-unlocked-content" style="display:flex;flex-direction:column;gap:7px">
     <!-- Sélecteur des 8 thèmes (grille 4 colonnes, tous visibles d'un seul regard) -->
     <div id="ad-theme-strip" class="theme-strip" role="tablist" aria-label="Choisir un thème"></div>
 
@@ -962,6 +1093,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div id="ad-grid" class="grid"></div>
       <div id="ad-dual-list" style="display:none"></div>
     </div>
+    </div><!-- /#ad-quiz-unlocked-content -->
   </div>
 
   <!-- Panneau Documents (Licences + Pièce d'identité lecture seule) & Profil Judo -->
@@ -1139,6 +1271,38 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div id="pf-docs-list"></div>
     </div>
   </div>
+</section>
+
+<!-- BUREAU : STATISTIQUES AGRÉGÉES SANS DÉTAIL INDIVIDUEL -->
+<section id="screen-bureau" class="screen" style="gap:10px">
+  <div class="row" style="justify-content:space-between;gap:8px">
+    <button class="btn btn-ghost btn-sm" onclick="logoutBureau()">← Portail</button>
+    <div style="text-align:center;min-width:0">
+      <div style="font-weight:900;font-size:15.5px">📊 Espace Bureau</div>
+      <div id="bureau-role-sub" style="font-size:11px;font-weight:800;color:var(--sky-d)">Statistiques agrégées sans détail</div>
+    </div>
+    <span id="bureau-sync" class="sync-pill">☁️</span>
+  </div>
+  <div id="bureau-mascot-row" class="row" style="gap:12px;align-items:center">
+    <div id="bureau-mascot" class="m-idle" style="width:62px;height:62px;flex-shrink:0;cursor:pointer" onclick="tapMascot('bureau')"></div>
+    <div class="bubble" style="flex:1;padding:9px 12px;font-size:12.5px">
+      <b style="color:var(--sky-d)">Vue purement statistique :</b> aucun nom, aucune réponse individuelle, ni ressenti nominatif affiché.
+    </div>
+  </div>
+  <div id="bureau-stats-content" class="scroll" style="display:flex;flex-direction:column;gap:10px"></div>
+</section>
+
+<!-- PARENT : PALMARÈS FACTUEL ENFANTS RATTACHÉS -->
+<section id="screen-parent" class="screen" style="gap:10px">
+  <div class="row" style="justify-content:space-between;gap:8px">
+    <button class="btn btn-ghost btn-sm" onclick="logoutParent()">← Portail</button>
+    <div style="text-align:center;min-width:0">
+      <div style="font-weight:900;font-size:15.5px">👪 Espace Parent</div>
+      <div id="parent-role-sub" style="font-size:11px;font-weight:800;color:var(--sand-d)">Palmarès factuel (lecture seule)</div>
+    </div>
+    <span id="parent-sync" class="sync-pill">☁️</span>
+  </div>
+  <div id="parent-content" class="scroll" style="display:flex;flex-direction:column;gap:10px"></div>
 </section>
 
 <!-- MODALES -->
@@ -1352,22 +1516,63 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <input id="jp-fav" class="input input-left" type="text" maxlength="80" placeholder="Ex : Clarisse Agbegnenou, Teddy Riner, Shohei Ono...">
 
       <label class="field-lbl">🏆 Résultats en compétitions</label>
+      <div id="jp-results-mascot" style="margin-bottom:6px"></div>
       <div id="jp-results-list"></div>
 
-      <div class="card" style="padding:10px 12px;margin-top:8px;background:#FAF7F0">
-        <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--sky-d);margin-bottom:6px">➕ Ajouter un résultat</div>
-        <input id="jp-res-name" class="input input-left" style="padding:9px 11px;font-size:13.5px" type="text" maxlength="80" placeholder="Nom de la compétition (ex : Championnat départemental)">
-        <div style="display:grid;grid-template-columns:1.3fr 1fr;gap:6px;margin-top:6px">
-          <input id="jp-res-loc" class="input input-left" style="padding:9px 11px;font-size:13.5px" type="text" maxlength="60" placeholder="Lieu (ex : Lyon)">
-          <input id="jp-res-rank" class="input input-left" style="padding:9px 11px;font-size:13.5px" type="text" maxlength="30" list="jp-rank-hints" placeholder="Classement (ex : 1er)">
-          <datalist id="jp-rank-hints">
-            <option value="1er"></option><option value="1ère"></option>
-            <option value="2e"></option><option value="3e"></option>
-            <option value="5e"></option><option value="7e"></option>
-            <option value="NC"></option><option value="Participation"></option>
-          </datalist>
+      <div id="jp-res-editor" class="card" style="padding:10px 12px;margin-top:8px;background:var(--card-2)">
+        <div class="row" style="justify-content:space-between;gap:6px;margin-bottom:6px">
+          <div id="jp-res-form-title" style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--sky-d)">➕ Ajouter un résultat</div>
+          <button type="button" id="jp-res-cancel-btn" class="btn btn-ghost btn-sm" style="display:none;padding:3px 8px;font-size:10.5px" onclick="cancelEditJudoResultDraft()">Annuler modif.</button>
         </div>
-        <button type="button" class="btn btn-sky btn-sm" style="width:100%;margin-top:8px" onclick="addJudoResultDraft()">➕ Ajouter ce résultat</button>
+        <input id="jp-res-name" class="input input-left" style="padding:9px 11px;font-size:13.5px" type="text" maxlength="120" placeholder="Nom de la compétition (ex : Championnat des Yvelines)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+          <input id="jp-res-loc" class="input input-left" style="padding:9px 11px;font-size:13.5px" type="text" maxlength="80" placeholder="Lieu (ex : Guyancourt)">
+          <input id="jp-res-date" class="input input-left" style="padding:9px 11px;font-size:13.5px" type="date">
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+          <input id="jp-res-rank" class="input input-left" style="padding:9px 11px;font-size:13.5px" type="text" maxlength="40" list="jp-rank-hints" placeholder="Classement (ex : 1er, 3e)">
+          <select id="jp-res-medal" class="select-in" style="padding:8px 10px;font-size:13px">
+            <option value="none">Médaille : Hors podium</option>
+            <option value="gold">🥇 Or</option>
+            <option value="silver">🥈 Argent</option>
+            <option value="bronze">🥉 Bronze</option>
+          </select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
+          <select id="jp-res-level" class="select-in" style="padding:8px 10px;font-size:13px">
+            <option value="departemental">Départemental</option>
+            <option value="club">Tournoi Club</option>
+            <option value="regional">Régional</option>
+            <option value="national">National</option>
+            <option value="international">International</option>
+            <option value="autre">Autre</option>
+          </select>
+          <input id="jp-res-cat" class="input input-left" style="padding:9px 11px;font-size:13.5px" type="text" maxlength="60" placeholder="Catégorie (ex : Cadets -66 kg)">
+        </div>
+        <datalist id="jp-rank-hints">
+          <option value="1er"></option><option value="1ère"></option>
+          <option value="2e"></option><option value="3e"></option>
+          <option value="5e"></option><option value="7e"></option>
+          <option value="NC"></option><option value="Participation"></option>
+        </datalist>
+
+        <div id="jp-comp-feeling-wrap" style="margin-top:6px">
+          <textarea id="jp-res-comp-feeling" class="textarea" style="min-height:58px;font-size:13px;font-family:'Nunito',sans-serif" maxlength="800" placeholder="Ressenti compétition : sensations sur le tapis, points forts, stress…"></textarea>
+        </div>
+
+        <div id="jp-coaching-box" style="display:none;margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--bg);border:1.5px solid var(--line)">
+          <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--sage-d);margin-bottom:5px">🛡️ Ressenti Coaching</div>
+          <select id="jp-res-coach-status" class="select-in" style="padding:7px 10px;font-size:12.5px">
+            <option value="none">Pastille : Non définie</option>
+            <option value="green">🟢 Ressource</option>
+            <option value="amber">🟠 Vigilance</option>
+            <option value="red">🔴 À débriefer</option>
+          </select>
+          <input id="jp-res-coach-summary" class="input input-left" style="padding:8px 10px;font-size:12.5px;margin-top:6px" type="text" maxlength="400" placeholder="Résumé coaching partageable (visible en « Vu limité »)">
+          <textarea id="jp-res-coach-feeling" class="textarea" style="min-height:58px;font-size:12.5px;margin-top:6px;font-family:'Nunito',sans-serif" maxlength="1200" placeholder="Notes coaching privées détaillées (Coach Mental / Super-Admin uniquement)"></textarea>
+        </div>
+
+        <button type="button" id="jp-res-save-btn" class="btn btn-sky btn-sm" style="width:100%;margin-top:8px" onclick="addJudoResultDraft()">➕ Ajouter ce résultat</button>
       </div>
 
       <div id="jp-err" class="err-msg" role="alert"></div>
@@ -1625,7 +1830,7 @@ const firebaseConfig = {
   measurementId: "G-PZLV9KXFSD"
 };
 
-const APP_VERSION = "6.6.0";
+const APP_VERSION = "6.7.0";
 const CGU_VERSION = "1.0";
 const CGU_STORAGE_KEY = "dojo_mental_cgu_v1";
 const THEME1_DUAL_IDS = new Set(["q1", "f1"]);
@@ -1639,21 +1844,87 @@ const VAKOG_CHANNEL_META = {
 function isTheme1Dual(id) { return THEME1_DUAL_IDS.has(id); }
 const DEFAULT_ADMIN_CODE = "COACH2026";
 const DEFAULT_PROF_CODE = "PROF2026";
+const DEFAULT_SUPER_ADMIN_CODE = "SUPERADMIN2026";
+const DEFAULT_BUREAU_CODE = "BUREAU2026";
 const FIRESTORE_TIMEOUT_MS = 3500;
 const SOCLE_THEMES = new Set(["q1", "q6", "q8", "f1", "f6", "f8"]);
 const EVOLUTIVE_THEMES = new Set(["q2", "q3", "q4", "q5", "q7", "q9", "f2", "f3", "f4", "f5", "f7"]);
 const CACHE_COACH_NOTES_KEY = "dojo_mental_v4_coach_notes";
 const CACHE_PROF_CODE_KEY = "dojo_mental_v6_prof_code";
+const CACHE_SUPER_ADMIN_CODE_KEY = "dojo_mental_v6_superadmin_code";
+const CACHE_BUREAU_CODE_KEY = "dojo_mental_v6_bureau_code";
+const CACHE_PERMISSIONS_KEY = "dojo_mental_v6_permissions";
+const CACHE_MASCOT_VISIBLE_KEY = "dojo_show_mascot";
 
 const USER_ROLES = {
   adherent: { id: "adherent", icon: "🥋", label: "Adhérent / Judoka", short: "Adhérent" },
   professeur: { id: "professeur", icon: "👨‍🏫", label: "Professeur (Enseignant)", short: "Professeur" },
-  admin: { id: "admin", icon: "🛡️", label: "Administrateur", short: "Admin" }
+  admin: { id: "admin", icon: "🛡️", label: "Coach Mental (Admin)", short: "Coach Mental" },
+  super_admin: { id: "super_admin", icon: "👑", label: "Super-Admin", short: "Super-Admin" },
+  bureau: { id: "bureau", icon: "📊", label: "Bureau (Statistiques)", short: "Bureau" },
+  parent: { id: "parent", icon: "👪", label: "Parent", short: "Parent" }
 };
+const ALL_ROLE_KEYS = ["super_admin", "admin", "professeur", "adherent", "parent", "bureau"];
+const PERMISSION_LEVEL_LABELS = {
+  none: "Aucun accès",
+  limited_view: "Vu limité",
+  view: "Vu",
+  edit_and_view: "Édition + Vu"
+};
+const PERMISSIONS_MODULES_META = {
+  competition_results: { label: "Résultats compétitions (nom, lieu, date, classement)", allowed: ["none", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
+  competition_feeling: { label: "Ressenti compétition (athlète)", allowed: ["none", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
+  coaching_feeling: { label: "Ressenti coaching (pastille, résumé, notes privées)", allowed: ["none", "limited_view", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
+  quiz_answers_detail: { label: "Détail réponses questions (Q1..Q20)", allowed: ["none", "view"], lockedAll: true, lockReason: "Verrouillé au Coach Mental seul" },
+  psychometrics_summary: { label: "Synthèse bilans & VAKOG", allowed: ["none", "limited_view", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
+  coach_notes: { label: "Notes coaching & Fiche Chaise", allowed: ["none", "limited_view", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
+  judo_profile: { label: "Profil technique Judo", allowed: ["none", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
+  documents: { label: "Documents (licences, CNI)", allowed: ["none", "limited_view", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
+  club_statistics: { label: "Statistiques agrégées club", allowed: ["none", "view"], lockedRoles: ["super_admin", "bureau"] }
+};
+const DEFAULT_PERMISSIONS_MATRIX = {
+  competition_results: { super_admin: "edit_and_view", admin: "edit_and_view", professeur: "view", adherent: "edit_and_view", parent: "view", bureau: "none" },
+  competition_feeling: { super_admin: "edit_and_view", admin: "edit_and_view", professeur: "view", adherent: "edit_and_view", parent: "none", bureau: "none" },
+  coaching_feeling: { super_admin: "edit_and_view", admin: "edit_and_view", professeur: "limited_view", adherent: "limited_view", parent: "none", bureau: "none" },
+  quiz_answers_detail: { super_admin: "none", admin: "view", professeur: "none", adherent: "none", parent: "none", bureau: "none" },
+  psychometrics_summary: { super_admin: "view", admin: "edit_and_view", professeur: "limited_view", adherent: "view", parent: "none", bureau: "none" },
+  coach_notes: { super_admin: "edit_and_view", admin: "edit_and_view", professeur: "limited_view", adherent: "none", parent: "none", bureau: "none" },
+  judo_profile: { super_admin: "edit_and_view", admin: "edit_and_view", professeur: "view", adherent: "edit_and_view", parent: "none", bureau: "none" },
+  documents: { super_admin: "edit_and_view", admin: "edit_and_view", professeur: "limited_view", adherent: "edit_and_view", parent: "edit_and_view", bureau: "none" },
+  club_statistics: { super_admin: "view", admin: "view", professeur: "none", adherent: "none", parent: "none", bureau: "view" }
+};
+function cloneDefaultPermissions() {
+  return JSON.parse(JSON.stringify(DEFAULT_PERMISSIONS_MATRIX));
+}
+function enforceLockedPermissions(raw) {
+  const mat = cloneDefaultPermissions();
+  if (raw && typeof raw === "object") {
+    Object.keys(mat).forEach(mod => {
+      if (raw[mod] && typeof raw[mod] === "object") {
+        const allowed = PERMISSIONS_MODULES_META[mod].allowed;
+        ALL_ROLE_KEYS.forEach(rk => {
+          const v = raw[mod][rk];
+          if (typeof v === "string" && allowed.includes(v)) mat[mod][rk] = v;
+        });
+      }
+    });
+  }
+  mat.quiz_answers_detail = { super_admin: "none", admin: "view", professeur: "none", adherent: "none", parent: "none", bureau: "none" };
+  Object.keys(mat).forEach(mod => {
+    if (mod !== "quiz_answers_detail") {
+      mat[mod].super_admin = mod === "club_statistics" ? "view" : (mod === "psychometrics_summary" && mat[mod].super_admin === "none" ? "view" : "edit_and_view");
+    }
+    mat[mod].bureau = mod === "club_statistics" ? "view" : "none";
+  });
+  return mat;
+}
 function normalizeUserRole(val) {
   const s = String(val || "").trim().toLowerCase();
   if (s === "professeur" || s === "prof" || s === "enseignant") return "professeur";
-  if (s === "admin" || s === "administrateur") return "admin";
+  if (s === "admin" || s === "administrateur" || s === "coach_mental") return "admin";
+  if (s === "super_admin" || s === "superadmin" || s === "super-admin") return "super_admin";
+  if (s === "bureau") return "bureau";
+  if (s === "parent") return "parent";
   return "adherent";
 }
 
@@ -2314,6 +2585,56 @@ function normalizeStrongSide(val) {
   if (s === "droite" || s === "droitier" || s === "d" || s === "right") return "droite";
   return "";
 }
+function normalizeCompetitionResult(r, idx = 0) {
+  if (typeof r === "string" && r.trim()) {
+    return {
+      id: `legacy-${idx}`,
+      name: r.trim().slice(0, 120),
+      location: "",
+      date: "",
+      level: "autre",
+      category: "",
+      rank: "Enregistré",
+      medal: "none",
+      competitionFeeling: "",
+      coachingStatus: "none",
+      coachingSummary: "",
+      coachingFeeling: "",
+      createdByRole: "legacy",
+      updatedAt: ""
+    };
+  }
+  if (!r || typeof r !== "object") return null;
+  const name = String(r.name || r.competition_name || "").trim().slice(0, 120);
+  const location = String(r.location || "").trim().slice(0, 80);
+  const date = String(r.date || r.event_date || "").trim().slice(0, 20);
+  const level = String(r.level || "departemental").trim() || "departemental";
+  const category = String(r.category || "").trim().slice(0, 60);
+  const rank = String(r.rank || r.placement || "").trim().slice(0, 40);
+  const medal = ["gold", "silver", "bronze", "none"].includes(r.medal) ? r.medal : "none";
+  const competitionFeeling = String(r.competitionFeeling || r.competition_feeling || r.notes || "").trim().slice(0, 800);
+  const cStatus = String(r.coachingStatus || r.coaching_status || "none");
+  const coachingStatus = ["none", "green", "amber", "red"].includes(cStatus) ? cStatus : "none";
+  const coachingSummary = String(r.coachingSummary || r.coaching_summary || "").trim().slice(0, 400);
+  const coachingFeeling = String(r.coachingFeeling || r.coaching_feeling || "").trim().slice(0, 1200);
+  if (!name && !location && !rank && !competitionFeeling) return null;
+  return {
+    id: String(r.id || `res-${idx}-${Math.random().toString(36).slice(2, 6)}`),
+    name,
+    location,
+    date,
+    level,
+    category,
+    rank,
+    medal,
+    competitionFeeling,
+    coachingStatus,
+    coachingSummary,
+    coachingFeeling,
+    createdByRole: String(r.createdByRole || r.created_by_role || ""),
+    updatedAt: String(r.updatedAt || r.updated_at || "")
+  };
+}
 function normalizeJudoProfile(raw) {
   const base = emptyJudoProfile();
   if (!raw || typeof raw !== "object") return base;
@@ -2330,13 +2651,9 @@ function normalizeJudoProfile(raw) {
   base.favoriteJudoka = String(raw.favoriteJudoka || "").trim().slice(0, 80);
   if (Array.isArray(raw.results)) {
     base.results = raw.results
-      .filter(r => r && typeof r === "object")
-      .map(r => ({
-        name: String(r.name || "").trim().slice(0, 80),
-        location: String(r.location || "").trim().slice(0, 60),
-        rank: String(r.rank || "").trim().slice(0, 30)
-      }))
-      .filter(r => r.name || r.location || r.rank);
+      .map((r, i) => normalizeCompetitionResult(r, i))
+      .filter(Boolean);
+    base.results.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
   }
   base.updatedAt = typeof raw.updatedAt === "string" ? raw.updatedAt : "";
   return base;
@@ -2349,7 +2666,13 @@ function formatStrongSideLabel(side) {
   const s = normalizeStrongSide(side);
   return s === "gauche" ? "⬅️ Gaucher" : s === "droite" ? "➡️ Droitier" : "";
 }
-function renderJudoProfileSummaryHtml(rawJp, fullDetail = false) {
+const MEDAL_BADGE_MAP = { gold: "🥇 Or", silver: "🥈 Argent", bronze: "🥉 Bronze", none: "" };
+const COACHING_STATUS_BADGE = {
+  green: { label: "🟢 Ressource", cls: "green" },
+  amber: { label: "🟠 Vigilance", cls: "amber" },
+  red: { label: "🔴 À débriefer", cls: "red" }
+};
+function renderJudoProfileSummaryHtml(rawJp, fullDetail = false, viewerRole = "adherent") {
   const jp = normalizeJudoProfile(rawJp);
   if (!hasJudoProfileContent(jp)) {
     return `<div style="color:var(--muted);font-weight:700">Non renseigné — clique sur « Modifier » pour indiquer ton côté dominant, tes techniques, tes immobilisations, ton judoka préféré et tes résultats.</div>`;
@@ -2363,9 +2686,36 @@ function renderJudoProfileSummaryHtml(rawJp, fullDetail = false) {
   if (wt.length) parts.push(`<div style="margin-top:4px"><b>Côté non dominant (${wt.length}/2) :</b> ${wt.map(t => `<span class="demo-pill">${esc(t)}</span>`).join(" ")}</div>`);
   if (ok.length) parts.push(`<div style="margin-top:4px"><b>Immobilisations Osae-komi (${ok.length}/3) :</b> ${ok.map(t => `<span class="demo-pill cat">${esc(t)}</span>`).join(" ")}</div>`);
   if (jp.favoriteJudoka) parts.push(`<div style="margin-top:4px"><b>Judoka préféré(e) :</b> 🌟 ${esc(jp.favoriteJudoka)}</div>`);
-  if (jp.results.length) {
+  const resPerm = getPermission(viewerRole, "competition_results");
+  const compFeelPerm = getPermission(viewerRole, "competition_feeling");
+  const coachFeelPerm = getPermission(viewerRole, "coaching_feeling");
+  if (jp.results.length && resPerm !== "none") {
     if (fullDetail) {
-      const rows = jp.results.map(r => `<div class="res-item"><div style="min-width:0"><b>${esc(r.name || "Compétition")}</b>${r.location ? ` <span style="color:var(--muted)">· ${esc(r.location)}</span>` : ""}</div>${r.rank ? `<span class="res-rank">🏆 ${esc(r.rank)}</span>` : ""}</div>`).join("");
+      const rows = jp.results.map(r => {
+        const meta = [r.location ? `📍 ${esc(r.location)}` : "", r.date ? `📅 ${esc(r.date)}` : "", r.category ? esc(r.category) : ""].filter(Boolean).join(" · ");
+        const medalTxt = MEDAL_BADGE_MAP[r.medal] ? ` <span class="demo-pill">${MEDAL_BADGE_MAP[r.medal]}</span>` : "";
+        const compFeelHtml = (compFeelPerm !== "none" && r.competitionFeeling)
+          ? `<div style="font-size:11.5px;color:var(--ink);margin-top:4px"><b>Ressenti comp. :</b> ${esc(r.competitionFeeling)}</div>` : "";
+        let coachHtml = "";
+        if (coachFeelPerm !== "none") {
+          const stBadge = COACHING_STATUS_BADGE[r.coachingStatus];
+          const badgeHtml = stBadge ? `<span class="coach-badge ${stBadge.cls}">${stBadge.label}</span>` : "";
+          const sumHtml = r.coachingSummary ? `<div style="margin-top:3px"><b>Repère coaching :</b> ${esc(r.coachingSummary)}</div>` : "";
+          const privHtml = ((coachFeelPerm === "view" || coachFeelPerm === "edit_and_view") && r.coachingFeeling)
+            ? `<div style="margin-top:3px"><b>Notes coaching privées :</b> ${esc(r.coachingFeeling)}</div>` : "";
+          if (badgeHtml || sumHtml || privHtml) {
+            const limTag = coachFeelPerm === "limited_view" ? ` <span style="font-size:10px;color:var(--muted)">(Vu limité)</span>` : "";
+            coachHtml = `<div style="font-size:11.5px;margin-top:5px;padding:6px 8px;border-radius:9px;background:var(--bg);border:1px solid var(--line)">${badgeHtml}${limTag}${sumHtml}${privHtml}</div>`;
+          }
+        }
+        return `<div class="res-item" style="flex-direction:column;align-items:stretch;gap:4px">
+          <div class="row" style="justify-content:space-between;gap:8px">
+            <div style="min-width:0"><b>${esc(r.name || "Compétition")}</b>${medalTxt}${meta ? `<div style="font-size:11px;color:var(--muted);margin-top:1px">${meta}</div>` : ""}</div>
+            ${r.rank ? `<span class="res-rank">🏆 ${esc(r.rank)}</span>` : ""}
+          </div>
+          ${compFeelHtml}${coachHtml}
+        </div>`;
+      }).join("");
       parts.push(`<div style="margin-top:8px"><b>🏆 Palmarès &amp; Compétitions (${jp.results.length}) :</b>${rows}</div>`);
     } else {
       const preview = jp.results.slice(0, 2).map(r => `${r.rank ? r.rank + " · " : ""}${r.name}${r.location ? " (" + r.location + ")" : ""}`).join(" | ");
@@ -3051,31 +3401,124 @@ function getCachedProfCode() {
 function setCachedProfCode(code) {
   try { localStorage.setItem(CACHE_PROF_CODE_KEY, code); } catch (e) {}
 }
+function getCachedSuperAdminCode() {
+  try { return localStorage.getItem(CACHE_SUPER_ADMIN_CODE_KEY) || DEFAULT_SUPER_ADMIN_CODE; }
+  catch (e) { return DEFAULT_SUPER_ADMIN_CODE; }
+}
+function setCachedSuperAdminCode(code) {
+  try { localStorage.setItem(CACHE_SUPER_ADMIN_CODE_KEY, code); } catch (e) {}
+}
+function getCachedBureauCode() {
+  try { return localStorage.getItem(CACHE_BUREAU_CODE_KEY) || DEFAULT_BUREAU_CODE; }
+  catch (e) { return DEFAULT_BUREAU_CODE; }
+}
+function setCachedBureauCode(code) {
+  try { localStorage.setItem(CACHE_BUREAU_CODE_KEY, code); } catch (e) {}
+}
+function getCachedPermissions() {
+  try {
+    const raw = localStorage.getItem(CACHE_PERMISSIONS_KEY);
+    return enforceLockedPermissions(raw ? JSON.parse(raw) : null);
+  } catch (e) { return enforceLockedPermissions(null); }
+}
+function setCachedPermissions(mat) {
+  try { localStorage.setItem(CACHE_PERMISSIONS_KEY, JSON.stringify(enforceLockedPermissions(mat))); } catch (e) {}
+}
+function getPermission(role, moduleKey) {
+  const normRole = normalizeUserRole(role);
+  const row = currentPermissionsMatrix[moduleKey];
+  if (!row) return "none";
+  return row[normRole] || "none";
+}
+function isMascotEnabled() {
+  try {
+    const v = localStorage.getItem(CACHE_MASCOT_VISIBLE_KEY);
+    return v === null ? true : v === "true";
+  } catch (e) { return true; }
+}
 
-/* ---------- Mascotte douce ---------- */
+/* ---------- Mascotte dynamique douce (8 expressions) ---------- */
 function mascotSVG(expr = "normal") {
+  const isOled = document.body.classList.contains("oled-tapis");
+  const bgFill = isOled ? "#122620" : "#E3F0E9";
+  const beltFill = expr === "celebrate" ? "#D4AD63" : (isOled ? "#7ED4AD" : "#8DBBA6");
+  const giStroke = isOled ? "#2B3B37" : "#DCD5C4";
   let eyes = '<g class="eyes"><circle cx="40" cy="52" r="3.6" fill="#41505A"/><circle cx="60" cy="52" r="3.6" fill="#41505A"/></g>';
   let mouth = '<path d="M44 62 Q50 67 56 62" stroke="#41505A" stroke-width="2.6" stroke-linecap="round" fill="none"/>';
-  if (expr === "happy") {
+  let extra = "";
+  if (expr === "happy" || expr === "celebrate") {
     eyes = '<path d="M36 53 Q40 48 44 53M56 53 Q60 48 64 53" stroke="#41505A" stroke-width="2.8" stroke-linecap="round" fill="none"/>';
     mouth = '<path d="M43 61 Q50 70 57 61 Z" fill="#E8B1AA" stroke="#41505A" stroke-width="2" stroke-linejoin="round"/>';
-  } else if (expr === "zen") {
+    if (expr === "celebrate") {
+      extra = '<g fill="#D4AD63"><circle cx="16" cy="22" r="3"/><circle cx="84" cy="20" r="2.6"/><circle cx="88" cy="40" r="2"/></g>';
+    }
+  } else if (expr === "zen" || expr === "breathing") {
     eyes = '<path d="M36 52 Q40 56 44 52M56 52 Q60 56 64 52" stroke="#41505A" stroke-width="2.8" stroke-linecap="round" fill="none"/>';
-    mouth = '<path d="M46 63 Q50 65.5 54 63" stroke="#41505A" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
-  } else if (expr === "focused") {
-    eyes = '<g class="eyes"><circle cx="40" cy="52" r="3.6" fill="#41505A"/><circle cx="60" cy="52" r="3.6" fill="#41505A"/></g><path d="M35 45 Q40 43 45 45M55 45 Q60 43 65 45" stroke="#41505A" stroke-width="2.2" stroke-linecap="round" fill="none"/>';
-    mouth = '<path d="M45 63 Q50 65 55 63" stroke="#41505A" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
+    mouth = expr === "breathing"
+      ? '<ellipse cx="50" cy="63" rx="3.2" ry="2.2" fill="#E8B1AA" stroke="#41505A" stroke-width="1.8"/>'
+      : '<path d="M46 63 Q50 65.5 54 63" stroke="#41505A" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
+  } else if (expr === "focused" || expr === "thinking") {
+    const cx1 = expr === "thinking" ? 41 : 40;
+    const cx2 = expr === "thinking" ? 61 : 60;
+    eyes = `<g class="eyes"><circle cx="${cx1}" cy="52" r="3.6" fill="#41505A"/><circle cx="${cx2}" cy="52" r="3.6" fill="#41505A"/></g><path d="M35 45 Q40 43 45 45M55 45 Q60 43 65 45" stroke="#41505A" stroke-width="2.2" stroke-linecap="round" fill="none"/>`;
+    mouth = expr === "thinking"
+      ? '<circle cx="53" cy="63" r="2.2" fill="#41505A"/>'
+      : '<path d="M45 63 Q50 65 55 63" stroke="#41505A" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
+  } else if (expr === "empathy") {
+    eyes = '<g class="eyes"><circle cx="40" cy="53" r="3.4" fill="#41505A"/><circle cx="60" cy="53" r="3.4" fill="#41505A"/></g><path d="M35 46 Q40 48 44 45M56 45 Q60 48 65 46" stroke="#41505A" stroke-width="2" stroke-linecap="round" fill="none"/>';
+    mouth = '<path d="M45 65 Q50 61.5 55 65" stroke="#41505A" stroke-width="2.3" stroke-linecap="round" fill="none"/>';
   }
   return `<svg viewBox="0 0 100 100" width="100%" height="100%" aria-hidden="true">
-    <circle cx="50" cy="52" r="46" fill="#E3F0E9"/>
-    <path d="M20 98 C20 78 33 72 50 72 C67 72 80 78 80 98 Z" fill="#fff" stroke="#DCD5C4" stroke-width="2"/>
-    <path d="M38 73 L50 90 L62 73" stroke="#DCD5C4" stroke-width="2.5" fill="none"/>
-    <rect x="24" y="88" width="52" height="7" rx="3.5" fill="#8DBBA6"/>
+    <circle cx="50" cy="52" r="46" fill="${bgFill}" stroke="${isOled ? "#2E4A40" : "none"}" stroke-width="2"/>
+    ${extra}
+    <path d="M20 98 C20 78 33 72 50 72 C67 72 80 78 80 98 Z" fill="#fff" stroke="${giStroke}" stroke-width="2"/>
+    <path d="M38 73 L50 90 L62 73" stroke="${giStroke}" stroke-width="2.5" fill="none"/>
+    <rect x="24" y="88" width="52" height="7" rx="3.5" fill="${beltFill}"/>
     <circle cx="50" cy="50" r="25" fill="#F7DDBF"/>
     <path d="M25 46 C25 26 75 26 75 46 C68 38 32 38 25 46 Z" fill="#5A6770"/>
-    <rect x="25" y="38" width="50" height="6" rx="3" fill="#9CC3DD"/>
+    <rect x="25" y="38" width="50" height="6" rx="3" fill="${isOled ? "#7EC2F5" : "#9CC3DD"}"/>
     <ellipse cx="33" cy="60" rx="4" ry="2.4" fill="#E8B1AA" opacity=".6"/><ellipse cx="67" cy="60" rx="4" ry="2.4" fill="#E8B1AA" opacity=".6"/>
     ${eyes}${mouth}</svg>`;
+}
+const MASCOT_TAP_QUOTES = [
+  "Respire tranquillement : chaque petit pas compte sur le tatami.",
+  "Bravo pour ton sérieux ! Garde confiance en tes repères.",
+  "Écoute tes sensations sans jugement, ton corps et ton mental avancent ensemble.",
+  "Concentre-toi sur le prochain geste simple et juste."
+];
+let mascotTapCount = 0;
+function tapMascot(scope) {
+  mascotTapCount++;
+  const el = $(scope + "-mascot");
+  if (el) {
+    const expr = mascotTapCount % 3 === 0 ? "celebrate" : mascotTapCount % 2 === 0 ? "zen" : "happy";
+    el.innerHTML = mascotSVG(expr);
+    el.className = "m-nod";
+    setTimeout(() => { if (el) el.className = expr === "celebrate" ? "m-celebrate" : "m-idle"; }, 700);
+  }
+  const txtEl = $(scope + "-mascot-txt") || (scope === "welcome" ? $("welcome-bubble") : null);
+  if (txtEl) {
+    txtEl.textContent = "« " + MASCOT_TAP_QUOTES[mascotTapCount % MASCOT_TAP_QUOTES.length] + " »";
+  }
+}
+function syncMascotVisibilityUI() {
+  const show = isMascotEnabled();
+  ["portal-mascot-row", "welcome-mascot-row", "bureau-mascot-row"].forEach(id => {
+    if ($(id)) $(id).style.display = show ? "flex" : "none";
+  });
+  if ($("q-mascot")) $("q-mascot").style.display = show ? "block" : "none";
+  if ($("r-mascot")) $("r-mascot").style.display = show ? "block" : "none";
+  if ($("btn-mascot-toggle")) $("btn-mascot-toggle").textContent = show ? "🥋 Mascotte ON" : "🥋 Mascotte OFF";
+  if ($("settings-mascot-btn")) {
+    $("settings-mascot-btn").textContent = show ? "Activée" : "Masquée";
+    $("settings-mascot-btn").className = show ? "btn btn-main btn-sm" : "btn btn-ghost btn-sm";
+  }
+}
+function toggleMascotVisibility() {
+  const next = !isMascotEnabled();
+  try { localStorage.setItem(CACHE_MASCOT_VISIBLE_KEY, String(next)); } catch (e) {}
+  syncMascotVisibilityUI();
+  toast(next ? "🥋 Mascotte activée !" : "🥋 Mascotte masquée.");
 }
 
 /* Réactions calmes, comme une présence qui écoute */
@@ -3101,6 +3544,7 @@ let profileInfoModalRequired = false;
 let judoProfileModalMode = "athlete"; // "athlete" | "admin"
 let judoProfileDraftSide = "";
 let judoProfileDraftResults = [];
+let judoProfileEditingIndex = -1;
 let chairDraftSide = "";
 let binomeScreenMode = "auto";        // "auto" | "manual"
 let binomeAutoFilter = "all";         // "all" | "judo_comp" | "judo_loisir" | "sport_general" | "asso_team"
@@ -3108,7 +3552,9 @@ let binomeAutoStrategy = "top";       // "top" | "group"
 let activeQuiz = null, activePassNum = 1, resultsPassNum = 1, qIdx = 0, pendingResetId = null, toastTimer = null;
 let syncPending = false, nameSyncTimer = null, athleteUnsubscribe = null;
 
-/* État Admin */
+/* État Admin / Super-Admin / Bureau / Parent */
+let currentStaffRole = "admin"; // "admin" | "super_admin"
+let currentPermissionsMatrix = getCachedPermissions();
 let adminUnsubscribe = null;
 let adminAthletes = {};          // { [athleteId]: { id, prenom, code, createdAt, themes, coachNotes } }
 let adminCurrentAthleteId = null;
@@ -3121,6 +3567,11 @@ let pendingCampaignKey = null;
 let lastCreatedCreds = null;
 let adminCurrentCode = getCachedAdminCode();
 let profCurrentCode = getCachedProfCode();
+let superAdminCurrentCode = getCachedSuperAdminCode();
+let bureauCurrentCode = getCachedBureauCode();
+let bureauUnsubscribe = null;
+let parentUnsubscribe = null;
+let parentSession = null;
 let profUnsubscribe = null;
 let profAthletes = {};
 let profCurrentAthleteId = null;
@@ -3461,7 +3912,7 @@ function getChoicesFor(quiz, idx) {
 }
 
 /* ---------- Initialisation & Navigation ---------- */
-const ALL_SCREENS = ["portal", "welcome", "hub", "quiz", "results", "admin", "admin-athlete", "admin-binome", "prof", "prof-athlete"];
+const ALL_SCREENS = ["portal", "welcome", "hub", "quiz", "results", "admin", "admin-athlete", "admin-binome", "prof", "prof-athlete", "bureau", "parent"];
 
 function renderWelcome() {
   $("input-name").value = state.name;
@@ -3513,7 +3964,24 @@ function renderWelcome() {
     const hideJudo = isAsso || isFitness;
     $("welcome-judo-card").style.display = hideJudo ? "none" : "block";
     if (!hideJudo && $("welcome-judo-summary")) {
-      $("welcome-judo-summary").innerHTML = renderJudoProfileSummaryHtml(state.judoProfile, false);
+      $("welcome-judo-summary").innerHTML = renderJudoProfileSummaryHtml(state.judoProfile, false, "adherent");
+    }
+    if (!hideJudo && $("welcome-judo-mascot")) {
+      const jp = normalizeJudoProfile(state.judoProfile);
+      const latest = jp.results[0];
+      if (isMascotEnabled() && latest) {
+        const isPodium = ["gold", "silver", "bronze"].includes(latest.medal);
+        const expr = latest.coachingStatus === "red" ? "empathy" : (isPodium ? "celebrate" : "happy");
+        const msg = isPodium
+          ? `Bravo pour ${latest.name} (${latest.rank || "Podium"}) !`
+          : `Dernière compétition : ${latest.name}. Prêt(e) pour la suite !`;
+        $("welcome-judo-mascot").innerHTML = `<div class="row" style="gap:10px;padding:6px 8px;border-radius:12px;background:var(--card-2);border:1px solid var(--line)">
+          <div class="${expr === "celebrate" ? "m-celebrate" : "m-idle"}" style="width:44px;height:44px;flex-shrink:0">${mascotSVG(expr)}</div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--ink)">${esc(msg)}</div>
+        </div>`;
+      } else {
+        $("welcome-judo-mascot").innerHTML = "";
+      }
     }
   }
   renderUserDocsSection();
@@ -3529,39 +3997,172 @@ function pickJudoSide(side) {
   judoProfileDraftSide = judoProfileDraftSide === norm ? "" : norm;
   renderJudoSideButtons();
 }
+function getActiveJudoEditorRole() {
+  return judoProfileModalMode === "admin" ? currentStaffRole : "adherent";
+}
+function resetJudoResultEditorFields() {
+  judoProfileEditingIndex = -1;
+  if ($("jp-res-form-title")) $("jp-res-form-title").textContent = "➕ Ajouter un résultat";
+  if ($("jp-res-save-btn")) $("jp-res-save-btn").textContent = "➕ Ajouter ce résultat";
+  if ($("jp-res-cancel-btn")) $("jp-res-cancel-btn").style.display = "none";
+  if ($("jp-res-name")) $("jp-res-name").value = "";
+  if ($("jp-res-loc")) $("jp-res-loc").value = "";
+  if ($("jp-res-date")) $("jp-res-date").value = new Date().toISOString().slice(0, 10);
+  if ($("jp-res-rank")) $("jp-res-rank").value = "";
+  if ($("jp-res-medal")) $("jp-res-medal").value = "none";
+  if ($("jp-res-level")) $("jp-res-level").value = "departemental";
+  if ($("jp-res-cat")) $("jp-res-cat").value = "";
+  if ($("jp-res-comp-feeling")) $("jp-res-comp-feeling").value = "";
+  if ($("jp-res-coach-status")) $("jp-res-coach-status").value = "none";
+  if ($("jp-res-coach-summary")) $("jp-res-coach-summary").value = "";
+  if ($("jp-res-coach-feeling")) $("jp-res-coach-feeling").value = "";
+}
+function syncJudoModalPermissionsUI() {
+  const role = getActiveJudoEditorRole();
+  const canEditResults = getPermission(role, "competition_results") === "edit_and_view";
+  const canEditCompFeel = getPermission(role, "competition_feeling") === "edit_and_view";
+  const canEditCoaching = getPermission(role, "coaching_feeling") === "edit_and_view";
+  if ($("jp-res-editor")) $("jp-res-editor").style.display = (canEditResults || canEditCompFeel || canEditCoaching) ? "block" : "none";
+  if ($("jp-comp-feeling-wrap")) $("jp-comp-feeling-wrap").style.display = canEditCompFeel ? "block" : "none";
+  if ($("jp-coaching-box")) $("jp-coaching-box").style.display = canEditCoaching ? "block" : "none";
+}
 function renderJudoResultsDraft() {
   const el = $("jp-results-list");
   if (!el) return;
+  const role = getActiveJudoEditorRole();
+  const compFeelPerm = getPermission(role, "competition_feeling");
+  const coachFeelPerm = getPermission(role, "coaching_feeling");
+  const canEditAny = getPermission(role, "competition_results") === "edit_and_view" || compFeelPerm === "edit_and_view" || coachFeelPerm === "edit_and_view";
+  const canDelete = getPermission(role, "competition_results") === "edit_and_view";
+
+  if ($("jp-results-mascot")) {
+    const latest = judoProfileDraftResults[0];
+    if (isMascotEnabled() && latest) {
+      const isPodium = ["gold", "silver", "bronze"].includes(latest.medal);
+      const expr = latest.coachingStatus === "red" ? "empathy" : (isPodium ? "celebrate" : "happy");
+      $("jp-results-mascot").innerHTML = `<div class="row" style="gap:10px;padding:6px 10px;border-radius:12px;background:var(--card-2);border:1px solid var(--line)">
+        <div class="${expr === "celebrate" ? "m-celebrate" : "m-idle"}" style="width:42px;height:42px;flex-shrink:0">${mascotSVG(expr)}</div>
+        <div style="font-size:11.5px;font-weight:700">${isPodium ? "Super podium ! Note bien tes sensations clés." : "Chaque compétition apporte des repères précieux."}</div>
+      </div>`;
+    } else {
+      $("jp-results-mascot").innerHTML = "";
+    }
+  }
+
   if (!judoProfileDraftResults.length) {
     el.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:4px 2px">Aucun résultat enregistré pour le moment.</div>`;
     return;
   }
-  el.innerHTML = judoProfileDraftResults.map((r, idx) => `
-    <div class="res-item">
-      <div style="min-width:0;flex:1">
-        <div class="truncate" style="font-weight:900">${esc(r.name || "Compétition")}</div>
-        ${r.location ? `<div class="truncate" style="font-size:11.5px;color:var(--muted)">📍 ${esc(r.location)}</div>` : ""}
+  el.innerHTML = judoProfileDraftResults.map((r, idx) => {
+    const meta = [r.location ? `📍 ${esc(r.location)}` : "", r.date ? `📅 ${esc(r.date)}` : "", r.category ? esc(r.category) : ""].filter(Boolean).join(" · ");
+    const medalTxt = MEDAL_BADGE_MAP[r.medal] ? ` <span class="demo-pill">${MEDAL_BADGE_MAP[r.medal]}</span>` : "";
+    const compFeelHtml = (compFeelPerm !== "none" && r.competitionFeeling)
+      ? `<div style="font-size:11px;margin-top:3px"><b>Ressenti comp. :</b> ${esc(r.competitionFeeling)}</div>` : "";
+    let coachHtml = "";
+    if (coachFeelPerm !== "none") {
+      const sb = COACHING_STATUS_BADGE[r.coachingStatus];
+      const badge = sb ? `<span class="coach-badge ${sb.cls}">${sb.label}</span>` : "";
+      const sum = r.coachingSummary ? `<div><b>Repère :</b> ${esc(r.coachingSummary)}</div>` : "";
+      const priv = ((coachFeelPerm === "view" || coachFeelPerm === "edit_and_view") && r.coachingFeeling)
+        ? `<div><b>Notes privées :</b> ${esc(r.coachingFeeling)}</div>` : "";
+      if (badge || sum || priv) {
+        coachHtml = `<div style="font-size:11px;margin-top:4px;padding:5px 7px;border-radius:8px;background:var(--bg)">${badge}${sum}${priv}</div>`;
+      }
+    }
+    return `
+    <div class="res-item" style="flex-direction:column;align-items:stretch;gap:4px">
+      <div class="row" style="justify-content:space-between;gap:8px">
+        <div style="min-width:0;flex:1">
+          <div class="truncate" style="font-weight:900">${esc(r.name || "Compétition")}${medalTxt}</div>
+          ${meta ? `<div class="truncate" style="font-size:11px;color:var(--muted)">${meta}</div>` : ""}
+        </div>
+        <div class="row" style="gap:4px;flex-shrink:0">
+          ${r.rank ? `<span class="res-rank">🏆 ${esc(r.rank)}</span>` : ""}
+          ${canEditAny ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11px" onclick="editJudoResultDraft(${idx})" title="Modifier">✏️</button>` : ""}
+          ${canDelete ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11px" onclick="removeJudoResultDraft(${idx})" aria-label="Supprimer">✕</button>` : ""}
+        </div>
       </div>
-      ${r.rank ? `<span class="res-rank">🏆 ${esc(r.rank)}</span>` : ""}
-      <button type="button" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11px" onclick="removeJudoResultDraft(${idx})" aria-label="Supprimer">✕</button>
-    </div>`).join("");
+      ${compFeelHtml}${coachHtml}
+    </div>`;
+  }).join("");
+}
+function editJudoResultDraft(idx) {
+  const r = judoProfileDraftResults[idx];
+  if (!r) return;
+  judoProfileEditingIndex = idx;
+  if ($("jp-res-form-title")) $("jp-res-form-title").textContent = "✏️ Modifier le résultat";
+  if ($("jp-res-save-btn")) $("jp-res-save-btn").textContent = "💾 Mettre à jour ce résultat";
+  if ($("jp-res-cancel-btn")) $("jp-res-cancel-btn").style.display = "inline-flex";
+  $("jp-res-name").value = r.name || "";
+  $("jp-res-loc").value = r.location || "";
+  if ($("jp-res-date")) $("jp-res-date").value = r.date || "";
+  $("jp-res-rank").value = r.rank || "";
+  if ($("jp-res-medal")) $("jp-res-medal").value = r.medal || "none";
+  if ($("jp-res-level")) $("jp-res-level").value = r.level || "departemental";
+  if ($("jp-res-cat")) $("jp-res-cat").value = r.category || "";
+  if ($("jp-res-comp-feeling")) $("jp-res-comp-feeling").value = r.competitionFeeling || "";
+  const canEditCoaching = getPermission(getActiveJudoEditorRole(), "coaching_feeling") === "edit_and_view";
+  if (canEditCoaching) {
+    if ($("jp-res-coach-status")) $("jp-res-coach-status").value = r.coachingStatus || "none";
+    if ($("jp-res-coach-summary")) $("jp-res-coach-summary").value = r.coachingSummary || "";
+    if ($("jp-res-coach-feeling")) $("jp-res-coach-feeling").value = r.coachingFeeling || "";
+  }
+}
+function cancelEditJudoResultDraft() {
+  resetJudoResultEditorFields();
 }
 function addJudoResultDraft() {
-  const name = ($("jp-res-name").value || "").trim().slice(0, 80);
-  const location = ($("jp-res-loc").value || "").trim().slice(0, 60);
-  const rank = ($("jp-res-rank").value || "").trim().slice(0, 30);
+  const role = getActiveJudoEditorRole();
+  const canEditResults = getPermission(role, "competition_results") === "edit_and_view";
+  const canEditCompFeel = getPermission(role, "competition_feeling") === "edit_and_view";
+  const canEditCoaching = getPermission(role, "coaching_feeling") === "edit_and_view";
+
+  const name = ($("jp-res-name").value || "").trim().slice(0, 120);
+  const location = ($("jp-res-loc").value || "").trim().slice(0, 80);
+  const date = ($("jp-res-date")?.value || "").trim().slice(0, 20);
+  const rank = ($("jp-res-rank").value || "").trim().slice(0, 40);
+  const medal = $("jp-res-medal")?.value || "none";
+  const level = $("jp-res-level")?.value || "departemental";
+  const category = ($("jp-res-cat")?.value || "").trim().slice(0, 60);
+  const competitionFeeling = ($("jp-res-comp-feeling")?.value || "").trim().slice(0, 800);
+  const coachingStatus = $("jp-res-coach-status")?.value || "none";
+  const coachingSummary = ($("jp-res-coach-summary")?.value || "").trim().slice(0, 400);
+  const coachingFeeling = ($("jp-res-coach-feeling")?.value || "").trim().slice(0, 1200);
+
   if (!name && !location && !rank) {
     showErr("jp-err", "Renseigne au moins le nom de la compétition et le classement.");
     return;
   }
   showErr("jp-err", "");
-  judoProfileDraftResults.unshift({ name: name || "Compétition", location, rank });
-  $("jp-res-name").value = "";
-  $("jp-res-loc").value = "";
-  $("jp-res-rank").value = "";
+  const existing = judoProfileEditingIndex >= 0 ? judoProfileDraftResults[judoProfileEditingIndex] : null;
+  const entry = {
+    id: existing?.id || `res-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+    name: canEditResults || !existing ? (name || "Compétition") : existing.name,
+    location: canEditResults || !existing ? location : existing.location,
+    date: canEditResults || !existing ? date : existing.date,
+    level: canEditResults || !existing ? level : existing.level,
+    category: canEditResults || !existing ? category : existing.category,
+    rank: canEditResults || !existing ? rank : existing.rank,
+    medal: canEditResults || !existing ? medal : existing.medal,
+    competitionFeeling: canEditCompFeel ? competitionFeeling : (existing?.competitionFeeling || ""),
+    // Préserve impérativement le ressenti coaching existant si l'appelant n'a pas le droit de l'éditer !
+    coachingStatus: canEditCoaching ? coachingStatus : (existing?.coachingStatus || "none"),
+    coachingSummary: canEditCoaching ? coachingSummary : (existing?.coachingSummary || ""),
+    coachingFeeling: canEditCoaching ? coachingFeeling : (existing?.coachingFeeling || ""),
+    createdByRole: existing?.createdByRole || role,
+    updatedAt: nowISO()
+  };
+
+  if (existing && judoProfileEditingIndex >= 0) {
+    judoProfileDraftResults[judoProfileEditingIndex] = entry;
+  } else {
+    judoProfileDraftResults.unshift(entry);
+  }
+  resetJudoResultEditorFields();
   renderJudoResultsDraft();
 }
 function removeJudoResultDraft(idx) {
+  if (judoProfileEditingIndex === idx) resetJudoResultEditorFields();
   judoProfileDraftResults.splice(idx, 1);
   renderJudoResultsDraft();
 }
@@ -3584,9 +4185,8 @@ function openJudoProfileModal(mode = "athlete") {
   if ($("jp-ok-2")) $("jp-ok-2").value = jp.osaeKomi[1] || "";
   if ($("jp-ok-3")) $("jp-ok-3").value = jp.osaeKomi[2] || "";
   $("jp-fav").value = jp.favoriteJudoka || "";
-  $("jp-res-name").value = "";
-  $("jp-res-loc").value = "";
-  $("jp-res-rank").value = "";
+  resetJudoResultEditorFields();
+  syncJudoModalPermissionsUI();
   showErr("jp-err", "");
   renderJudoResultsDraft();
   openModal("modal-judo-profile");
@@ -3594,12 +4194,11 @@ function openJudoProfileModal(mode = "athlete") {
 async function submitJudoProfileModal(e) {
   e.preventDefault();
   showErr("jp-err", "");
-  // Inclut automatiquement une ligne en cours de saisie dans le mini-formulaire si l'utilisateur n'a pas cliqué "+"
-  const pendingName = ($("jp-res-name").value || "").trim().slice(0, 80);
-  const pendingLoc = ($("jp-res-loc").value || "").trim().slice(0, 60);
-  const pendingRank = ($("jp-res-rank").value || "").trim().slice(0, 30);
+  const pendingName = ($("jp-res-name").value || "").trim().slice(0, 120);
+  const pendingLoc = ($("jp-res-loc").value || "").trim().slice(0, 80);
+  const pendingRank = ($("jp-res-rank").value || "").trim().slice(0, 40);
   if (pendingName || pendingLoc || pendingRank) {
-    judoProfileDraftResults.unshift({ name: pendingName || "Compétition", location: pendingLoc, rank: pendingRank });
+    addJudoResultDraft();
   }
   const jp = normalizeJudoProfile({
     strongSide: judoProfileDraftSide,
@@ -3857,27 +4456,28 @@ function initApp() {
   $("welcome-mascot").innerHTML = mascotSVG("happy");
   $("q-mascot").innerHTML = mascotSVG("normal");
   $("r-mascot").innerHTML = mascotSVG("happy");
+  if ($("bureau-mascot")) $("bureau-mascot").innerHTML = mascotSVG("focused");
+  syncMascotVisibilityUI();
   $("input-name").addEventListener("input", e => setName(e.target.value));
   setSyncBadges("", "⚡ Prêt");
   renderPortalResume();
   syncPortalCguUI();
   nav("portal");
   // Chargement Firebase asynchrone en arrière-plan (0 ms de blocage au démarrage)
-  loadFirebase();
+  loadFirebase().then(ok => {
+    if (ok) loadPermissionsMatrix();
+  });
 }
 
 /* ---------- Portail de connexion ---------- */
 function switchPortalTab(tab) {
-  const mode = tab === "admin" ? "admin" : tab === "prof" ? "prof" : "athlete";
-  $("tab-portal-athlete").classList.toggle("on", mode === "athlete");
-  if ($("tab-portal-prof")) $("tab-portal-prof").classList.toggle("on", mode === "prof");
-  $("tab-portal-admin").classList.toggle("on", mode === "admin");
-  $("portal-athlete-panel").style.display = mode === "athlete" ? "block" : "none";
-  if ($("portal-prof-panel")) $("portal-prof-panel").style.display = mode === "prof" ? "block" : "none";
-  $("portal-admin-panel").style.display = mode === "admin" ? "block" : "none";
-  showErr("login-athlete-err", "");
-  showErr("login-prof-err", "");
-  showErr("login-admin-err", "");
+  const validTabs = ["athlete", "prof", "admin", "superadmin", "bureau", "parent"];
+  const mode = validTabs.includes(tab) ? tab : "athlete";
+  validTabs.forEach(t => {
+    if ($("tab-portal-" + t)) $("tab-portal-" + t).classList.toggle("on", mode === t);
+    if ($("portal-" + t + "-panel")) $("portal-" + t + "-panel").style.display = mode === t ? "block" : "none";
+    if ($("login-" + t + "-err")) showErr("login-" + t + "-err", "");
+  });
 }
 
 function togglePwd(inputId, btn) {
@@ -4180,6 +4780,10 @@ async function fetchAdminCode() {
           profCurrentCode = String(snap.data().profCode).trim();
           setCachedProfCode(profCurrentCode);
         }
+        if (snap.data()?.bureauCode) {
+          bureauCurrentCode = String(snap.data().bureauCode).trim();
+          setCachedBureauCode(bureauCurrentCode);
+        }
       } else {
         // Initialise config/admin en arrière-plan (ne bloque pas la connexion)
         fsApi.setDoc(ref, { code, profCode: profCurrentCode, updatedAt: nowISO() }, { merge: true }).catch(() => {});
@@ -4200,6 +4804,116 @@ async function fetchAdminCode() {
 async function fetchProfCode() {
   await fetchAdminCode();
   return profCurrentCode || getCachedProfCode();
+}
+async function fetchBureauCode() {
+  await fetchAdminCode();
+  return bureauCurrentCode || getCachedBureauCode();
+}
+async function fetchSuperAdminCode() {
+  let code = getCachedSuperAdminCode();
+  if (!firestoreAvailable) await withTimeout(loadFirebase(), 2000).catch(() => {});
+  if (firestoreAvailable && db && fsApi) {
+    try {
+      const ref = fsApi.doc(db, "config", "super_admin");
+      const snap = await withTimeout(fsApi.getDoc(ref), 2500);
+      if (snap.exists() && snap.data()?.code) {
+        code = String(snap.data().code).trim();
+        setCachedSuperAdminCode(code);
+      } else {
+        fsApi.setDoc(ref, { code, updatedAt: nowISO() }, { merge: true }).catch(() => {});
+      }
+    } catch (_) {}
+  }
+  superAdminCurrentCode = code;
+  return code;
+}
+async function updateSuperAdminCode(e) {
+  e.preventDefault();
+  showErr("settings-superadmin-err", "");
+  const next = ($("set-superadmin-code")?.value || "").trim();
+  if (next.length < 4) {
+    showErr("settings-superadmin-err", "Minimum 4 caractères.");
+    return;
+  }
+  superAdminCurrentCode = next;
+  setCachedSuperAdminCode(next);
+  try {
+    if (firestoreAvailable && db && fsApi) {
+      await withTimeout(fsApi.setDoc(fsApi.doc(db, "config", "super_admin"), { code: next, updatedAt: nowISO() }, { merge: true }), FIRESTORE_TIMEOUT_MS);
+      toast("👑 Code Super-Admin mis à jour !");
+    } else toast("⚠️ Code Super-Admin mis à jour en local.");
+  } catch (err) { toast("⚠️ Code Super-Admin mis à jour en local."); }
+}
+async function updateBureauCode(e) {
+  e.preventDefault();
+  showErr("settings-bureau-err", "");
+  const next = ($("set-bureau-code")?.value || "").trim();
+  if (next.length < 4) {
+    showErr("settings-bureau-err", "Le code Bureau doit contenir au moins 4 caractères.");
+    return;
+  }
+  bureauCurrentCode = next;
+  setCachedBureauCode(next);
+  try {
+    if (firestoreAvailable && db && fsApi) {
+      await withTimeout(fsApi.setDoc(fsApi.doc(db, "config", "admin"), { bureauCode: next, updatedAt: nowISO() }, { merge: true }), FIRESTORE_TIMEOUT_MS);
+      toast("📊 Code Bureau mis à jour et synchronisé !");
+    } else toast("⚠️ Code Bureau mis à jour en local.");
+  } catch (err) { toast("⚠️ Code Bureau mis à jour en local."); }
+}
+async function loadPermissionsMatrix() {
+  if (!firestoreAvailable || !db || !fsApi) return currentPermissionsMatrix;
+  try {
+    const snap = await withTimeout(fsApi.getDoc(fsApi.doc(db, "config", "permissions")), 2500);
+    if (snap.exists() && snap.data()?.matrix) {
+      currentPermissionsMatrix = enforceLockedPermissions(snap.data().matrix);
+      setCachedPermissions(currentPermissionsMatrix);
+    } else {
+      fsApi.setDoc(fsApi.doc(db, "config", "permissions"), { matrix: currentPermissionsMatrix, updatedAt: nowISO() }, { merge: true }).catch(() => {});
+    }
+    if (adminCurrentAthleteId && $("screen-admin-athlete").classList.contains("on")) renderAdminAthleteDetail(false);
+    if ($("screen-admin").classList.contains("on")) renderPermissionsMatrixAdmin();
+  } catch (_) {}
+  return currentPermissionsMatrix;
+}
+function renderPermissionsMatrixAdmin() {
+  const wrap = $("sa-permissions-wrap");
+  const card = $("settings-superadmin-card");
+  if (card) card.style.display = currentStaffRole === "super_admin" ? "block" : "none";
+  if (!wrap || currentStaffRole !== "super_admin") return;
+  const cols = ALL_ROLE_KEYS.map(rk => `<th>${USER_ROLES[rk].icon} ${USER_ROLES[rk].short}</th>`).join("");
+  const rows = Object.entries(PERMISSIONS_MODULES_META).map(([modKey, meta]) => {
+    const cells = ALL_ROLE_KEYS.map(rk => {
+      const val = getPermission(rk, modKey);
+      const locked = Boolean(meta.lockedAll) || (meta.lockedRoles || []).includes(rk);
+      if (locked) {
+        return `<td><span class="pill" style="font-size:10px;padding:2px 6px">🔒 ${PERMISSION_LEVEL_LABELS[val] || val}</span></td>`;
+      }
+      const opts = meta.allowed.map(lvl => `<option value="${lvl}" ${val === lvl ? "selected" : ""}>${PERMISSION_LEVEL_LABELS[lvl]}</option>`).join("");
+      return `<td><select onchange="onPermissionCellChange('${modKey}','${rk}',this.value)">${opts}</select></td>`;
+    }).join("");
+    return `<tr><td><b>${esc(meta.label)}</b>${meta.lockReason ? `<div style="font-size:10px;color:var(--muted)">🔒 ${esc(meta.lockReason)}</div>` : ""}</td>${cells}</tr>`;
+  }).join("");
+  wrap.innerHTML = `<table class="perm-tbl"><thead><tr><th>Module</th>${cols}</tr></thead><tbody>${rows}</tbody></table>`;
+}
+function onPermissionCellChange(modKey, roleKey, val) {
+  currentPermissionsMatrix[modKey] = { ...(currentPermissionsMatrix[modKey] || {}), [roleKey]: val };
+  currentPermissionsMatrix = enforceLockedPermissions(currentPermissionsMatrix);
+}
+async function savePermissionsMatrix() {
+  if (currentStaffRole !== "super_admin") return;
+  showErr("sa-permissions-err", "");
+  currentPermissionsMatrix = enforceLockedPermissions(currentPermissionsMatrix);
+  setCachedPermissions(currentPermissionsMatrix);
+  try {
+    if (firestoreAvailable && db && fsApi) {
+      await withTimeout(fsApi.setDoc(fsApi.doc(db, "config", "permissions"), { matrix: currentPermissionsMatrix, updatedAt: nowISO() }, { merge: true }), FIRESTORE_TIMEOUT_MS);
+      toast("👑 Matrice des autorisations enregistrée et synchronisée !");
+    } else toast("⚠️ Matrice enregistrée en local (Firestore hors ligne).");
+    renderPermissionsMatrixAdmin();
+  } catch (err) {
+    showErr("sa-permissions-err", "Erreur lors de la sauvegarde : " + (err?.message || err));
+  }
 }
 
 async function updateProfCode(e) {
@@ -4241,24 +4955,243 @@ async function loginAdmin(e) {
   try {
     const validCode = await fetchAdminCode();
     if (entered !== validCode) {
-      showErr("login-admin-err", "Code administrateur incorrect.");
+      showErr("login-admin-err", "Code Coach Mental incorrect.");
       return;
     }
     $("login-admin-code").value = "";
-    openAdminDashboard();
+    openAdminDashboard("admin");
   } finally {
     btn.disabled = false;
     btn.textContent = "Ouvrir l'espace Admin";
   }
 }
 
-function openAdminDashboard() {
+async function loginSuperAdmin(e) {
+  e.preventDefault();
+  showErr("login-superadmin-err", "");
+  if (!requireCguAccepted("login-superadmin-err")) return;
+  const entered = $("login-superadmin-code").value.trim();
+  if (!entered) { showErr("login-superadmin-err", "Saisis le code Super-Admin."); return; }
+  const btn = $("btn-login-superadmin");
+  btn.disabled = true;
+  btn.textContent = "Vérification…";
+  try {
+    const validCode = await fetchSuperAdminCode();
+    if (entered !== validCode) {
+      showErr("login-superadmin-err", "Code Super-Admin incorrect.");
+      return;
+    }
+    $("login-superadmin-code").value = "";
+    openAdminDashboard("super_admin");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "👑 Ouvrir l'espace Super-Admin";
+  }
+}
+
+function openAdminDashboard(role = "admin") {
+  currentStaffRole = role === "super_admin" ? "super_admin" : "admin";
+  if ($("admin-space-icon")) $("admin-space-icon").textContent = currentStaffRole === "super_admin" ? "👑" : "🛡️";
+  if ($("admin-space-title")) $("admin-space-title").textContent = currentStaffRole === "super_admin" ? "Espace Super-Admin" : "Espace Coach Mental";
   switchAdminTab("list");
   nav("admin");
+  loadPermissionsMatrix();
   startAdminRealtime();
   startLcvssListener("admin");
   startAdminFeedbacksRealtime();
   updateSettingsInfo();
+}
+
+async function loginBureau(e) {
+  e.preventDefault();
+  showErr("login-bureau-err", "");
+  if (!requireCguAccepted("login-bureau-err")) return;
+  const rawPrenom = ($("login-bureau-prenom")?.value || "").trim();
+  const entered = ($("login-bureau-code")?.value || "").trim();
+  if (!entered) { showErr("login-bureau-err", "Saisis le code Bureau."); return; }
+  const btn = $("btn-login-bureau");
+  btn.disabled = true;
+  btn.textContent = "Vérification…";
+  try {
+    if (!firestoreAvailable) await withTimeout(loadFirebase(), 2500).catch(() => {});
+    if (rawPrenom) {
+      const athId = normalizeId(rawPrenom);
+      const normCode = normalizeCode(entered);
+      let okUser = false;
+      if (firestoreAvailable && db && fsApi) {
+        try {
+          const snap = await withTimeout(fsApi.getDoc(fsApi.doc(db, "athletes", athId)), FIRESTORE_TIMEOUT_MS);
+          if (snap.exists() && normalizeUserRole(snap.data()?.role) === "bureau" && normalizeCode(snap.data()?.code) === normCode) okUser = true;
+        } catch (_) {}
+      }
+      if (!okUser) {
+        const loc = getLocalAthletes()[athId];
+        if (loc && normalizeUserRole(loc.role) === "bureau" && normalizeCode(loc.code) === normCode) okUser = true;
+      }
+      if (!okUser) { showErr("login-bureau-err", "Compte Bureau introuvable ou code incorrect."); return; }
+    } else {
+      const validCode = await fetchBureauCode();
+      if (entered !== validCode) { showErr("login-bureau-err", "Code Bureau incorrect."); return; }
+    }
+    $("login-bureau-code").value = "";
+    openBureauDashboard(rawPrenom ? `Bureau · ${rawPrenom}` : "Statistiques agrégées sans détail");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "📊 Ouvrir l'espace Bureau";
+  }
+}
+
+function openBureauDashboard(label = "Statistiques agrégées sans détail") {
+  if ($("bureau-role-sub")) $("bureau-role-sub").textContent = label;
+  if ($("bureau-mascot")) $("bureau-mascot").innerHTML = mascotSVG("focused");
+  syncMascotVisibilityUI();
+  nav("bureau");
+  startBureauRealtime();
+}
+function logoutBureau() {
+  if (typeof bureauUnsubscribe === "function") { bureauUnsubscribe(); bureauUnsubscribe = null; }
+  nav("portal");
+}
+function startBureauRealtime() {
+  if (typeof bureauUnsubscribe === "function") { bureauUnsubscribe(); bureauUnsubscribe = null; }
+  const local = getLocalAthletes();
+  renderBureauStats(Object.values(local));
+  if (!firestoreAvailable || !db || !fsApi) { setSyncBadges("local", "🟠 Mode local"); return; }
+  try {
+    bureauUnsubscribe = fsApi.onSnapshot(fsApi.collection(db, "athletes"), snap => {
+      const rows = [];
+      snap.forEach(d => rows.push(d.data() || {}));
+      setSyncBadges("live", "🟢 Temps réel");
+      renderBureauStats(rows);
+    });
+  } catch (_) {}
+}
+function renderBureauStats(athletesRaw) {
+  const el = $("bureau-stats-content");
+  if (!el) return;
+  const list = athletesRaw || [];
+  const total = list.length;
+  const byProfile = {};
+  const bySex = { M: 0, F: 0, "?": 0 };
+  const medals = { gold: 0, silver: 0, bronze: 0, none: 0 };
+  const coachStatus = { green: 0, amber: 0, red: 0, none: 0 };
+  const vakogCounts = { A: 0, B: 0, C: 0, D: 0, E: 0 };
+  let totalRes = 0, totalPctSum = 0, compliantCount = 0;
+
+  list.forEach(d => {
+    const pt = normalizeProfileType(d.profileType);
+    byProfile[pt] = (byProfile[pt] || 0) + 1;
+    const sx = normalizeSex(d.sex);
+    if (sx === "M") bySex.M++; else if (sx === "F") bySex.F++; else bySex["?"]++;
+    const meta = normalizeDocumentsMeta(d.documentsMeta);
+    if (meta.identity && (meta.license_2025_2026 || meta.license_2026_2027)) compliantCount++;
+    const st = getAthleteStats({ profileType: pt, themes: normalizeThemesMap(d.themes) });
+    totalPctSum += st.maxQuestions ? (st.totalAnswered / st.maxQuestions) * 100 : 0;
+    const jp = normalizeJudoProfile(d.judoProfile);
+    jp.results.forEach(r => {
+      totalRes++;
+      medals[r.medal || "none"] = (medals[r.medal || "none"] || 0) + 1;
+      coachStatus[r.coachingStatus || "none"] = (coachStatus[r.coachingStatus || "none"] || 0) + 1;
+    });
+    const q1Id = pt === "fitness_wellbeing" ? "f1" : "q1";
+    const t1 = normalizeTheme(d.themes?.[q1Id], q1Id);
+    const lat = getLatestActivePass(t1);
+    const q1 = QUIZZES.find(x => x.id === q1Id);
+    if (q1 && lat.answers.some(Boolean)) {
+      const ws = getTheme1WeightedStats(q1, lat);
+      ws.dominant.forEach(c => { if (vakogCounts[c] !== undefined) vakogCounts[c]++; });
+    }
+  });
+
+  const avgCompPct = total ? Math.round(totalPctSum / total) : 0;
+  const confPct = total ? Math.round((compliantCount / total) * 100) : 0;
+  const vakogTot = Object.values(vakogCounts).reduce((a, b) => a + b, 0);
+  const weatherHtml = total < 8
+    ? `<div class="warn-msg on" style="margin-top:0">🔒 Verrou d'anonymisation k-anonymat actif (${total} &lt; 8 profils requis pour la météo collective).</div>`
+    : `<div class="row" style="gap:6px;flex-wrap:wrap">${Object.entries(vakogCounts).map(([c, n]) => `<span class="pill">${c}: ${vakogTot ? Math.round((n / vakogTot) * 100) : 0}%</span>`).join("")}</div>`;
+
+  el.innerHTML = `
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--muted);font-weight:800">EFFECTIF SUIVI</div><div style="font-size:24px;font-weight:900">${total}</div><div style="font-size:11px;color:var(--muted)">H: ${bySex.M} · F: ${bySex.F}</div></div>
+      <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--muted);font-weight:800">COMPLÉTION QUIZ</div><div style="font-size:24px;font-weight:900">${avgCompPct}%</div><div style="font-size:11px;color:var(--muted)">Moyenne globale</div></div>
+      <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--muted);font-weight:800">COMPÉTITIONS</div><div style="font-size:24px;font-weight:900">${totalRes}</div><div style="font-size:11px;color:var(--muted)">🥇 ${medals.gold} · 🥈 ${medals.silver} · 🥉 ${medals.bronze}</div></div>
+      <div class="card" style="padding:12px"><div style="font-size:11px;color:var(--muted);font-weight:800">CONFORMITÉ DOCS</div><div style="font-size:24px;font-weight:900">${confPct}%</div><div style="font-size:11px;color:var(--muted)">${compliantCount}/${total} complets</div></div>
+    </div>
+    <div class="card" style="padding:12px">
+      <b style="font-size:13px">📊 Répartition par parcours &amp; états coaching</b>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">${Object.entries(byProfile).map(([k, v]) => `<span class="demo-pill">${esc(getProfileMeta(k).short)}: ${v}</span>`).join("")}</div>
+      <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:8px">
+        <span class="coach-badge green">🟢 Ressource : ${coachStatus.green}</span>
+        <span class="coach-badge amber">🟠 Vigilance : ${coachStatus.amber}</span>
+        <span class="coach-badge red">🔴 À débriefer : ${coachStatus.red}</span>
+      </div>
+    </div>
+    <div class="card" style="padding:12px">
+      <b style="font-size:13px">🌤️ Météo collective anonyme (VAKOG)</b>
+      <div style="margin-top:8px">${weatherHtml}</div>
+    </div>`;
+}
+
+async function loginParent(e) {
+  e.preventDefault();
+  showErr("login-parent-err", "");
+  if (!requireCguAccepted("login-parent-err")) return;
+  const rawPrenom = ($("login-parent-prenom")?.value || "").trim();
+  const entered = normalizeCode($("login-parent-code")?.value || "");
+  const id = normalizeId(rawPrenom);
+  if (!id || !entered) { showErr("login-parent-err", "Prénom et code requis."); return; }
+  const btn = $("btn-login-parent");
+  btn.disabled = true;
+  btn.textContent = "Vérification…";
+  try {
+    if (!firestoreAvailable) await withTimeout(loadFirebase(), 2500).catch(() => {});
+    let parentDoc = null;
+    const allMap = {};
+    if (firestoreAvailable && db && fsApi) {
+      const snap = await withTimeout(fsApi.getDocs(fsApi.collection(db, "athletes")), FIRESTORE_TIMEOUT_MS).catch(() => null);
+      if (snap) snap.forEach(d => { allMap[d.id] = { id: d.id, ...(d.data() || {}) }; });
+    }
+    if (Object.keys(allMap).length === 0) Object.assign(allMap, getLocalAthletes());
+    const found = allMap[id];
+    if (found && normalizeUserRole(found.role) === "parent" && normalizeCode(found.code) === entered) {
+      parentDoc = found;
+    }
+    if (!parentDoc) { showErr("login-parent-err", "Compte Parent introuvable ou code incorrect."); return; }
+    $("login-parent-code").value = "";
+    parentSession = parentDoc;
+    nav("parent");
+    renderParentChildren(allMap);
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "👪 Ouvrir l'espace Parent";
+  }
+}
+function logoutParent() {
+  parentSession = null;
+  nav("portal");
+}
+function renderParentChildren(allMap) {
+  const el = $("parent-content");
+  if (!el || !parentSession) return;
+  const linkedIds = Array.isArray(parentSession.parentChildIds) ? parentSession.parentChildIds.map(normalizeId) : [];
+  const pNom = normalizeNom(parentSession.nom);
+  const children = Object.values(allMap).filter(a => {
+    if (normalizeUserRole(a.role) !== "adherent") return false;
+    if (linkedIds.length) return linkedIds.includes(normalizeId(a.id || a.prenom));
+    return pNom && normalizeNom(a.nom) === pNom;
+  });
+  if (!children.length) {
+    el.innerHTML = `<div class="card" style="padding:18px;text-align:center;color:var(--muted)">Aucun enfant rattaché trouvé pour le moment. Contactez le Coach Mental ou l'administrateur pour lier le profil.</div>`;
+    return;
+  }
+  el.innerHTML = children.map(ch => `
+    <div class="card" style="padding:14px 16px">
+      <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:6px">
+        <b style="font-size:15px">${esc(formatFullName({ prenom: ch.prenom, nom: ch.nom }))}</b>
+        <span class="pill" style="font-size:10.5px">Lecture seule</span>
+      </div>
+      ${renderJudoProfileSummaryHtml(ch.judoProfile, true, "parent")}
+    </div>`).join("");
 }
 
 function logoutAdmin() {
@@ -4392,6 +5325,14 @@ function updateSettingsInfo() {
   if ($("set-prof-code") && !$("set-prof-code").matches(":focus")) {
     $("set-prof-code").value = profCurrentCode || getCachedProfCode();
   }
+  if ($("set-bureau-code") && !$("set-bureau-code").matches(":focus")) {
+    $("set-bureau-code").value = bureauCurrentCode || getCachedBureauCode();
+  }
+  if ($("set-superadmin-code") && !$("set-superadmin-code").matches(":focus")) {
+    $("set-superadmin-code").value = superAdminCurrentCode || getCachedSuperAdminCode();
+  }
+  syncMascotVisibilityUI();
+  renderPermissionsMatrixAdmin();
   const el = $("settings-fb-info");
   if (!el) return;
   const live = !!adminUnsubscribe && !firestoreErrorMsg;
@@ -5042,9 +5983,12 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   if ($("ad-role-select")) $("ad-role-select").value = normalizeUserRole(ath.role);
   if ($("ad-demo-pills")) $("ad-demo-pills").innerHTML = renderDemoPillsHtml(ath, false);
   renderAdminAssignedProfs(ath);
-  if ($("ad-judo-content")) $("ad-judo-content").innerHTML = renderJudoProfileSummaryHtml(ath.judoProfile, true);
+  if ($("ad-judo-content")) $("ad-judo-content").innerHTML = renderJudoProfileSummaryHtml(ath.judoProfile, true, currentStaffRole);
   if ($("ad-btn-fitness-report")) $("ad-btn-fitness-report").style.display = prof.id === "fitness_wellbeing" ? "inline-flex" : "none";
   renderAdminDocsSection(ath);
+  const canViewQuizDetail = currentStaffRole === "admin";
+  if ($("ad-quiz-locked-banner")) $("ad-quiz-locked-banner").style.display = canViewQuizDetail ? "none" : "block";
+  if ($("ad-quiz-unlocked-content")) $("ad-quiz-unlocked-content").style.display = canViewQuizDetail ? "flex" : "none";
   $("ad-progress-txt").textContent = `${st.completedThemes} / ${st.visibleCount} thèmes complétés`;
   $("ad-q-total").textContent = `${st.totalAnswered} / ${st.maxQuestions} questions`;
   $("ad-progress-bar").style.width = `${Math.round((st.totalAnswered / st.maxQuestions) * 100)}%`;
@@ -5244,6 +6188,10 @@ function renderAdminAthleteDetail(refreshNotes = false) {
 }
 
 function showAdminDetail(quizId, idx) {
+  if (currentStaffRole !== "admin") {
+    toast("🔒 Détail des réponses réservé exclusivement au Coach Mental.");
+    return;
+  }
   const ath = adminAthletes[adminCurrentAthleteId];
   const rawQuiz = QUIZZES.find(q => q.id === quizId);
   if (!ath || !rawQuiz) return;
@@ -5367,7 +6315,7 @@ async function saveCoachNotes(e) {
     birthDate: ath.birthDate, sex: ath.sex, weight: ath.weight, judoProfile: nextJp,
     documentsMeta: ath.documentsMeta, createdAt: ath.createdAt, themes: ath.themes
   });
-  if ($("ad-judo-content")) $("ad-judo-content").innerHTML = renderJudoProfileSummaryHtml(nextJp, true);
+  if ($("ad-judo-content")) $("ad-judo-content").innerHTML = renderJudoProfileSummaryHtml(nextJp, true, currentStaffRole);
   $("cn-updated").textContent = "MàJ " + formatShortDate(notes.updatedAt);
 
   const btn = $("cn-btn-save");
@@ -8793,6 +9741,11 @@ function renderProfAthleteDetail() {
       ${notes.teacherPrivateNotes ? `<div style="margin-top:8px;padding:9px 11px;border-radius:11px;background:#FAF7F0;border:1.5px solid var(--line)"><div style="font-size:10.5px;font-weight:900;text-transform:uppercase;color:var(--ink)">📝 Consignes enseignant</div><div style="font-size:13px;font-weight:800;margin-top:2px;white-space:pre-line">${esc(notes.teacherPrivateNotes)}</div></div>` : ""}
       ${(!notes.keywords && !notes.archetype && !notes.vigilance && !notes.teacherPrivateNotes && !autoHint) ? `<div style="margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:700">Aucun repère de coaching renseigné pour le moment.</div>` : ""}
     </div>
+
+    ${getPermission("professeur", "competition_results") !== "none" ? `<div class="card" style="padding:14px 16px;margin-top:8px">
+      <b style="font-size:13.5px;color:var(--sky-d)">🏆 Palmarès &amp; Compétitions</b>
+      <div style="margin-top:6px;font-size:12px">${renderJudoProfileSummaryHtml(jp, true, "professeur")}</div>
+    </div>` : ""}
   `;
 
   // Attestations de licence + bouton Frise 3 documents (avec filigrane sur la pièce d'identité, sans export)
@@ -10624,18 +11577,23 @@ function toggleLegacyOled(forceVal) {
   const lbl = document.getElementById("oled-toggle-lbl");
   if (lbl) lbl.textContent = next ? "Mode Zen" : "Tapis OLED";
   try { localStorage.setItem("dojo_legacy_oled", next ? "1" : "0"); } catch {}
+  if ($("portal-mascot")) $("portal-mascot").innerHTML = mascotSVG("happy");
+  if ($("welcome-mascot")) $("welcome-mascot").innerHTML = mascotSVG("happy");
+  if ($("bureau-mascot")) $("bureau-mascot").innerHTML = mascotSVG("focused");
 }
 
 /* Exposition des handlers utilisés par les attributs HTML (type="module") */
 Object.assign(window, {
-  toggleLegacyOled,
+  toggleLegacyOled, toggleMascotVisibility, tapMascot,
   nav, setName, switchPortalTab, togglePwd, resumeSavedSession,
   loginAthlete, logoutAthlete, loginAdmin, logoutAdmin,
+  loginSuperAdmin, updateSuperAdminCode, loginBureau, logoutBureau, updateBureauCode,
+  loginParent, logoutParent, onPermissionCellChange, savePermissionsMatrix,
   loginProf, logoutProf, renderProfList, openProfAthlete, backToProfList, exportProfChairLicensesPdf,
   updateProfCode, changeAdminAthleteRole,
   openAthleteProfileInfoModal, openAdminProfileInfoModal, handleProfileInfoBackdrop,
   pickProfileInfoSex, onProfileInfoTypeChange, updateProfileInfoPreview, submitProfileInfoModal, updateCreateDemoPreview,
-  openJudoProfileModal, pickJudoSide, addJudoResultDraft, removeJudoResultDraft, submitJudoProfileModal,
+  openJudoProfileModal, pickJudoSide, addJudoResultDraft, editJudoResultDraft, cancelEditJudoResultDraft, removeJudoResultDraft, submitJudoProfileModal,
   pickChairSide, triggerDocUpload, handleHiddenDocFileSelected, downloadAthleteDoc, askDeleteDoc, confirmDeleteDoc,
   openDocPreviewModal, zoomDocPreview, downloadPreviewedDoc, closeDocPreviewModal,
   openSecureIdentityModal, closeSecureIdentityModal,
