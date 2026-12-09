@@ -208,6 +208,8 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 /* Portail & Espace Admin */
 .seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#EAE4D6;border-radius:18px;border:2px solid var(--line)}
 .seg-3{grid-template-columns:repeat(3,1fr)}
+.seg-4{grid-template-columns:repeat(4,1fr)}
+.seg-4 button{font-size:11.5px;padding:9px 4px}
 .seg button{border:none;background:transparent;padding:10px 8px;border-radius:13px;font-weight:900;font-size:12.5px;color:var(--muted);transition:background .15s,color .15s,box-shadow .15s}
 .seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--line)}
 .field-lbl{display:block;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 2px 5px}
@@ -717,10 +719,11 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     </div>
   </div>
 
-  <div class="seg seg-3" role="tablist">
+  <div class="seg seg-4" role="tablist">
     <button type="button" id="atab-list" class="on" onclick="switchAdminTab('list')">👥 Athlètes (<span id="admin-count">0</span>)</button>
-    <button type="button" id="atab-create" onclick="switchAdminTab('create')">➕ Nouvel accès</button>
-    <button type="button" id="atab-settings" onclick="switchAdminTab('settings')">⚙️ Paramètres</button>
+    <button type="button" id="atab-competitions" onclick="switchAdminTab('competitions')">🏆 Compét. (<span id="admin-comp-count">0</span>)</button>
+    <button type="button" id="atab-create" onclick="switchAdminTab('create')">➕ Accès</button>
+    <button type="button" id="atab-settings" onclick="switchAdminTab('settings')">⚙️ Param.</button>
   </div>
 
   <!-- Onglet Liste & Suivi -->
@@ -734,6 +737,20 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     </div>
     <div id="admin-summary-bar" style="font-size:12px;font-weight:800;color:var(--muted);padding:0 2px"></div>
     <div id="admin-athletes-list" style="flex:1"></div>
+  </div>
+
+  <!-- Onglet Compétitions & Ressentis adhérents -->
+  <div id="admin-panel-competitions" class="scroll" style="display:none;flex-direction:column;gap:8px">
+    <input id="admin-comp-search" class="input input-left" type="search" placeholder="🔎 Filtrer par athlète, compétition, lieu, ressenti..." oninput="renderAdminCompetitionsFeed()">
+    <div class="pass-tabs" id="admin-comp-filters" style="flex-wrap:wrap">
+      <button type="button" id="ac-flt-all" class="ptab on" onclick="setAdminCompFilter('all')">Tous</button>
+      <button type="button" id="ac-flt-unreviewed" class="ptab" onclick="setAdminCompFilter('unreviewed')">⏳ Sans retour</button>
+      <button type="button" id="ac-flt-red" class="ptab" onclick="setAdminCompFilter('red')">🔴 À débriefer</button>
+      <button type="button" id="ac-flt-amber" class="ptab" onclick="setAdminCompFilter('amber')">🟠 Vigilance</button>
+      <button type="button" id="ac-flt-green" class="ptab" onclick="setAdminCompFilter('green')">🟢 Ressource</button>
+    </div>
+    <div id="admin-comp-summary" style="font-size:12px;font-weight:800;color:var(--muted);padding:0 2px"></div>
+    <div id="admin-comp-list" style="flex:1;display:flex;flex-direction:column;gap:8px"></div>
   </div>
 
   <!-- Onglet Création d'accès -->
@@ -1041,10 +1058,11 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   </div>
 
   <!-- Sous-onglets Fiche Athlète -->
-  <div class="seg seg-3" role="tablist">
+  <div class="seg seg-4" role="tablist">
     <button type="button" id="ad-sub-quiz" class="on" onclick="switchAdminAthleteTab('quiz')">📊 Quiz</button>
+    <button type="button" id="ad-sub-comp" onclick="switchAdminAthleteTab('comp')">🏆 Compét. (<span id="ad-comp-count">0</span>)</button>
     <button type="button" id="ad-sub-judo" onclick="switchAdminAthleteTab('judo')">📂 Docs &amp; Judo</button>
-    <button type="button" id="ad-sub-notes" onclick="switchAdminAthleteTab('notes')">🪑 Chaise &amp; Notes</button>
+    <button type="button" id="ad-sub-notes" onclick="switchAdminAthleteTab('notes')">🪑 Chaise</button>
   </div>
 
   <!-- Panneau Quiz & Passages -->
@@ -1094,6 +1112,20 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div id="ad-dual-list" style="display:none"></div>
     </div>
     </div><!-- /#ad-quiz-unlocked-content -->
+  </div>
+
+  <!-- Panneau Compétitions & Ressentis -->
+  <div id="ad-pane-comp" style="display:none">
+    <div class="card" style="padding:14px 16px">
+      <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px">
+        <b style="font-size:13.5px;color:var(--sand-d)">🏆 Résultats compétitions &amp; ressentis</b>
+        <button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11px" onclick="openAdminCompetitionResultAdd()">➕ Ajouter</button>
+      </div>
+      <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.35">
+        Visualise les entrées saisies par l&apos;adhérent (compétition, classement et son ressenti) et complète ton <b>ressenti coaching</b> (pastille, repère partageable et notes privées).
+      </div>
+      <div id="ad-comp-list" style="display:flex;flex-direction:column;gap:8px"></div>
+    </div>
   </div>
 
   <!-- Panneau Documents (Licences + Pièce d'identité lecture seule) & Profil Judo -->
@@ -3562,6 +3594,7 @@ let adminSelectedThemeId = "q1";
 let adminSelectedPassNum = 1;
 let adminAthleteSubTab = "quiz";
 let adminFilterUnk = false;
+let adminCompFilter = "all";
 let pendingDeleteAthleteId = null;
 let pendingCampaignKey = null;
 let lastCreatedCreds = null;
@@ -3964,7 +3997,7 @@ function renderWelcome() {
     const hideJudo = isAsso || isFitness;
     $("welcome-judo-card").style.display = hideJudo ? "none" : "block";
     if (!hideJudo && $("welcome-judo-summary")) {
-      $("welcome-judo-summary").innerHTML = renderJudoProfileSummaryHtml(state.judoProfile, false, "adherent");
+      $("welcome-judo-summary").innerHTML = renderJudoProfileSummaryHtml(state.judoProfile, true, "adherent");
     }
     if (!hideJudo && $("welcome-judo-mascot")) {
       const jp = normalizeJudoProfile(state.judoProfile);
@@ -4197,7 +4230,10 @@ async function submitJudoProfileModal(e) {
   const pendingName = ($("jp-res-name").value || "").trim().slice(0, 120);
   const pendingLoc = ($("jp-res-loc").value || "").trim().slice(0, 80);
   const pendingRank = ($("jp-res-rank").value || "").trim().slice(0, 40);
-  if (pendingName || pendingLoc || pendingRank) {
+  const pendingCompFeel = ($("jp-res-comp-feeling")?.value || "").trim();
+  const pendingCoachSum = ($("jp-res-coach-summary")?.value || "").trim();
+  const pendingCoachFeel = ($("jp-res-coach-feeling")?.value || "").trim();
+  if (judoProfileEditingIndex >= 0 || pendingName || pendingLoc || pendingRank || pendingCompFeel || pendingCoachSum || pendingCoachFeel) {
     addJudoResultDraft();
   }
   const jp = normalizeJudoProfile({
@@ -4215,13 +4251,16 @@ async function submitJudoProfileModal(e) {
     if (!ath) return;
     ath.judoProfile = jp;
     saveLocalAthlete(ath.id, {
-      prenom: ath.prenom, code: ath.code, profileType: ath.profileType,
+      prenom: ath.prenom, nom: ath.nom, role: ath.role, code: ath.code, profileType: ath.profileType,
       birthDate: ath.birthDate, sex: ath.sex, weight: ath.weight, judoProfile: jp,
+      documentsMeta: ath.documentsMeta, assignedProfIds: ath.assignedProfIds,
       createdAt: ath.createdAt, themes: ath.themes
     });
     renderAdminAthleteDetail(false);
+    renderAdminList();
+    renderAdminCompetitionsFeed();
     closeModal("modal-judo-profile");
-    toast(`🥋 Profil Judo de ${ath.prenom} enregistré !`);
+    toast(`🥋 Profil Judo & résultats de ${ath.prenom} enregistrés !`);
     if (firestoreAvailable && db && fsApi) {
       withTimeout(
         fsApi.setDoc(fsApi.doc(db, "athletes", ath.id), { judoProfile: jp }, { merge: true }),
@@ -5281,7 +5320,10 @@ function startAdminRealtime() {
       firestoreErrorMsg = "";
       setSyncBadges("live", "🟢 Temps réel");
       renderCreateAthleteProfsPicker();
-      if ($("screen-admin").classList.contains("on")) renderAdminList();
+      if ($("screen-admin").classList.contains("on")) {
+        renderAdminList();
+        renderAdminCompetitionsFeed();
+      }
       if (adminCurrentAthleteId && $("screen-admin-athlete").classList.contains("on")) {
         if (adminAthletes[adminCurrentAthleteId]) renderAdminAthleteDetail(false);
         else backToAdminList();
@@ -5311,12 +5353,15 @@ function stopAdminRealtime() {
 }
 
 function switchAdminTab(tab) {
-  ["list", "create", "settings"].forEach(t => {
-    $("atab-" + t).classList.toggle("on", t === tab);
-    $("admin-panel-" + t).style.display = t === tab ? (t === "list" ? "flex" : "block") : "none";
+  ["list", "competitions", "create", "settings"].forEach(t => {
+    const btn = $("atab-" + t);
+    const panel = $("admin-panel-" + t);
+    if (btn) btn.classList.toggle("on", t === tab);
+    if (panel) panel.style.display = t === tab ? (t === "list" || t === "competitions" ? "flex" : "block") : "none";
   });
   showErr("create-ath-err", "");
   showErr("settings-err", "");
+  if (tab === "competitions") renderAdminCompetitionsFeed();
   if (tab === "create") updateCreateDemoPreview();
   if (tab === "settings") updateSettingsInfo();
 }
@@ -5630,6 +5675,8 @@ function scheduleProfListRender() {
 function renderAdminList() {
   const all = Object.values(adminAthletes);
   $("admin-count").textContent = String(all.length);
+  const totalComps = all.reduce((n, a) => n + normalizeJudoProfile(a.judoProfile).results.length, 0);
+  if ($("admin-comp-count")) $("admin-comp-count").textContent = String(totalComps);
 
   const query = normalizeId($("admin-search")?.value || "");
   const allWithStats = all.map(a => ({ a, st: getAthleteStats(a) }));
@@ -5654,6 +5701,13 @@ function renderAdminList() {
     const prof = getProfileMeta(a.profileType);
     const pct = Math.round((st.totalAnswered / st.maxQuestions) * 100);
     const extraPasses = st.totalPassesCompleted - st.completedThemes;
+    const jp = normalizeJudoProfile(a.judoProfile);
+    const compCount = jp.results.length;
+    const hasRed = jp.results.some(r => r.coachingStatus === "red");
+    const hasUnreviewed = jp.results.some(r => (!r.coachingStatus || r.coachingStatus === "none") && !r.coachingSummary && !r.coachingFeeling);
+    const compBadge = compCount > 0
+      ? `<span class="prof-badge T-sand">🏆 ${compCount} comp.${hasRed ? " · 🔴" : hasUnreviewed ? " · ⏳" : ""}</span>`
+      : "";
     const dots = st.perTheme.map(t => `<span class="dot8 ${t.done ? "done" : t.count > 0 ? "part" : ""}" title="${t.id.toUpperCase()} : ${t.completedPasses}/${t.unlockedPass} passage(s)"></span>`).join("");
     return `<div class="card ath-card ${st.isComplete ? "complete" : ""}" onclick="openAdminAthlete('${esc(a.id)}')">
       <div class="row" style="justify-content:space-between;gap:8px">
@@ -5662,6 +5716,7 @@ function renderAdminList() {
             <span style="font-weight:900;font-size:15.5px" class="truncate">${esc(formatFullName(a))}</span>
             <span class="prof-badge T-${prof.tone}">${prof.icon} ${esc(prof.short)}</span>
             ${normalizeUserRole(a.role) !== "adherent" ? `<span class="prof-badge T-sand">${USER_ROLES[normalizeUserRole(a.role)].icon} ${USER_ROLES[normalizeUserRole(a.role)].short}</span>` : ""}
+            ${compBadge}
             <span class="code-tag">${esc(a.code)}</span>
             ${st.isComplete ? `<span class="pill" style="padding:2px 8px;font-size:10px">✓ ${st.visibleCount}/${st.visibleCount} Complet</span>` : ""}
             ${extraPasses > 0 ? `<span class="pass-badge" style="padding:1px 7px;font-size:10px">🔄 +${extraPasses} repassage${extraPasses > 1 ? "s" : ""}</span>` : ""}
@@ -5756,14 +5811,141 @@ function backToAdminList() {
   nav("admin");
 }
 function switchAdminAthleteTab(tab) {
-  adminAthleteSubTab = tab === "notes" ? "notes" : tab === "judo" ? "judo" : "quiz";
+  adminAthleteSubTab = (tab === "notes" || tab === "judo" || tab === "comp") ? tab : "quiz";
   $("ad-sub-quiz").classList.toggle("on", adminAthleteSubTab === "quiz");
+  if ($("ad-sub-comp")) $("ad-sub-comp").classList.toggle("on", adminAthleteSubTab === "comp");
   if ($("ad-sub-judo")) $("ad-sub-judo").classList.toggle("on", adminAthleteSubTab === "judo");
   $("ad-sub-notes").classList.toggle("on", adminAthleteSubTab === "notes");
   $("ad-pane-quiz").style.display = adminAthleteSubTab === "quiz" ? "flex" : "none";
+  if ($("ad-pane-comp")) $("ad-pane-comp").style.display = adminAthleteSubTab === "comp" ? "block" : "none";
   if ($("ad-pane-judo")) $("ad-pane-judo").style.display = adminAthleteSubTab === "judo" ? "block" : "none";
   $("ad-pane-notes").style.display = adminAthleteSubTab === "notes" ? "block" : "none";
   if (adminAthleteSubTab === "notes") loadCoachNotesForm();
+}
+function renderAdminResultCardHtml(ath, r, idx, showAthleteLink = false) {
+  const compFeelPerm = getPermission(currentStaffRole, "competition_feeling");
+  const coachFeelPerm = getPermission(currentStaffRole, "coaching_feeling");
+  const canEditAny = getPermission(currentStaffRole, "competition_results") === "edit_and_view" || compFeelPerm === "edit_and_view" || coachFeelPerm === "edit_and_view";
+  const srcLabel = (!r.createdByRole || r.createdByRole === "adherent") ? "🥋 Saisi par l'adhérent" : "🛡️ Saisi par Coach";
+  const meta = [r.location ? `📍 ${esc(r.location)}` : "", r.date ? `📅 ${esc(r.date)}` : "", r.level ? esc(r.level) : "", r.category ? esc(r.category) : ""].filter(Boolean).join(" · ");
+  const medalTxt = MEDAL_BADGE_MAP[r.medal] ? ` <span class="demo-pill">${MEDAL_BADGE_MAP[r.medal]}</span>` : "";
+  const compFeelHtml = compFeelPerm !== "none"
+    ? (r.competitionFeeling
+        ? `<div style="font-size:12px;margin-top:6px;padding:7px 9px;border-radius:10px;background:#fff;border:1px solid var(--line)"><b>💬 Ressenti compétition (adhérent) :</b><div style="margin-top:2px;white-space:pre-wrap">${esc(r.competitionFeeling)}</div></div>`
+        : `<div style="font-size:11.5px;margin-top:5px;color:var(--muted);font-style:italic">💬 Aucun ressenti compétition saisi par l&apos;adhérent</div>`)
+    : "";
+  let coachHtml = "";
+  if (coachFeelPerm !== "none") {
+    const sb = COACHING_STATUS_BADGE[r.coachingStatus];
+    const badgeHtml = sb ? `<span class="coach-badge ${sb.cls}">${sb.label}</span>` : `<span class="demo-pill">⏳ En attente coaching</span>`;
+    const sumHtml = r.coachingSummary ? `<div style="margin-top:4px"><b>Repère partageable :</b> ${esc(r.coachingSummary)}</div>` : "";
+    const privHtml = ((coachFeelPerm === "view" || coachFeelPerm === "edit_and_view") && r.coachingFeeling)
+      ? `<div style="margin-top:4px;white-space:pre-wrap"><b>Notes coaching privées :</b> ${esc(r.coachingFeeling)}</div>` : "";
+    coachHtml = `<div style="font-size:12px;margin-top:6px;padding:7px 9px;border-radius:10px;background:var(--sage-l);border:1px solid var(--sage)">
+      <div class="row" style="gap:6px;flex-wrap:wrap"><b style="color:var(--sage-d)">🛡️ Ressenti coaching :</b>${badgeHtml}</div>
+      ${sumHtml}${privHtml}
+    </div>`;
+  }
+  return `<div class="card" style="padding:12px 14px">
+    <div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start">
+      <div style="min-width:0;flex:1">
+        ${showAthleteLink ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:4px">
+          <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:12px;font-weight:900" onclick="openAdminAthleteCompTab('${esc(ath.id)}')">👤 ${esc(formatFullName(ath))}</button>
+          <span class="demo-pill">${srcLabel}</span>
+        </div>` : `<div style="margin-bottom:4px"><span class="demo-pill">${srcLabel}</span></div>`}
+        <div style="font-weight:900;font-size:14.5px">${esc(r.name || "Compétition")}${medalTxt}</div>
+        ${meta ? `<div style="font-size:11.5px;color:var(--muted);margin-top:2px">${meta}</div>` : ""}
+      </div>
+      <div class="row" style="gap:6px;flex-shrink:0">
+        ${r.rank ? `<span class="res-rank">🏆 ${esc(r.rank)}</span>` : ""}
+      </div>
+    </div>
+    ${compFeelHtml}
+    ${coachHtml}
+    ${canEditAny ? `<div class="row" style="justify-content:flex-end;margin-top:8px">
+      <button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11.5px" onclick="openAdminCompetitionResultEdit('${esc(ath.id)}', ${idx})">✏️ Éditer / Ressenti coaching</button>
+    </div>` : ""}
+  </div>`;
+}
+function renderAdminAthleteCompetitions(ath) {
+  const jp = normalizeJudoProfile(ath.judoProfile);
+  if ($("ad-comp-count")) $("ad-comp-count").textContent = String(jp.results.length);
+  const el = $("ad-comp-list");
+  if (!el) return;
+  if (!jp.results.length) {
+    el.innerHTML = `<div style="padding:14px 10px;text-align:center;color:var(--muted);font-size:12.5px">Aucun résultat de compétition saisi par ${esc(ath.prenom)} ou le coach pour le moment.</div>`;
+    return;
+  }
+  el.innerHTML = jp.results.map((r, idx) => renderAdminResultCardHtml(ath, r, idx, false)).join("");
+}
+function setAdminCompFilter(flt) {
+  adminCompFilter = flt || "all";
+  ["all", "unreviewed", "red", "amber", "green"].forEach(k => {
+    const btn = $("ac-flt-" + k);
+    if (btn) btn.classList.toggle("on", adminCompFilter === k);
+  });
+  renderAdminCompetitionsFeed();
+}
+function renderAdminCompetitionsFeed() {
+  const listEl = $("admin-comp-list");
+  if (!listEl) return;
+  const allEntries = [];
+  Object.values(adminAthletes).forEach(ath => {
+    const jp = normalizeJudoProfile(ath.judoProfile);
+    jp.results.forEach((r, idx) => {
+      allEntries.push({ ath, r, idx });
+    });
+  });
+  allEntries.sort((a, b) => String(b.r.date || b.r.updatedAt || "").localeCompare(String(a.r.date || a.r.updatedAt || "")));
+  if ($("admin-comp-count")) $("admin-comp-count").textContent = String(allEntries.length);
+
+  const q = normalizeId($("admin-comp-search")?.value || "");
+  const filtered = allEntries.filter(({ ath, r }) => {
+    if (adminCompFilter === "unreviewed") {
+      if ((r.coachingStatus && r.coachingStatus !== "none") || r.coachingSummary || r.coachingFeeling) return false;
+    } else if (adminCompFilter === "red" || adminCompFilter === "amber" || adminCompFilter === "green") {
+      if (r.coachingStatus !== adminCompFilter) return false;
+    }
+    if (!q) return true;
+    const hay = normalizeId(`${ath.prenom} ${ath.nom || ""} ${r.name} ${r.location} ${r.rank} ${r.competitionFeeling} ${r.coachingSummary}`);
+    return hay.includes(q);
+  });
+
+  if ($("admin-comp-summary")) {
+    $("admin-comp-summary").textContent = allEntries.length === 0
+      ? "Aucun résultat compétition enregistré sur les comptes."
+      : `${filtered.length} résultat(s) affiché(s) sur ${allEntries.length} au total`;
+  }
+  if (!filtered.length) {
+    listEl.innerHTML = `<div class="card" style="padding:20px 14px;text-align:center;color:var(--muted)">
+      <div style="font-size:26px;margin-bottom:6px">🏆</div>
+      <div style="font-weight:900;color:var(--ink)">Aucun résultat correspondant</div>
+      <div style="font-size:12px;margin-top:4px">Les compétitions saisies par les adhérents et les coachs apparaissent automatiquement ici.</div>
+    </div>`;
+    return;
+  }
+  listEl.innerHTML = filtered.map(({ ath, r, idx }) => renderAdminResultCardHtml(ath, r, idx, true)).join("");
+}
+function openAdminAthleteCompTab(athId) {
+  openAdminAthlete(athId);
+  switchAdminAthleteTab("comp");
+}
+function openAdminCompetitionResultAdd() {
+  openJudoProfileModal("admin");
+  setTimeout(() => {
+    const ed = $("jp-res-editor");
+    if (ed) ed.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, 80);
+}
+function openAdminCompetitionResultEdit(athId, resIdx) {
+  if (!adminAthletes[athId]) return;
+  adminCurrentAthleteId = athId;
+  openJudoProfileModal("admin");
+  editJudoResultDraft(resIdx);
+  setTimeout(() => {
+    const ed = $("jp-res-editor");
+    if (ed) ed.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, 80);
 }
 function selectAdminTheme(themeId) {
   adminSelectedThemeId = themeId;
@@ -5984,6 +6166,7 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   if ($("ad-demo-pills")) $("ad-demo-pills").innerHTML = renderDemoPillsHtml(ath, false);
   renderAdminAssignedProfs(ath);
   if ($("ad-judo-content")) $("ad-judo-content").innerHTML = renderJudoProfileSummaryHtml(ath.judoProfile, true, currentStaffRole);
+  renderAdminAthleteCompetitions(ath);
   if ($("ad-btn-fitness-report")) $("ad-btn-fitness-report").style.display = prof.id === "fitness_wellbeing" ? "inline-flex" : "none";
   renderAdminDocsSection(ath);
   const canViewQuizDetail = currentStaffRole === "admin";
@@ -11604,6 +11787,7 @@ Object.assign(window, {
   askDeleteAthlete, askDeleteCurrentAdminAthlete, confirmDeleteAthlete,
   updateAdminCode, askCampaign, confirmCampaign,
   renderAdminList, scheduleAdminListRender, scheduleProfListRender, openAdminAthlete, backToAdminList, switchAdminAthleteTab, changeAdminAthleteProfile,
+  setAdminCompFilter, renderAdminCompetitionsFeed, openAdminAthleteCompTab, openAdminCompetitionResultEdit, openAdminCompetitionResultAdd,
   exportAdminUnkPdfGlobal, exportAdminUnkPdfTheme, copyAdminUnkGlobal, copyAdminUnkTheme,
   openLcvssModal, closeLcvssModal, triggerLcvssUpload, handleHiddenLcvssFileSelected,
   openLcvssFullscreen, askDeleteLcvss, confirmDeleteLcvss,
