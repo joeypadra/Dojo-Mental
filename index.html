@@ -175,6 +175,7 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .drawer-ftr{display:flex;gap:8px;padding:12px 16px calc(var(--bottom-safe) + 8px);border-top:2px solid var(--line);background:#fff;flex-shrink:0}
 /* Bouton global discret Feedback (Bug / Suggestion) */
 .fab-feedback{position:fixed;right:10px;bottom:calc(var(--bottom-safe) + 4px);z-index:45;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;background:rgba(65,80,90,.86);color:#fff;border:1.5px solid rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(0,0,0,.2);font:800 11px 'Nunito',sans-serif;backdrop-filter:blur(6px);transition:transform .12s,background .15s}
+#screen-quiz{padding-bottom:calc(62px + var(--bottom-safe))}
 .fab-feedback:hover{background:var(--ink)}
 .fab-feedback:active{transform:scale(.96)}
 #modal-identity-admin-viewer.on ~ #fab-feedback,#modal-docs-strip.secure-strip.on ~ #fab-feedback,#modal-identity-admin-viewer.on ~ #btn-oled-toggle,#modal-docs-strip.secure-strip.on ~ #btn-oled-toggle{display:none!important}
@@ -223,7 +224,7 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .sync-pill.local{background:var(--sand-l);border-color:var(--sand);color:#8C6C2D}
 .btn-rose{background:var(--rose);border-color:var(--rose-d);color:#fff}
 .btn-sand{background:var(--sand);border-color:var(--sand-d);color:#5A4315}
-.btn-icon{padding:7px 10px;font-size:13px;border-radius:12px;border-bottom-width:4px}
+.btn-icon{padding:7px 10px;font-size:13px;border-radius:12px;border-bottom-width:4px;flex-shrink:0}
 .ath-card{padding:12px;margin-bottom:10px;cursor:pointer;transition:transform .1s,border-color .15s}
 .ath-card:active{transform:scale(.99)}
 .ath-card.complete{border-color:var(--sage);background:linear-gradient(180deg,#fff 65%,var(--sage-l) 100%)}
@@ -620,14 +621,14 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 
 <!-- HUB -->
 <section id="screen-hub" class="screen">
-  <div class="row" style="justify-content:space-between;gap:8px">
-    <button class="btn btn-ghost btn-sm" onclick="nav('welcome')">← Explications</button>
-    <div class="row" style="gap:6px;min-width:0">
-      <div class="row card" style="gap:6px;padding:5px 10px;border-bottom-width:3px;min-width:0">
-        <span id="hub-profile-icon">🥋</span>
+  <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:nowrap">
+    <button class="btn btn-ghost btn-sm" style="white-space:nowrap;flex-shrink:0" onclick="nav('welcome')">← Explications</button>
+    <div class="row" style="gap:5px;min-width:0;flex:1;justify-content:flex-end">
+      <div class="row card" style="gap:5px;padding:5px 8px;border-bottom-width:3px;min-width:0;flex:1;max-width:160px;overflow:hidden">
+        <span id="hub-profile-icon" style="flex-shrink:0">🥋</span>
         <input id="hub-name" aria-label="Modifier ton prénom" maxlength="24" placeholder="Ex : Alex, Camille, Sam..." oninput="setName(this.value)"
-          style="border:none;outline:none;background:none;font:800 14px 'Nunito',sans-serif;color:var(--sage-d);width:100px">
-        <span style="color:var(--muted);font-size:12px">✎</span>
+          style="border:none;outline:none;background:none;font:800 14px 'Nunito',sans-serif;color:var(--sage-d);flex:1;min-width:0;width:100%">
+        <span style="color:var(--muted);font-size:12px;flex-shrink:0">✎</span>
       </div>
       <button id="hub-btn-strip" class="btn btn-sky btn-icon" style="display:none" onclick="openUserDocsStripModal()" title="Voir mes 3 documents en frise horizontale" aria-label="Frise 3 documents">🗂️</button>
       <button id="hub-btn-judo" class="btn btn-ghost btn-icon" onclick="openJudoProfileModal('athlete')" title="Mon profil Judo & Palmarès" aria-label="Profil Judo">🏆</button>
@@ -3288,6 +3289,9 @@ const UNKNOWN_TXT = "Je ne sais pas / Je ne sais pas comment répondre";
 /* ---------- Utilitaires ---------- */
 function esc(str) {
   return String(str ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+}
+function nbspFrenchPunct(str) {
+  return String(str ?? "").replace(/ +([?!;:])/g, "\u00A0$1");
 }
 function normalizeId(prenom) {
   return String(prenom || "").trim().toLowerCase().replace(/\s+/g, "").replace(/[\/'"<>\\]/g, "");
@@ -6087,7 +6091,7 @@ function renderTheme1BilanListHtml(quiz, passObj) {
          <div class="bilan-ans-row L-${sCode}"><span class="bilan-tag secondary">2 · Secondaire</span><span><b>${sCode}</b> : ${esc(sFound.text)}</span></div>`
       : `<div class="bilan-ans-row L-${pCode}"><span class="bilan-tag single">${pCode}</span><span>${esc(pFound ? pFound.text : pCode)}</span></div>`;
     cards.push(`<div class="bilan-q-card">
-      <div class="bilan-q-title">Q${i + 1}. ${esc(quiz.q[i][0])}</div>
+      <div class="bilan-q-title">Q${i + 1}. ${esc(nbspFrenchPunct(quiz.q[i][0]))}</div>
       ${rowsHtml}
     </div>`);
   }
@@ -6392,7 +6396,7 @@ function showAdminDetail(quizId, idx) {
   b.textContent = secCode
     ? `Q${idx + 1} · Passage ${adminSelectedPassNum} · ${code} + ${secCode}`
     : `Q${idx + 1} · Passage ${adminSelectedPassNum} · Réponse ${code || "-"}`;
-  $("md-question").textContent = quiz.q[idx][0];
+  $("md-question").textContent = nbspFrenchPunct(quiz.q[idx][0]);
   if ($("md-primary-tag-wrap")) {
     const showDualBadges = Boolean(foundSec);
     $("md-primary-tag-wrap").style.display = showDualBadges ? "block" : "none";
@@ -7721,7 +7725,7 @@ function renderQ() {
   next.textContent = qIdx === 19 ? "Terminer ✓" : "Continuer";
   // Consigne explicite UNIQUEMENT sur le Thème 1 (jamais affichée sur les Thèmes 2 à 8)
   if ($("q-dual-hint")) $("q-dual-hint").style.display = isDual ? "block" : "none";
-  $("q-text").textContent = `${qIdx + 1}. ${activeQuiz.q[qIdx][0]}`;
+  $("q-text").textContent = nbspFrenchPunct(`${qIdx + 1}. ${activeQuiz.q[qIdx][0]}`);
   $("q-choices").innerHTML = getChoicesFor(activeQuiz, qIdx).map(ch => {
     const isPrim = primary === ch.code;
     const isSec = isDual && secondary === ch.code;
@@ -7741,7 +7745,7 @@ function renderQ() {
       selCls = "sel";
     }
     return `<button type="button" class="choice L-${ch.code} ${selCls}" onclick="pick('${ch.code}')">
-      <span class="badge">${ch.code}</span><span class="t">${ch.text}</span>${rankBadge}
+      <span class="badge">${ch.code}</span><span class="t">${esc(nbspFrenchPunct(ch.text))}</span>${rankBadge}
     </button>`;
   }).join("");
 }
