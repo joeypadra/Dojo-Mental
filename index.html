@@ -736,6 +736,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <button type="button" class="btn btn-main btn-sm" style="flex:1" onclick="openBinomeScreen('auto')" title="Générer automatiquement les meilleurs binômes">✨ Binômes auto</button>
       <button type="button" class="btn btn-sky btn-sm" style="flex:1" onclick="openBinomeScreen('manual')" title="Comparer deux profils côte à côte">🤝 Comparer 2 profils</button>
     </div>
+    <button type="button" class="btn btn-ghost btn-sm" style="width:100%" onclick="openMergeProfilesModal()" title="Fusionner deux fiches athlètes en choisissant les réponses et données à conserver">🔀 Fusionner 2 profils (doublons)</button>
     <div id="admin-summary-bar" style="font-size:12px;font-weight:800;color:var(--muted);padding:0 2px"></div>
     <div id="admin-athletes-list" style="flex:1"></div>
   </div>
@@ -1381,6 +1382,89 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <div class="row" style="gap:10px">
       <button class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-delete-athlete')">Annuler</button>
       <button class="btn btn-rose" style="flex:1" onclick="confirmDeleteAthlete()">Supprimer</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal-merge-profiles" class="modal" onclick="closeModal('modal-merge-profiles')">
+  <div class="sheet sheet-tall" onclick="event.stopPropagation()">
+    <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px;flex-shrink:0">
+      <div style="min-width:0">
+        <div style="font-size:16px;font-weight:900">🔀 Fusionner deux profils</div>
+        <div style="font-size:11.5px;font-weight:700;color:var(--muted)">Choisis quelles réponses et données conserver dans le profil A</div>
+      </div>
+      <button class="x" onclick="closeModal('modal-merge-profiles')" aria-label="Fermer">✕</button>
+    </div>
+    <div class="scroll" style="padding:2px;display:flex;flex-direction:column;gap:8px">
+      <div>
+        <label class="field-lbl" for="merge-target-id" style="margin-top:2px">✅ Profil A (conservé)</label>
+        <select id="merge-target-id" class="select-in" onchange="renderMergeProfilesPreview()"></select>
+      </div>
+      <div class="row" style="justify-content:center">
+        <button type="button" class="btn btn-ghost btn-sm" onclick="swapMergeProfiles()">⇄ Inverser A et B</button>
+      </div>
+      <div>
+        <label class="field-lbl" for="merge-source-id" style="margin-top:0">🗑️ Profil B (doublon supprimé après fusion)</label>
+        <select id="merge-source-id" class="select-in" onchange="renderMergeProfilesPreview()"></select>
+      </div>
+      <div id="merge-preview-box"></div>
+
+      <div class="card" style="padding:11px 12px;display:flex;flex-direction:column;gap:8px">
+        <b style="font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--sky-d)">⚙️ Choix des données à garder</b>
+        <div>
+          <label class="field-lbl" for="merge-identity-mode" style="margin-top:2px">Identité, code &amp; infos sportives</label>
+          <select id="merge-identity-mode" class="select-in">
+            <option value="merge_fill_empty" selected>Garder A et compléter les champs vides avec B</option>
+            <option value="keep_target">Garder uniquement les infos de A</option>
+            <option value="keep_source">Prendre les infos de B (code &amp; fiche)</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="merge-quiz-mode" style="margin-top:2px">Réponses aux quiz (Q1..Q20 &amp; passages)</label>
+          <select id="merge-quiz-mode" class="select-in">
+            <option value="merge_prefer_target" selected>Fusionner (priorité au profil A en cas de conflit)</option>
+            <option value="merge_prefer_source">Fusionner (priorité au profil B en cas de conflit)</option>
+            <option value="keep_target_only">Garder uniquement les réponses de A</option>
+            <option value="keep_source_only">Remplacer uniquement par les réponses de B</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="merge-judo-mode" style="margin-top:2px">Profil Judo, palmarès &amp; ressentis compétitions</label>
+          <select id="merge-judo-mode" class="select-in">
+            <option value="merge_prefer_target" selected>Fusionner (priorité A + tous résultats dédoublonnés)</option>
+            <option value="merge_prefer_source">Fusionner (priorité B + tous résultats dédoublonnés)</option>
+            <option value="keep_target_only">Garder uniquement le profil Judo de A</option>
+            <option value="keep_source_only">Remplacer uniquement par le profil Judo de B</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="merge-notes-mode" style="margin-top:2px">Notes privées &amp; Fiche Chaise Coach</label>
+          <select id="merge-notes-mode" class="select-in">
+            <option value="merge_prefer_target" selected>Combiner A et B</option>
+            <option value="merge_prefer_source">Combiner B et A</option>
+            <option value="keep_target_only">Garder uniquement les notes de A</option>
+            <option value="keep_source_only">Remplacer uniquement par les notes de B</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-lbl" for="merge-docs-mode" style="margin-top:2px">Documents importés (Licences &amp; Identité)</label>
+          <select id="merge-docs-mode" class="select-in">
+            <option value="merge_prefer_target" selected>Fusionner (priorité aux fichiers de A)</option>
+            <option value="merge_prefer_source">Fusionner (priorité aux fichiers de B)</option>
+            <option value="keep_target_only">Garder uniquement les fichiers de A</option>
+            <option value="keep_source_only">Remplacer uniquement par les fichiers de B</option>
+          </select>
+        </div>
+        <label style="display:flex;align-items:center;gap:8px;font-size:12px;font-weight:800;margin-top:4px;cursor:pointer">
+          <input id="merge-archive-chk" type="checkbox" checked style="width:16px;height:16px;accent-color:var(--sage-d)">
+          <span>📦 Archiver automatiquement les 2 profils avant fusion</span>
+        </label>
+      </div>
+      <div id="merge-err" class="err-msg" role="alert"></div>
+    </div>
+    <div class="row" style="gap:10px;margin-top:10px;flex-shrink:0">
+      <button type="button" class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-merge-profiles')">Annuler</button>
+      <button id="merge-btn-confirm" type="button" class="btn btn-main" style="flex:1" onclick="executeAdminProfileMerge()">🔀 Fusionner dans A</button>
     </div>
   </div>
 </div>
@@ -5529,6 +5613,344 @@ async function confirmDeleteAthlete() {
     withTimeout(fsApi.deleteDoc(fsApi.doc(db, "athletes", id)), FIRESTORE_TIMEOUT_MS).catch(err => {
       console.warn("Firestore delete error:", err);
     });
+  }
+}
+
+/* ---------- Admin : Fusion de 2 profils ---------- */
+function mergeThemesByChoice(themesA, themesB, mode) {
+  const nA = normalizeThemesMap(themesA);
+  const nB = normalizeThemesMap(themesB);
+  const out = {};
+  QUIZZES.forEach(q => {
+    const tA = nA[q.id];
+    const tB = nB[q.id];
+    if (mode === "keep_target_only") { out[q.id] = tA; return; }
+    if (mode === "keep_source_only") { out[q.id] = tB; return; }
+    const maxLen = Math.max(tA.passes.length, tB.passes.length, 1);
+    const passes = [];
+    for (let i = 0; i < maxLen; i++) {
+      const pA = tA.passes[i] || emptyPass(i + 1, q.id);
+      const pB = tB.passes[i] || emptyPass(i + 1, q.id);
+      const hasA = !!(pA.answers.some(Boolean) || pA.done);
+      const hasB = !!(pB.answers.some(Boolean) || pB.done);
+      if (mode === "merge_prefer_source") passes.push(hasB ? pB : (hasA ? pA : pB));
+      else passes.push(hasA ? pA : (hasB ? pB : pA));
+    }
+    let unlockedPass = Math.max(1, Math.min(3, Math.max(tA.unlockedPass || 1, tB.unlockedPass || 1)));
+    for (let i = passes.length - 1; i >= 0; i--) {
+      if (passes[i].answers.some(Boolean) && (i + 1) > unlockedPass) { unlockedPass = i + 1; break; }
+    }
+    out[q.id] = syncThemeRoot({ unlockedPass, passes }, q.id);
+  });
+  return out;
+}
+
+function mergeJudoProfileByChoice(jpA, jpB, mode) {
+  const nA = normalizeJudoProfile(jpA);
+  const nB = normalizeJudoProfile(jpB);
+  if (mode === "keep_target_only") return nA;
+  if (mode === "keep_source_only") return nB;
+  const preferSource = mode === "merge_prefer_source";
+  const first = preferSource ? nB : nA;
+  const second = preferSource ? nA : nB;
+  const seen = new Set();
+  const mergedResults = [];
+  [...first.results, ...second.results].forEach(r => {
+    if (!r) return;
+    const sig = `${String(r.name || "").trim().toLowerCase()}|${String(r.date || "").trim()}|${String(r.rank || "").trim().toLowerCase()}`;
+    const idKey = r.id && !String(r.id).startsWith("res-") ? `id:${r.id}` : `sig:${sig}`;
+    if (!seen.has(idKey) && !seen.has(`sig:${sig}`)) {
+      seen.add(idKey);
+      seen.add(`sig:${sig}`);
+      mergedResults.push(r);
+    }
+  });
+  mergedResults.sort((a, b) => String(b.date || "").localeCompare(String(a.date || "")));
+  return normalizeJudoProfile({
+    strongSide: first.strongSide || second.strongSide,
+    strongTechs: [0, 1, 2].map(i => first.strongTechs[i] || second.strongTechs[i] || ""),
+    weakTechs: [0, 1].map(i => first.weakTechs[i] || second.weakTechs[i] || ""),
+    osaeKomi: [0, 1, 2].map(i => first.osaeKomi[i] || second.osaeKomi[i] || ""),
+    favoriteJudoka: first.favoriteJudoka || second.favoriteJudoka,
+    results: mergedResults,
+    updatedAt: nowISO()
+  });
+}
+
+function mergeCoachNotesByChoice(cnA, cnB, mode) {
+  const nA = normalizeCoachNotes(cnA);
+  const nB = normalizeCoachNotes(cnB);
+  if (mode === "keep_target_only") return nA;
+  if (mode === "keep_source_only") return nB;
+  const first = mode === "merge_prefer_source" ? nB : nA;
+  const second = mode === "merge_prefer_source" ? nA : nB;
+  const join = (x, y) => {
+    const a = String(x || "").trim();
+    const b = String(y || "").trim();
+    if (!a) return b;
+    if (!b || a === b) return a;
+    if (a.includes(b)) return a;
+    if (b.includes(a)) return b;
+    return `${a}\n---\n${b}`;
+  };
+  return normalizeCoachNotes({
+    archetype: join(first.archetype, second.archetype),
+    keywords: join(first.keywords, second.keywords),
+    vigilance: join(first.vigilance, second.vigilance),
+    script: join(first.script, second.script),
+    teacherPrivateNotes: join(first.teacherPrivateNotes, second.teacherPrivateNotes),
+    updatedAt: nowISO()
+  });
+}
+
+async function copyFirestoreAthleteDoc(fromId, toId, docKey, accessCode) {
+  const doc = await fetchAthleteDocument(fromId, docKey);
+  if (!doc) return null;
+  const b64 = uint8ToBase64(doc.bytes);
+  const chunks = [];
+  for (let off = 0; off < b64.length; off += DOC_CHUNK_B64_SIZE) {
+    chunks.push(b64.slice(off, off + DOC_CHUNK_B64_SIZE));
+  }
+  if (!chunks.length) chunks.push("");
+  const meta = {
+    fileName: String(doc.fileName || `${docKey}.pdf`).slice(0, 120),
+    mimeType: doc.mimeType || "application/pdf",
+    size: doc.bytes.length,
+    chunkCount: chunks.length,
+    uploadedAt: doc.uploadedAt || nowISO()
+  };
+  const docPath = `athletes/${toId}/documents/${docKey}`;
+  const docRef = fsApi.doc(db, "athletes", toId, "documents", docKey);
+  const authPayload = { accessCode: String(accessCode || "").trim(), uploadedByRole: docKey === "identity" ? "athlete" : "admin" };
+  if (chunks.length === 1) {
+    await withTimeout(fsApi.setDoc(docRef, { ...meta, ...authPayload, dataBase64: chunks[0], chunked: false }), 15000);
+  } else {
+    await withTimeout(fsApi.setDoc(docRef, { ...meta, ...authPayload, dataBase64: "", chunked: true }), 15000);
+    await Promise.all(chunks.map((chunkB64, i) => {
+      const cRef = fsApi.doc(db, "athletes", toId, "documents", docKey, "chunks", String(i));
+      return withTimeout(fsApi.setDoc(cRef, { index: i, ...authPayload, dataBase64: chunkB64 }), 15000);
+    }));
+  }
+  return meta;
+}
+
+async function deleteAllFirestoreAthleteDocs(athleteId, metaMap) {
+  if (!firestoreAvailable || !db || !fsApi) return;
+  const norm = normalizeDocumentsMeta(metaMap);
+  const keys = new Set(["identity", "license_2025_2026", "license_2026_2027", ...Object.keys(norm)]);
+  for (const docKey of keys) {
+    const chunkCount = Math.max(1, Number(norm[docKey]?.chunkCount) || 1);
+    if (chunkCount > 1) {
+      await Promise.all(Array.from({ length: chunkCount }, (_, i) =>
+        withTimeout(fsApi.deleteDoc(fsApi.doc(db, "athletes", athleteId, "documents", docKey, "chunks", String(i))), 8000).catch(() => {})
+      ));
+    }
+    await withTimeout(fsApi.deleteDoc(fsApi.doc(db, "athletes", athleteId, "documents", docKey)), 10000).catch(() => {});
+    invalidateLicenseDocCache(athleteId, docKey);
+  }
+}
+
+function openMergeProfilesModal() {
+  const list = Object.values(adminAthletes).sort((a, b) => formatFullName(a).localeCompare(formatFullName(b), "fr"));
+  if (list.length < 2) {
+    toast("Il faut au moins 2 profils pour effectuer une fusion.");
+    return;
+  }
+  const opts = list.map(a => {
+    const st = computeStats(a.themes, a.profileType);
+    return `<option value="${esc(a.id)}">${esc(formatFullName(a))} · ${esc(a.code || "")} (${st.totalAnswered} rép.)</option>`;
+  }).join("");
+  $("merge-target-id").innerHTML = opts;
+  $("merge-source-id").innerHTML = opts;
+  $("merge-target-id").value = list[0].id;
+  $("merge-source-id").value = list[1].id;
+  $("merge-identity-mode").value = "merge_fill_empty";
+  $("merge-quiz-mode").value = "merge_prefer_target";
+  $("merge-judo-mode").value = "merge_prefer_target";
+  $("merge-notes-mode").value = "merge_prefer_target";
+  $("merge-docs-mode").value = "merge_prefer_target";
+  $("merge-archive-chk").checked = true;
+  $("merge-btn-confirm").disabled = false;
+  $("merge-btn-confirm").textContent = "🔀 Fusionner dans A";
+  showErr("merge-err", "");
+  renderMergeProfilesPreview();
+  openModal("modal-merge-profiles");
+}
+
+function swapMergeProfiles() {
+  const t = $("merge-target-id").value;
+  const s = $("merge-source-id").value;
+  $("merge-target-id").value = s;
+  $("merge-source-id").value = t;
+  renderMergeProfilesPreview();
+}
+
+function renderMergeProfilesPreview() {
+  const box = $("merge-preview-box");
+  if (!box) return;
+  const t = adminAthletes[$("merge-target-id")?.value];
+  const s = adminAthletes[$("merge-source-id")?.value];
+  if (!t || !s) { box.innerHTML = ""; return; }
+  if (t.id === s.id) {
+    box.innerHTML = `<div class="err-msg on" style="margin-top:0">⚠️ Sélectionne deux profils distincts.</div>`;
+    $("merge-btn-confirm").disabled = true;
+    return;
+  }
+  $("merge-btn-confirm").disabled = false;
+  const card = (ath, title, cls) => {
+    const st = computeStats(ath.themes, ath.profileType);
+    const docsCount = Object.keys(normalizeDocumentsMeta(ath.documentsMeta)).length;
+    const compCount = normalizeJudoProfile(ath.judoProfile).results.length;
+    const notes = normalizeCoachNotes(ath.coachNotes || getLocalCoachNotes(ath.id));
+    return `<div class="card" style="padding:9px 11px;border-color:var(--${cls});background:var(--${cls}-l);margin-top:6px">
+      <div style="font-size:10.5px;font-weight:900;color:var(--${cls}-d)">${title}</div>
+      <div style="font-size:13.5px;font-weight:900">${esc(formatFullName(ath))} <span class="code-tag">${esc(ath.code)}</span></div>
+      <div style="font-size:11px;font-weight:800;color:var(--muted);margin-top:2px">
+        ${st.completedThemes}/${st.visibleCount} thèmes (${st.totalAnswered} rép.) · ${compCount} compét. · ${docsCount} doc(s) · ${hasCoachNotesContent(notes) ? "Notes ✓" : "Sans notes"}
+      </div>
+    </div>`;
+  };
+  box.innerHTML = card(t, "✅ CONSERVÉ (A)", "sage") + card(s, "🗑️ DOUBLON SUPPRIMÉ (B)", "rose");
+}
+
+async function executeAdminProfileMerge() {
+  const targetId = $("merge-target-id").value;
+  const sourceId = $("merge-source-id").value;
+  const target = adminAthletes[targetId];
+  const source = adminAthletes[sourceId];
+  if (!target || !source || targetId === sourceId) {
+    showErr("merge-err", "Sélectionne deux profils distincts.");
+    return;
+  }
+  const identityMode = $("merge-identity-mode").value;
+  const quizMode = $("merge-quiz-mode").value;
+  const judoMode = $("merge-judo-mode").value;
+  const notesMode = $("merge-notes-mode").value;
+  const docsMode = $("merge-docs-mode").value;
+  const shouldArchive = !!$("merge-archive-chk").checked;
+
+  const btn = $("merge-btn-confirm");
+  btn.disabled = true;
+  btn.textContent = "Fusion en cours…";
+  showErr("merge-err", "");
+
+  try {
+    if (!firestoreAvailable) {
+      await withTimeout(loadFirebase(), 3500).catch(() => {});
+    }
+    const nowIso = nowISO();
+    const tNotes = normalizeCoachNotes(target.coachNotes || getLocalCoachNotes(target.id));
+    const sNotes = normalizeCoachNotes(source.coachNotes || getLocalCoachNotes(source.id));
+
+    if (shouldArchive && firestoreAvailable && db && fsApi) {
+      const archiveId = `${target.id}_merge_${Date.now()}`;
+      await withTimeout(fsApi.setDoc(fsApi.doc(db, "archives", archiveId), {
+        type: "profile_merge",
+        archived_at: nowIso,
+        archived_by_role: "admin",
+        accessCode: String(adminCurrentCode || "").trim(),
+        athlete_id: target.id,
+        athlete_name: formatFullName(target),
+        theme_id: null,
+        theme_title: `Fusion <- ${formatFullName(source)} (${source.id})`,
+        snapshot: { target, source }
+      }), 15000);
+    }
+
+    const pick = (a, b) => (String(a || "").trim() ? String(a).trim() : String(b || "").trim());
+    let prenom = target.prenom, nom = target.nom, code = target.code, role = target.role, profileType = target.profileType;
+    let birthDate = target.birthDate, sex = target.sex, weight = target.weight;
+    if (identityMode === "keep_source") {
+      prenom = pick(source.prenom, target.prenom);
+      nom = pick(source.nom, target.nom);
+      code = pick(source.code, target.code);
+      role = source.role || target.role;
+      profileType = source.profileType || target.profileType;
+      birthDate = source.birthDate || "";
+      sex = source.sex || "";
+      weight = source.weight ?? null;
+    } else if (identityMode === "merge_fill_empty") {
+      prenom = pick(target.prenom, source.prenom);
+      nom = pick(target.nom, source.nom);
+      code = pick(target.code, source.code);
+      birthDate = pick(target.birthDate, source.birthDate);
+      sex = pick(target.sex, source.sex);
+      weight = target.weight != null ? target.weight : (source.weight ?? null);
+    }
+
+    const assignedProfIds = Array.from(new Set([...(target.assignedProfIds || []), ...(source.assignedProfIds || [])])).filter(Boolean);
+    const mergedThemes = mergeThemesByChoice(target.themes, source.themes, quizMode);
+    const mergedJudo = mergeJudoProfileByChoice(target.judoProfile, source.judoProfile, judoMode);
+    const mergedNotes = mergeCoachNotesByChoice(tNotes, sNotes, notesMode);
+
+    const tDocs = normalizeDocumentsMeta(target.documentsMeta);
+    const sDocs = normalizeDocumentsMeta(source.documentsMeta);
+    const finalDocs = {};
+    const toCopy = [];
+    const toDelete = [];
+    new Set([...Object.keys(tDocs), ...Object.keys(sDocs)]).forEach(k => {
+      const tm = tDocs[k], sm = sDocs[k];
+      if (docsMode === "keep_target_only") { if (tm) finalDocs[k] = tm; }
+      else if (docsMode === "keep_source_only") { if (sm) { finalDocs[k] = sm; toCopy.push(k); } else if (tm) toDelete.push(k); }
+      else if (docsMode === "merge_prefer_source") { if (sm) { finalDocs[k] = sm; toCopy.push(k); } else if (tm) finalDocs[k] = tm; }
+      else { if (tm) finalDocs[k] = tm; else if (sm) { finalDocs[k] = sm; toCopy.push(k); } }
+    });
+
+    if (firestoreAvailable && db && fsApi) {
+      for (const dk of toCopy) {
+        const copiedMeta = await copyFirestoreAthleteDoc(source.id, target.id, dk, code);
+        if (copiedMeta) finalDocs[dk] = copiedMeta;
+      }
+      for (const dk of toDelete) {
+        await deleteAthleteDocument(target.id, dk, { scope: dk === "identity" ? "athlete" : "admin", chunkCount: tDocs[dk]?.chunkCount || 1 }).catch(() => {});
+      }
+    }
+
+    const mergedRecord = {
+      id: target.id,
+      prenom,
+      nom: normalizeNom(nom),
+      role: normalizeUserRole(role),
+      code: normalizeCode(code),
+      profileType: normalizeProfileType(profileType),
+      birthDate: normalizeBirthDate(birthDate),
+      sex: normalizeSex(sex),
+      weight: normalizeWeight(weight),
+      assignedProfIds,
+      createdAt: target.createdAt || source.createdAt || nowIso,
+      updatedAt: nowIso,
+      themes: mergedThemes,
+      judoProfile: mergedJudo,
+      coachNotes: mergedNotes,
+      documentsMeta: finalDocs
+    };
+
+    adminAthletes[target.id] = mergedRecord;
+    delete adminAthletes[source.id];
+    saveLocalAthlete(target.id, mergedRecord);
+    saveLocalCoachNotes(target.id, mergedNotes);
+    deleteLocalAthlete(source.id);
+    deleteLocalCoachNotes(source.id);
+
+    if (firestoreAvailable && db && fsApi) {
+      await withTimeout(fsApi.setDoc(fsApi.doc(db, "athletes", target.id), mergedRecord, { merge: true }), FIRESTORE_TIMEOUT_MS);
+      await deleteAllFirestoreAthleteDocs(source.id, sDocs);
+      await withTimeout(fsApi.deleteDoc(fsApi.doc(db, "athletes", source.id)), FIRESTORE_TIMEOUT_MS);
+    }
+
+    if (adminCurrentAthleteId === source.id) adminCurrentAthleteId = target.id;
+    renderAdminList();
+    if (adminCurrentAthleteId === target.id && $("screen-admin-athlete").classList.contains("on")) {
+      openAdminAthlete(target.id);
+    }
+    closeModal("modal-merge-profiles");
+    toast(`✅ Profils fusionnés dans ${formatFullName(mergedRecord)} !`);
+  } catch (err) {
+    console.error("Merge error:", err);
+    showErr("merge-err", err?.message || "Erreur lors de la fusion.");
+  } finally {
+    btn.disabled = false;
+    btn.textContent = "🔀 Fusionner dans A";
   }
 }
 
@@ -11789,6 +12211,7 @@ Object.assign(window, {
   switchAdminTab, fillRandomCode, createAthlete, copyLastCreated,
   copyAthleteCreds, copyAthleteCredsById, copyCurrentAdminAthleteCreds,
   askDeleteAthlete, askDeleteCurrentAdminAthlete, confirmDeleteAthlete,
+  openMergeProfilesModal, swapMergeProfiles, renderMergeProfilesPreview, executeAdminProfileMerge,
   updateAdminCode, askCampaign, confirmCampaign,
   renderAdminList, scheduleAdminListRender, scheduleProfListRender, openAdminAthlete, backToAdminList, switchAdminAthleteTab, changeAdminAthleteProfile,
   setAdminCompFilter, renderAdminCompetitionsFeed, openAdminAthleteCompTab, openAdminCompetitionResultEdit, openAdminCompetitionResultAdd,
