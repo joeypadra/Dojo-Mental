@@ -56,6 +56,8 @@ button{font-family:inherit;cursor:pointer}
 .m-wake{animation:tanuki-wake .55s ease-out infinite}
 .m-think{animation:tanuki-think 2.4s ease-in-out infinite}
 .m-spin-gi{animation:bob 2.8s ease-in-out infinite}
+.tanuki-3d-host{position:relative;display:block;touch-action:pan-y;user-select:none;border-radius:50%;overflow:visible}
+.tanuki-3d-host canvas{width:100%!important;height:100%!important;display:block;border-radius:50%;pointer-events:none}
 .tz1,.tz2,.tz3{animation:tanuki-zzz 2.4s ease-out infinite}
 .tz2{animation-delay:.7s}.tz3{animation-delay:1.4s}
 .gi-spinner{transform-box:fill-box;transform-origin:center;animation:judogi-spin 1.1s linear infinite}
@@ -419,32 +421,23 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 <section id="screen-portal" class="screen on">
   <div class="scroll">
     <div class="row" style="justify-content:space-between;align-items:center;margin-top:2px;gap:6px">
-      <span class="pill">🌿 Dojo Mental · v6.7.0</span>
+      <span class="pill">🌿 Dojo Mental · v6.8.0</span>
       <div class="row" style="gap:6px">
         <button type="button" id="btn-mascot-toggle" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="toggleMascotVisibility()">🥋 Mascotte ON</button>
         <span id="portal-sync" class="sync-pill">⚡ Prêt</span>
       </div>
     </div>
 
-    <div id="portal-mascot-row" class="row" style="gap:14px;margin:14px 0 8px;align-items:flex-start">
-      <div id="portal-mascot" class="m-sleep" style="width:88px;height:88px;flex-shrink:0;cursor:pointer" onclick="tapMascot('portal')" title="Réveiller / tapoter le Tanuki"></div>
+    <div id="portal-mascot-row" class="row" style="gap:14px;margin:14px 0 8px;align-items:center">
+      <div id="portal-mascot" class="tanuki-3d-host m-sleep" style="width:112px;height:112px;flex-shrink:0;cursor:grab" onclick="if(!window.tanukiDragging)tapMascot('portal')" title="Glisser pour tourner en 3D · Toucher pour réveiller"></div>
       <div class="bubble" style="flex:1">
-        <b style="color:var(--sage-d);font-size:12px;text-transform:uppercase;letter-spacing:.06em">Tanuki Dojo Mental</b><br>
+        <b style="color:var(--sage-d);font-size:12px;text-transform:uppercase;letter-spacing:.06em">Tanuki Dojo Mental 3D</b><br>
         <span id="portal-mascot-txt">« Chut… le Tanuki dort sur le tatami. Clique pour te connecter et le réveiller ! »</span>
       </div>
     </div>
 
-    <h1 style="font-size:24px;line-height:1.15;font-weight:900;margin:12px 0 4px;text-align:center">Dojo Mental — Portail</h1>
-    <p style="text-align:center;color:var(--muted);font-size:13px;margin:0 0 14px">6 niveaux d'accès · Sauvegarde synchronisée</p>
-
-    <div class="seg-6" role="tablist" aria-label="Choix du rôle d'accès">
-      <button type="button" id="tab-portal-athlete" class="on" onclick="switchPortalTab('athlete')">🥋 Adhérent</button>
-      <button type="button" id="tab-portal-prof" onclick="switchPortalTab('prof')">👨‍🏫 Professeur</button>
-      <button type="button" id="tab-portal-admin" onclick="switchPortalTab('admin')">🛡️ Coach Mental</button>
-      <button type="button" id="tab-portal-superadmin" onclick="switchPortalTab('superadmin')">👑 Super-Admin</button>
-      <button type="button" id="tab-portal-bureau" onclick="switchPortalTab('bureau')">📊 Bureau</button>
-      <button type="button" id="tab-portal-parent" onclick="switchPortalTab('parent')">👪 Parent</button>
-    </div>
+    <h1 style="font-size:24px;line-height:1.15;font-weight:900;margin:10px 0 4px;text-align:center">Dojo Mental — Connexion</h1>
+    <p style="text-align:center;color:var(--muted);font-size:13px;margin:0 0 14px">Accès direct à ton espace personnel ou encadrant</p>
 
     <div id="portal-cgu-box" class="cgu-box">
       <input id="portal-cgu-chk" type="checkbox" onchange="onPortalCguChange()">
@@ -453,8 +446,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       </label>
     </div>
 
-    <!-- Formulaire Adhérent / Judoka -->
-    <div id="portal-athlete-panel" class="card" style="padding:16px;margin-top:12px">
+    <!-- Formulaire de connexion unique -->
+    <div id="portal-unified-panel" class="card" style="padding:16px;margin-top:12px">
       <div id="portal-resume" class="resume-box" style="display:none">
         <div style="min-width:0">
           <div style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--sage-d)">Session enregistrée</div>
@@ -463,110 +456,22 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <button type="button" class="btn btn-main btn-sm" onclick="resumeSavedSession()">Reprendre →</button>
       </div>
 
-      <form onsubmit="loginAthlete(event)" autocomplete="off">
-        <label class="field-lbl" for="login-prenom" style="margin-top:0">Ton prénom</label>
-        <input id="login-prenom" class="input" type="text" maxlength="24" placeholder="Ex : Alex, Camille, Sam..." required>
+      <form onsubmit="loginUnified(event)" autocomplete="off">
+        <label class="field-lbl" for="login-identifier" style="margin-top:0">Prénom / Identifiant <span style="font-weight:700;text-transform:none;letter-spacing:0">(facultatif pour accès global)</span></label>
+        <input id="login-identifier" class="input" type="text" maxlength="32" placeholder="Ex : Alex, Camille, Sophie...">
 
-        <label class="field-lbl" for="login-code">Code d'accès (fourni par le coach)</label>
-        <input id="login-code" class="input" type="text" maxlength="24" placeholder="Ex : JUDO42" style="text-transform:uppercase;letter-spacing:.1em" required>
-
-        <div id="login-athlete-err" class="err-msg" role="alert"></div>
-
-        <button id="btn-login-athlete" type="submit" class="btn btn-main" style="width:100%;margin-top:14px">Entrer dans mon espace</button>
-      </form>
-      <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
-        Ton prénom et ton code te permettent de retrouver tes quiz et documents sur ton téléphone, même hors ligne.
-      </p>
-    </div>
-
-    <!-- Formulaire Professeur (Enseignant — Fiches Chaise & Licences uniquement) -->
-    <div id="portal-prof-panel" class="card" style="padding:16px;margin-top:12px;display:none">
-      <form onsubmit="loginProf(event)" autocomplete="off">
-        <label class="field-lbl" for="login-prof-prenom" style="margin-top:0">Prénom du compte Professeur (optionnel)</label>
-        <input id="login-prof-prenom" class="input" type="text" maxlength="24" placeholder="Laisser vide si vous utilisez le code Professeur">
-
-        <label class="field-lbl" for="login-prof-code">Code d'accès Professeur</label>
+        <label class="field-lbl" for="login-secret">Code d'accès</label>
         <div class="input-row">
-          <input id="login-prof-code" class="input" type="password" maxlength="40" placeholder="Code professeur (ou code personnel)" required>
-          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-prof-code', this)" aria-label="Afficher le code">👁️</button>
+          <input id="login-secret" class="input" type="password" maxlength="40" placeholder="Saisis ton code" required>
+          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-secret', this)" aria-label="Afficher le code">👁️</button>
         </div>
 
-        <div id="login-prof-err" class="err-msg" role="alert"></div>
+        <div id="login-unified-err" class="err-msg" role="alert"></div>
 
-        <button id="btn-login-prof" type="submit" class="btn btn-sand" style="width:100%;margin-top:14px">Ouvrir l'espace Professeur</button>
+        <button id="btn-login-unified" type="submit" class="btn btn-main" style="width:100%;margin-top:14px">Entrer dans mon espace</button>
       </form>
-      <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
-        Accès enseignant dédié : <b>fiches chaise</b>, repères « comment coacher » et <b>attestations de licence</b> (2025-2026 &amp; 2026-2027).
-      </p>
-    </div>
-
-    <!-- Formulaire Admin (Coach) -->
-    <div id="portal-admin-panel" class="card" style="padding:16px;margin-top:12px;display:none">
-      <form onsubmit="loginAdmin(event)" autocomplete="off">
-        <label class="field-lbl" for="login-admin-code" style="margin-top:0">Code administrateur (Coach)</label>
-        <div class="input-row">
-          <input id="login-admin-code" class="input" type="password" maxlength="40" placeholder="Saisis le code coach" required>
-          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-admin-code', this)" aria-label="Afficher le code">👁️</button>
-        </div>
-
-        <div id="login-admin-err" class="err-msg" role="alert"></div>
-
-        <button id="btn-login-admin" type="submit" class="btn btn-sky" style="width:100%;margin-top:14px">Ouvrir l'espace Admin</button>
-      </form>
-      <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
-        Création d'accès athlètes, suivi mental complet (seul rôle autorisé à voir le détail Q1..Q20) et export.
-      </p>
-    </div>
-
-    <!-- Formulaire Super-Admin -->
-    <div id="portal-superadmin-panel" class="card" style="padding:16px;margin-top:12px;display:none">
-      <form onsubmit="loginSuperAdmin(event)" autocomplete="off">
-        <label class="field-lbl" for="login-superadmin-code" style="margin-top:0">Code Super-Admin</label>
-        <div class="input-row">
-          <input id="login-superadmin-code" class="input" type="password" maxlength="40" placeholder="Code Super-Admin" required>
-          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-superadmin-code', this)" aria-label="Afficher le code">👁️</button>
-        </div>
-        <div id="login-superadmin-err" class="err-msg" role="alert"></div>
-        <button id="btn-login-superadmin" type="submit" class="btn btn-main" style="width:100%;margin-top:14px">👑 Ouvrir l'espace Super-Admin</button>
-      </form>
-      <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
-        Gestion complète du club, résultats, coaching et matrice des autorisations (sans accès au détail des réponses Q1..Q20).
-      </p>
-    </div>
-
-    <!-- Formulaire Bureau (Statistiques uniquement) -->
-    <div id="portal-bureau-panel" class="card" style="padding:16px;margin-top:12px;display:none">
-      <form onsubmit="loginBureau(event)" autocomplete="off">
-        <label class="field-lbl" for="login-bureau-prenom" style="margin-top:0">Prénom du membre Bureau (optionnel)</label>
-        <input id="login-bureau-prenom" class="input" type="text" maxlength="24" placeholder="Laisser vide si code Bureau global">
-        <label class="field-lbl" for="login-bureau-code">Code d'accès Bureau</label>
-        <div class="input-row">
-          <input id="login-bureau-code" class="input" type="password" maxlength="40" placeholder="Code Bureau" required>
-          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-bureau-code', this)" aria-label="Afficher le code">👁️</button>
-        </div>
-        <div id="login-bureau-err" class="err-msg" role="alert"></div>
-        <button id="btn-login-bureau" type="submit" class="btn btn-sky" style="width:100%;margin-top:14px">📊 Ouvrir l'espace Bureau</button>
-      </form>
-      <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
-        Vue strictement statistique et agrégée du club (aucun nom ni détail individuel).
-      </p>
-    </div>
-
-    <!-- Formulaire Parent (Palmarès factuel enfants rattachés) -->
-    <div id="portal-parent-panel" class="card" style="padding:16px;margin-top:12px;display:none">
-      <form onsubmit="loginParent(event)" autocomplete="off">
-        <label class="field-lbl" for="login-parent-prenom" style="margin-top:0">Prénom du compte Parent</label>
-        <input id="login-parent-prenom" class="input" type="text" maxlength="24" placeholder="Ex : Sophie" required>
-        <label class="field-lbl" for="login-parent-code">Code personnel Parent</label>
-        <div class="input-row">
-          <input id="login-parent-code" class="input" type="password" maxlength="40" placeholder="Code personnel" required>
-          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-parent-code', this)" aria-label="Afficher le code">👁️</button>
-        </div>
-        <div id="login-parent-err" class="err-msg" role="alert"></div>
-        <button id="btn-login-parent" type="submit" class="btn btn-sand" style="width:100%;margin-top:14px">👪 Ouvrir l'espace Parent</button>
-      </form>
-      <p style="text-align:center;font-size:12px;color:var(--muted);margin:10px 0 0;line-height:1.4">
-        Consultation du palmarès factuel des enfants rattachés (aucun accès aux bilans ni ressentis privés).
+      <p style="text-align:center;font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.4">
+        Ton prénom et ton code t'orientent automatiquement vers ton espace dédié (même hors ligne pour les bilans enregistrés).
       </p>
     </div>
   </div>
@@ -580,8 +485,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <span id="welcome-sync" class="sync-pill">☁️</span>
   </div>
   <div class="scroll">
-    <div id="welcome-mascot-row" class="row" style="gap:14px;margin:12px 0 6px;align-items:flex-start">
-      <div id="welcome-mascot" class="m-idle" style="width:92px;height:92px;flex-shrink:0;cursor:pointer" onclick="tapMascot('welcome')" title="Tapoter la mascotte"></div>
+    <div id="welcome-mascot-row" class="row" style="gap:14px;margin:12px 0 6px;align-items:center">
+      <div id="welcome-mascot" class="tanuki-3d-host m-idle" style="width:96px;height:96px;flex-shrink:0;cursor:grab" onclick="if(!window.tanukiDragging)tapMascot('welcome')" title="Glisser pour tourner en 3D · Toucher la mascotte"></div>
       <div class="bubble" style="flex:1">
         <b style="color:var(--sage-d);font-size:12px;text-transform:uppercase;letter-spacing:.06em">Sensei Kumi</b><br>
         <span id="welcome-bubble">« Bienvenue dans ton espace <b>Dojo Mental</b>. Ici, personne ne te juge : dépose ce que tu ressens, à ton rythme. Tes réponses sont sauvegardées automatiquement à chaque clic. »</span>
@@ -668,8 +573,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   <div id="q-quiz-title" class="truncate" style="text-align:center;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-top:6px"></div>
 
   <div class="scroll" style="margin-top:6px">
-    <div class="row" style="gap:12px;align-items:flex-start">
-      <div id="q-mascot" class="m-idle" style="width:64px;height:64px;flex-shrink:0"></div>
+    <div class="row" style="gap:12px;align-items:center">
+      <div id="q-mascot" class="tanuki-3d-host m-idle" style="width:76px;height:76px;flex-shrink:0;cursor:grab" title="Glisser pour tourner en 3D"></div>
       <div class="bubble" style="flex:1;padding:9px 12px;font-size:13px">
         <b id="q-mood" style="color:var(--sage-d);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Sensei Kumi</b><br>
         <span id="q-speech"></span>
@@ -691,7 +596,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 <!-- RÉSULTATS -->
 <section id="screen-results" class="screen" style="gap:8px">
   <div class="card row" style="gap:12px;padding:10px 12px">
-    <div id="r-mascot" class="m-idle" style="width:56px;height:56px;flex-shrink:0"></div>
+    <div id="r-mascot" class="tanuki-3d-host m-idle" style="width:68px;height:68px;flex-shrink:0;cursor:grab"></div>
     <div style="min-width:0;flex:1">
       <div class="row" style="gap:6px;flex-wrap:wrap">
         <span id="r-name" class="truncate" style="background:var(--sage);color:#fff;font-weight:900;font-size:12px;padding:2px 10px;border-radius:99px;max-width:150px"></span>
@@ -1330,7 +1235,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <span id="bureau-sync" class="sync-pill">☁️</span>
   </div>
   <div id="bureau-mascot-row" class="row" style="gap:12px;align-items:center">
-    <div id="bureau-mascot" class="m-idle" style="width:62px;height:62px;flex-shrink:0;cursor:pointer" onclick="tapMascot('bureau')"></div>
+    <div id="bureau-mascot" class="tanuki-3d-host m-idle" style="width:74px;height:74px;flex-shrink:0;cursor:grab" onclick="if(!window.tanukiDragging)tapMascot('bureau')"></div>
     <div class="bubble" style="flex:1;padding:9px 12px;font-size:12.5px">
       <b style="color:var(--sky-d)">Vue purement statistique :</b> aucun nom, aucune réponse individuelle, ni ressenti nominatif affiché.
     </div>
@@ -1959,7 +1864,7 @@ const firebaseConfig = {
   measurementId: "G-PZLV9KXFSD"
 };
 
-const APP_VERSION = "6.7.0";
+const APP_VERSION = "6.8.0";
 const CGU_VERSION = "1.0";
 const CGU_STORAGE_KEY = "dojo_mental_cgu_v1";
 const THEME1_DUAL_IDS = new Set(["q1", "f1"]);
@@ -3569,145 +3474,750 @@ function isMascotEnabled() {
   } catch (e) { return true; }
 }
 
-/* ---------- Mascotte officielle Tanuki « Dojo Mental » (animée par contexte) ---------- */
-function mascotSVG(expr = "normal") {
+/* ---------- Mascotte officielle Tanuki 3D « Dojo Mental » (Three.js + repli 3D Canvas) ---------- */
+window.tanukiDragging = false;
+let _THREE = null;
+let _threeLoadStarted = false;
+const _tanukiInstances = new Map();
+let _tanukiRafRunning = false;
+
+function _tryLoadThreeJs() {
+  if (_threeLoadStarted) return;
+  _threeLoadStarted = true;
+  import("https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js")
+    .then(mod => {
+      _THREE = mod;
+      for (const inst of _tanukiInstances.values()) {
+        if (!inst.threeReady) _upgradeInstanceToThree(inst);
+      }
+    })
+    .catch(() => {
+      // Hors-ligne ou CDN bloqué : le moteur 3D Canvas intégré assure un rendu 3D complet sans erreur
+    });
+}
+
+function _makeSpriteTexture(label, fg = "#3C688A", bg = null) {
+  const c = document.createElement("canvas");
+  c.width = 128;
+  c.height = 128;
+  const ctx = c.getContext("2d");
+  if (bg) {
+    ctx.fillStyle = bg;
+    ctx.strokeStyle = "#232020";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(14, 22, 100, 82, 34);
+    else ctx.rect(14, 22, 100, 82);
+    ctx.fill();
+    ctx.stroke();
+  }
+  ctx.fillStyle = fg;
+  ctx.font = "900 72px Nunito, system-ui, sans-serif";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillText(label, 64, 66);
+  const tex = new _THREE.CanvasTexture(c);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function _upgradeInstanceToThree(inst) {
+  if (!_THREE || inst.threeReady || !inst.el.isConnected) return;
+  const T = _THREE;
+  const size = Math.max(inst.el.clientWidth || 96, inst.el.clientHeight || 96, 68);
+  try {
+    const glCanvas = document.createElement("canvas");
+    const renderer = new T.WebGLRenderer({ canvas: glCanvas, alpha: true, antialias: true, powerPreference: "low-power" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.setSize(size, size, false);
+
+    const scene = new T.Scene();
+    const camera = new T.PerspectiveCamera(34, 1, 0.1, 30);
+    camera.position.set(0, 0.55, 4.4);
+    camera.lookAt(0, 0.35, 0);
+
+    scene.add(new T.HemisphereLight(0xfff9ee, 0x739884, 1.35));
+    const dir = new T.DirectionalLight(0xffffff, 1.25);
+    dir.position.set(2.4, 4.2, 3.2);
+    scene.add(dir);
+    const rim = new T.DirectionalLight(0xaad5f5, 0.45);
+    rim.position.set(-2.6, 1.5, -2.0);
+    scene.add(rim);
+
+    const mDark = new T.MeshStandardMaterial({ color: 0x2e2d30, roughness: 0.72, metalness: 0.04 });
+    const mCream = new T.MeshStandardMaterial({ color: 0xf5ead4, roughness: 0.78 });
+    const mHat = new T.MeshStandardMaterial({ color: 0xe0c089, roughness: 0.85 });
+    const mHatRim = new T.MeshStandardMaterial({ color: 0xa07c46, roughness: 0.85 });
+    const mLeaf = new T.MeshStandardMaterial({ color: 0x53b86a, roughness: 0.5 });
+    const mWhite = new T.MeshStandardMaterial({ color: 0xffffff, roughness: 0.45 });
+    const mBlack = new T.MeshStandardMaterial({ color: 0x1e1d1f, roughness: 0.4 });
+    const mGold = new T.MeshStandardMaterial({ color: 0xd4ad63, roughness: 0.3, emissive: 0x5c4212 });
+    const mMouthPink = new T.MeshStandardMaterial({ color: 0xe58f8a, roughness: 0.5 });
+
+    const shadowDisc = new T.Mesh(
+      new T.CircleGeometry(0.75, 24),
+      new T.MeshBasicMaterial({ color: 0x1e2b25, transparent: true, opacity: 0.22 })
+    );
+    shadowDisc.rotation.x = -Math.PI / 2;
+    shadowDisc.position.y = -0.78;
+    scene.add(shadowDisc);
+
+    const root = new T.Group();
+    scene.add(root);
+
+    const torso = new T.Mesh(new T.SphereGeometry(0.56, 24, 18), mDark);
+    torso.scale.set(0.95, 1.12, 0.88);
+    torso.position.set(0, -0.18, 0);
+    root.add(torso);
+
+    const belly = new T.Mesh(new T.SphereGeometry(0.42, 20, 16), mCream);
+    belly.scale.set(0.85, 1.0, 0.65);
+    belly.position.set(0, -0.2, 0.27);
+    root.add(belly);
+
+    [-0.22, 0.22].forEach(x => {
+      const foot = new T.Mesh(new T.SphereGeometry(0.16, 14, 12), mDark);
+      foot.scale.set(1.0, 0.72, 1.25);
+      foot.position.set(x, -0.71, 0.1);
+      root.add(foot);
+    });
+
+    const lArmPivot = new T.Group();
+    lArmPivot.position.set(-0.46, 0.05, 0.05);
+    const lArmMesh = new T.Mesh(new T.CapsuleGeometry(0.12, 0.28, 8, 12), mDark);
+    lArmMesh.position.set(-0.08, -0.14, 0);
+    lArmMesh.rotation.z = -0.35;
+    lArmPivot.add(lArmMesh);
+    root.add(lArmPivot);
+
+    const rArmPivot = new T.Group();
+    rArmPivot.position.set(0.46, 0.05, 0.05);
+    const rArmMesh = new T.Mesh(new T.CapsuleGeometry(0.12, 0.28, 8, 12), mDark);
+    rArmMesh.position.set(0.08, -0.14, 0);
+    rArmMesh.rotation.z = 0.35;
+    rArmPivot.add(rArmMesh);
+    root.add(rArmPivot);
+
+    const tailPivot = new T.Group();
+    tailPivot.position.set(0.05, -0.46, -0.45);
+    for (let i = 0; i < 5; i++) {
+      const seg = new T.Mesh(
+        new T.SphereGeometry(0.16 + (i === 2 ? 0.03 : 0), 14, 12),
+        i % 2 === 0 ? mDark : mCream
+      );
+      seg.position.set(i * 0.14, i * 0.04, -i * 0.13);
+      tailPivot.add(seg);
+    }
+    root.add(tailPivot);
+
+    const headPivot = new T.Group();
+    headPivot.position.set(0, 0.56, 0);
+    root.add(headPivot);
+
+    const headMesh = new T.Mesh(new T.SphereGeometry(0.54, 24, 18), mCream);
+    headMesh.scale.set(1.12, 0.92, 0.96);
+    headPivot.add(headMesh);
+
+    [-0.4, 0.4].forEach(x => {
+      const ear = new T.Mesh(new T.SphereGeometry(0.16, 14, 12), mDark);
+      ear.scale.set(1, 1.15, 0.7);
+      ear.position.set(x, 0.42, -0.05);
+      headPivot.add(ear);
+    });
+
+    [-0.22, 0.22].forEach(x => {
+      const patch = new T.Mesh(new T.SphereGeometry(0.17, 16, 12), mDark);
+      patch.scale.set(1.05, 1.1, 0.55);
+      patch.position.set(x, 0.02, 0.44);
+      headPivot.add(patch);
+    });
+
+    const openEyesGroup = new T.Group();
+    const closedEyesGroup = new T.Group();
+    [-0.22, 0.22].forEach(x => {
+      const sclera = new T.Mesh(new T.SphereGeometry(0.095, 14, 12), mWhite);
+      sclera.position.set(x, 0.03, 0.51);
+      openEyesGroup.add(sclera);
+      const pupil = new T.Mesh(new T.SphereGeometry(0.055, 12, 10), mBlack);
+      pupil.position.set(x, 0.03, 0.57);
+      openEyesGroup.add(pupil);
+
+      const lid = new T.Mesh(new T.TorusGeometry(0.08, 0.018, 8, 16, Math.PI), mWhite);
+      lid.position.set(x, 0.02, 0.53);
+      lid.rotation.z = Math.PI;
+      closedEyesGroup.add(lid);
+    });
+    headPivot.add(openEyesGroup);
+    headPivot.add(closedEyesGroup);
+
+    const snout = new T.Mesh(new T.SphereGeometry(0.16, 14, 12), mCream);
+    snout.scale.set(1.25, 0.85, 0.8);
+    snout.position.set(0, -0.16, 0.49);
+    headPivot.add(snout);
+
+    const nose = new T.Mesh(new T.SphereGeometry(0.065, 12, 10), mBlack);
+    nose.scale.set(1.3, 0.9, 0.9);
+    nose.position.set(0, -0.1, 0.61);
+    headPivot.add(nose);
+
+    const mouthMesh = new T.Mesh(new T.SphereGeometry(0.06, 12, 10), mMouthPink);
+    mouthMesh.scale.set(1.2, 0.6, 0.5);
+    mouthMesh.position.set(0, -0.22, 0.56);
+    headPivot.add(mouthMesh);
+
+    const leafMesh = new T.Mesh(new T.SphereGeometry(0.09, 12, 10), mLeaf);
+    leafMesh.scale.set(1.5, 0.6, 0.3);
+    leafMesh.rotation.z = 0.35;
+    leafMesh.position.set(0.18, -0.22, 0.57);
+    headPivot.add(leafMesh);
+
+    const bow = new T.Mesh(new T.TorusGeometry(0.06, 0.022, 8, 16), mHatRim);
+    bow.position.set(0, -0.45, 0.46);
+    headPivot.add(bow);
+
+    const hatGroup = new T.Group();
+    hatGroup.position.set(0, 0.44, 0);
+    const cone = new T.Mesh(new T.ConeGeometry(0.76, 0.48, 24), mHat);
+    hatGroup.add(cone);
+    const rimRing = new T.Mesh(new T.TorusGeometry(0.75, 0.025, 8, 28), mHatRim);
+    rimRing.rotation.x = Math.PI / 2;
+    rimRing.position.y = -0.23;
+    hatGroup.add(rimRing);
+    headPivot.add(hatGroup);
+
+    const judogiGroup = new T.Group();
+    judogiGroup.position.set(0.08, 1.48, 0.05);
+    const giJacket = new T.Mesh(new T.BoxGeometry(0.46, 0.46, 0.16), mWhite);
+    judogiGroup.add(giJacket);
+    const giLSleeve = new T.Mesh(new T.BoxGeometry(0.28, 0.15, 0.14), mWhite);
+    giLSleeve.position.set(-0.32, 0.11, 0);
+    giLSleeve.rotation.z = 0.25;
+    judogiGroup.add(giLSleeve);
+    const giRSleeve = new T.Mesh(new T.BoxGeometry(0.28, 0.15, 0.14), mWhite);
+    giRSleeve.position.set(0.32, 0.11, 0);
+    giRSleeve.rotation.z = -0.25;
+    judogiGroup.add(giRSleeve);
+    const giBelt = new T.Mesh(new T.BoxGeometry(0.49, 0.09, 0.19), mBlack);
+    giBelt.position.set(0, -0.06, 0);
+    judogiGroup.add(giBelt);
+    const giSwoosh = new T.Mesh(
+      new T.TorusGeometry(0.42, 0.015, 8, 28),
+      new T.MeshBasicMaterial({ color: 0x7ca9cc, transparent: true, opacity: 0.72 })
+    );
+    giSwoosh.rotation.x = Math.PI / 2.4;
+    judogiGroup.add(giSwoosh);
+    judogiGroup.visible = false;
+    root.add(judogiGroup);
+
+    const zSprites = ["Z", "z", "z"].map((ch, idx) => {
+      const sp = new T.Sprite(new T.SpriteMaterial({ map: _makeSpriteTexture(ch, "#3C688A"), transparent: true }));
+      sp.scale.set(0.28 + idx * 0.04, 0.28 + idx * 0.04, 1);
+      sp.visible = false;
+      scene.add(sp);
+      return sp;
+    });
+
+    const thinkSprite = new T.Sprite(
+      new T.SpriteMaterial({ map: _makeSpriteTexture("?", "#3C688A", "#FFFFFF"), transparent: true })
+    );
+    thinkSprite.scale.set(0.5, 0.5, 1);
+    thinkSprite.position.set(0.75, 1.05, 0.35);
+    thinkSprite.visible = false;
+    scene.add(thinkSprite);
+
+    const sparkGroup = new T.Group();
+    [[-0.78, 0.85, 0.3], [0.78, 0.9, 0.3], [0, 1.45, 0.2]].forEach(([sx, sy, sz]) => {
+      const st = new T.Mesh(new T.OctahedronGeometry(0.085, 0), mGold);
+      st.position.set(sx, sy, sz);
+      sparkGroup.add(st);
+    });
+    sparkGroup.visible = false;
+    scene.add(sparkGroup);
+
+    inst.el.innerHTML = "";
+    inst.el.appendChild(glCanvas);
+    inst.threeReady = true;
+    inst.three = {
+      renderer, scene, camera, root, shadowDisc,
+      headPivot, hatGroup, lArmPivot, rArmPivot, tailPivot,
+      openEyesGroup, closedEyesGroup, mouthMesh,
+      judogiGroup, zSprites, thinkSprite, sparkGroup
+    };
+  } catch (_) {}
+}
+
+function _drawTanukiCanvas3D(inst, nowSec) {
+  const { canvas, ctx, expr, dragYaw } = inst;
+  if (!canvas || !ctx) return;
+  const w = canvas.width;
+  const h = canvas.height;
+  ctx.clearRect(0, 0, w, h);
+
   const isOled = document.body.classList.contains("oled-tapis");
-  const bgFill = isOled ? "#122620" : "#E3F0E9";
-  const furDark = "#2E2D30";
-  const furCream = "#F5EAD4";
-  const hatBase = "#E0C089";
-  const hatWeave = "#A07C46";
-  const inkLine = "#232020";
   const isSleeping = expr === "sleeping";
   const isWaking = expr === "waking";
   const isThinking = expr === "thinking";
   const isSpinGi = expr === "judogi_spin";
 
-  let eyes = "";
+  const s = w / 120;
+  ctx.save();
+  ctx.scale(s, s);
+
+  const bob = isWaking
+    ? -Math.abs(Math.sin(nowSec * 6.8)) * 5.5
+    : isSleeping
+      ? Math.sin(nowSec * 1.9) * 1.4
+      : Math.sin(nowSec * 2.5) * 2.2;
+  const breatheScale = isSleeping
+    ? 0.97 + Math.sin(nowSec * 1.9) * 0.025
+    : expr === "breathing"
+      ? 0.94 + (Math.sin(nowSec * 2.2) + 1) * 0.055
+      : 1;
+
+  const auraGrad = ctx.createRadialGradient(50, 56, 8, 60, 68, 52);
+  auraGrad.addColorStop(0, isOled ? "#1C3A31" : "#F3FAF6");
+  auraGrad.addColorStop(1, isOled ? "#0F221C" : "#D6EAE0");
+  ctx.fillStyle = auraGrad;
+  ctx.beginPath();
+  ctx.arc(60, 68, 50, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = "rgba(25,35,30,0.2)";
+  ctx.beginPath();
+  ctx.ellipse(60, 111, 24 * breatheScale, 5.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const cosY = Math.cos(dragYaw);
+  const sinY = Math.sin(dragYaw);
+  const project = (x, y, z) => ({
+    x: 60 + x * cosY + z * sinY,
+    y: 70 + bob + y * breatheScale,
+    z: -x * sinY + z * cosY
+  });
+
+  const drawSphere3D = (cx, cy, rx, ry, colLight, colMid, colDark) => {
+    const g = ctx.createRadialGradient(cx - rx * 0.35, cy - ry * 0.35, rx * 0.1, cx, cy, Math.max(rx, ry));
+    g.addColorStop(0, colLight);
+    g.addColorStop(0.6, colMid);
+    g.addColorStop(1, colDark);
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, Math.abs(rx), Math.abs(ry), 0, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.strokeStyle = "#232020";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+  };
+
+  const parts = [];
+  const pTail1 = project(8, 26, -18 + Math.sin(nowSec * 3.5) * 3);
+  const pTail2 = project(16, 23, -24 + Math.sin(nowSec * 3.5) * 4);
+  const pTail3 = project(24, 19, -30 + Math.sin(nowSec * 3.5) * 5);
+  parts.push({ z: pTail1.z, fn: () => drawSphere3D(pTail1.x, pTail1.y, 7.5, 7, "#454348", "#2E2D30", "#19181A") });
+  parts.push({ z: pTail2.z, fn: () => drawSphere3D(pTail2.x, pTail2.y, 7.5, 7, "#FFF6E6", "#F5EAD4", "#D8C9AA") });
+  parts.push({ z: pTail3.z, fn: () => drawSphere3D(pTail3.x, pTail3.y, 7, 6.5, "#454348", "#2E2D30", "#19181A") });
+
+  const pBody = project(0, 18, 0);
+  parts.push({
+    z: pBody.z,
+    fn: () => {
+      drawSphere3D(pBody.x, pBody.y, 20, 21, "#48464B", "#2E2D30", "#171618");
+      if (cosY > -0.3) {
+        const b = project(0, 20, 14);
+        ctx.fillStyle = "#F5EAD4";
+        ctx.beginPath();
+        ctx.ellipse(b.x, b.y, 12.5 * Math.max(0.25, Math.abs(cosY)), 13, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  });
+
+  [-10, 10].forEach(fx => {
+    const pFoot = project(fx, 38, 6);
+    parts.push({ z: pFoot.z, fn: () => drawSphere3D(pFoot.x, pFoot.y, 7, 5, "#424045", "#2E2D30", "#171618") });
+  });
+
+  const armWave = isWaking ? Math.sin(nowSec * 12) * 5 : 0;
+  const pLA = project(-21, isWaking ? 2 - armWave : isSleeping ? 18 : 12, 4);
+  const pRA = project(21, isSpinGi ? -12 : isThinking ? -3 : isWaking ? 2 + armWave : 12, isThinking || isSpinGi ? 10 : 4);
+  parts.push({ z: pLA.z, fn: () => drawSphere3D(pLA.x, pLA.y, 6.5, 8.5, "#48464B", "#2E2D30", "#171618") });
+  parts.push({
+    z: pRA.z,
+    fn: () => {
+      if (isSpinGi) {
+        ctx.save();
+        ctx.strokeStyle = "#232020";
+        ctx.lineWidth = 7.5;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        const sh = project(18, 6, 4);
+        const pw = project(16, -24, 6);
+        ctx.moveTo(sh.x, sh.y);
+        ctx.lineTo(pw.x, pw.y);
+        ctx.stroke();
+        ctx.restore();
+      } else {
+        drawSphere3D(pRA.x, pRA.y, 6.5, 8.5, "#48464B", "#2E2D30", "#171618");
+      }
+    }
+  });
+
+  const pHead = project(0, -10, 0);
+  parts.push({
+    z: pHead.z + 2,
+    fn: () => {
+      const tilt = isThinking ? -0.08 : 0;
+      ctx.save();
+      ctx.translate(pHead.x, pHead.y);
+      ctx.rotate(tilt);
+
+      const lEar = project(-16, -26, -2);
+      const rEar = project(16, -26, -2);
+      drawSphere3D(lEar.x - pHead.x, lEar.y - pHead.y, 7.5, 7.5, "#454348", "#2E2D30", "#171618");
+      drawSphere3D(rEar.x - pHead.x, rEar.y - pHead.y, 7.5, 7.5, "#454348", "#2E2D30", "#171618");
+
+      drawSphere3D(0, 0, 22, 18.5, "#FFF6E6", "#F5EAD4", "#D5C4A1");
+
+      if (cosY > -0.15) {
+        const fx = sinY * 14;
+        const fw = Math.max(0.2, cosY);
+        ctx.save();
+        ctx.translate(fx, 0);
+        ctx.scale(fw, 1);
+
+        ctx.fillStyle = "#2E2D30";
+        ctx.beginPath();
+        ctx.ellipse(-10.5, -1, 7, 7.2, 0, 0, Math.PI * 2);
+        ctx.ellipse(10.5, -1, 7, 7.2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (isSleeping) {
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-14.5, -1); ctx.quadraticCurveTo(-10.5, 2.5, -6.5, -1);
+          ctx.moveTo(6.5, -1); ctx.quadraticCurveTo(10.5, 2.5, 14.5, -1);
+          ctx.stroke();
+        } else if (expr === "happy" || expr === "celebrate" || isSpinGi) {
+          ctx.strokeStyle = "#fff";
+          ctx.lineWidth = 2.3;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(-14.5, 0); ctx.quadraticCurveTo(-10.5, -4, -6.5, 0);
+          ctx.moveTo(6.5, 0); ctx.quadraticCurveTo(10.5, -4, 14.5, 0);
+          ctx.stroke();
+        } else {
+          ctx.fillStyle = "#fff";
+          ctx.beginPath();
+          ctx.arc(-10.5, -1, isWaking ? 4.4 : 3.8, 0, Math.PI * 2);
+          ctx.arc(10.5, -1, isWaking ? 4.4 : 3.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#232020";
+          ctx.beginPath();
+          ctx.arc(-10.5 + (isThinking ? 1 : 0), -1 + (isThinking ? -1 : 0), 2.1, 0, Math.PI * 2);
+          ctx.arc(10.5 + (isThinking ? 1 : 0), -1 + (isThinking ? -1 : 0), 2.1, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#FFF7E8";
+        ctx.beginPath();
+        ctx.ellipse(0, 7.5, 7, 4.8, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#232020";
+        ctx.beginPath();
+        ctx.ellipse(0, 5.2, 3, 2, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(6.5, 9.5);
+        ctx.rotate(0.32);
+        ctx.fillStyle = "#53B86A";
+        ctx.beginPath();
+        ctx.moveTo(0, 0);
+        ctx.quadraticCurveTo(5, -5, 9.5, -1);
+        ctx.quadraticCurveTo(5, 4, 0, 0);
+        ctx.fill();
+        ctx.restore();
+        ctx.restore();
+      }
+
+      const hatLift = isWaking ? -3.5 : 0;
+      const hatGrad = ctx.createLinearGradient(-28, -28, 28, -8);
+      hatGrad.addColorStop(0, "#F1D7A3");
+      hatGrad.addColorStop(0.55, "#DEC089");
+      hatGrad.addColorStop(1, "#AE8950");
+      ctx.fillStyle = hatGrad;
+      ctx.strokeStyle = "#232020";
+      ctx.lineWidth = 1.9;
+      ctx.beginPath();
+      ctx.moveTo(-29, -10 + hatLift);
+      ctx.lineTo(0, -32 + hatLift);
+      ctx.lineTo(29, -10 + hatLift);
+      ctx.quadraticCurveTo(0, -4 + hatLift, -29, -10 + hatLift);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.strokeStyle = "#9A7742";
+      ctx.lineWidth = 1.1;
+      [-16, -6, 6, 16].forEach(rx => {
+        ctx.beginPath();
+        ctx.moveTo(0, -31.5 + hatLift);
+        ctx.lineTo(rx, -7 + hatLift);
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+  });
+
+  parts.sort((a, b) => a.z - b.z);
+  parts.forEach(p => p.fn());
+
   if (isSleeping) {
-    eyes = '<path d="M44 60 Q48.5 63.5 53 60M67 60 Q71.5 63.5 76 60" stroke="#fff" stroke-width="2.3" stroke-linecap="round" fill="none"/>';
-  } else if (expr === "happy" || expr === "celebrate" || isSpinGi) {
-    eyes = '<path d="M44 61 Q48.5 56.5 53 61M67 61 Q71.5 56.5 76 61" stroke="#fff" stroke-width="2.4" stroke-linecap="round" fill="none"/>';
-  } else if (expr === "zen" || expr === "breathing") {
-    eyes = '<path d="M44 60 Q48.5 63 53 60M67 60 Q71.5 63 76 60" stroke="#fff" stroke-width="2.3" stroke-linecap="round" fill="none"/>';
+    for (let i = 0; i < 3; i++) {
+      const ph = ((nowSec * 0.45) + i * 0.33) % 1;
+      ctx.globalAlpha = 1 - ph;
+      ctx.fillStyle = isOled ? "#9ED4EE" : "#3C688A";
+      ctx.font = `900 ${10 + i * 2}px Nunito, sans-serif`;
+      ctx.fillText(i === 0 ? "Z" : "z", 82 + i * 7 + ph * 6, 46 - ph * 22);
+    }
+    ctx.globalAlpha = 1;
+  } else if (isThinking) {
+    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = "#232020";
+    ctx.lineWidth = 1.4;
+    ctx.beginPath(); ctx.arc(87, 48, 2.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(93, 40, 3.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath();
+    const qy = 16 + Math.sin(nowSec * 3) * 1.5;
+    if (ctx.roundRect) ctx.roundRect(91, qy, 21, 16, 8);
+    else ctx.rect(91, qy, 21, 16);
+    ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#3C688A";
+    ctx.font = "900 12px Nunito, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("?", 101.5, 28 + Math.sin(nowSec * 3) * 1.5);
+  } else if (isSpinGi) {
+    const px = 64, py = 18;
+    ctx.strokeStyle = "rgba(124,169,204,0.75)";
+    ctx.lineWidth = 1.8;
+    ctx.beginPath(); ctx.ellipse(px, py, 18, 6, 0, 0.2, 2.5); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(px, py, 18, 6, 0, Math.PI + 0.2, Math.PI + 2.5); ctx.stroke();
+
+    const spinAngle = nowSec * 4.5;
+    const scaleX = Math.cos(spinAngle);
+    ctx.save();
+    ctx.translate(px, py);
+    ctx.scale(Math.abs(scaleX) < 0.16 ? (scaleX < 0 ? -0.16 : 0.16) : scaleX, 1);
+    ctx.fillStyle = "#fff";
+    ctx.strokeStyle = "#232020";
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(-13, -6); ctx.lineTo(-5, -10); ctx.lineTo(5, -10); ctx.lineTo(13, -6);
+    ctx.lineTo(15, 1); ctx.lineTo(8, 2); ctx.lineTo(7, 11); ctx.lineTo(-7, 11); ctx.lineTo(-8, 2); ctx.lineTo(-15, 1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#22252A";
+    ctx.fillRect(-7.5, 2, 15, 3.2);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
+function _renderThreeFrame(inst, nowSec) {
+  const th = inst.three;
+  const expr = inst.expr;
+  const isSleep = expr === "sleeping";
+  const isWake = expr === "waking";
+  const isThink = expr === "thinking";
+  const isSpinGi = expr === "judogi_spin";
+  const isCel = expr === "celebrate";
+
+  const isOled = document.body.classList.contains("oled-tapis");
+  inst.el.style.background = `radial-gradient(circle at 40% 35%, ${isOled ? "#1b3a30" : "#f2faf5"}, ${isOled ? "#122620" : "#ddeee4"})`;
+
+  const idleYaw = isThink ? -0.22 : isSleep ? 0.12 : Math.sin(nowSec * 0.9) * 0.18;
+  th.root.rotation.y = inst.dragYaw + idleYaw;
+
+  if (isSleep) {
+    th.root.position.y = Math.sin(nowSec * 1.9) * 0.04;
+    th.root.scale.setScalar(0.96 + Math.sin(nowSec * 1.9) * 0.02);
+    th.headPivot.rotation.set(0.22, 0, 0.08);
+    th.hatGroup.position.y = 0.42;
+    th.lArmPivot.rotation.set(0.2, 0, 0.25);
+    th.rArmPivot.rotation.set(0.2, 0, -0.25);
+    th.openEyesGroup.visible = false;
+    th.closedEyesGroup.visible = true;
+  } else if (isWake) {
+    const hop = Math.abs(Math.sin(nowSec * 7.5));
+    th.root.position.y = hop * 0.18;
+    th.root.scale.setScalar(1.0 + hop * 0.05);
+    th.headPivot.rotation.set(-0.08, 0, Math.sin(nowSec * 8) * 0.08);
+    th.hatGroup.position.y = 0.48 + hop * 0.08;
+    th.lArmPivot.rotation.set(0, 0, -1.6 + Math.sin(nowSec * 12) * 0.35);
+    th.rArmPivot.rotation.set(0, 0, 1.6 - Math.sin(nowSec * 12) * 0.35);
+    th.openEyesGroup.visible = true;
+    th.closedEyesGroup.visible = false;
+  } else if (isThink) {
+    th.root.position.y = Math.sin(nowSec * 2.2) * 0.03;
+    th.root.scale.setScalar(1);
+    th.headPivot.rotation.set(-0.05, 0.12, -0.14 + Math.sin(nowSec * 2) * 0.04);
+    th.hatGroup.position.y = 0.44;
+    th.lArmPivot.rotation.set(0, 0, 0.15);
+    th.rArmPivot.rotation.set(-1.1, 0, 1.25 + Math.sin(nowSec * 3) * 0.08);
+    th.openEyesGroup.visible = true;
+    th.closedEyesGroup.visible = false;
+  } else if (isSpinGi) {
+    th.root.position.y = Math.sin(nowSec * 3.8) * 0.05;
+    th.root.scale.setScalar(1);
+    th.headPivot.rotation.set(-0.08, 0, Math.sin(nowSec * 3.8) * 0.06);
+    th.hatGroup.position.y = 0.44;
+    th.lArmPivot.rotation.set(0, 0, -0.5);
+    th.rArmPivot.rotation.set(-0.2, 0, 2.55 + Math.sin(nowSec * 6) * 0.12);
+    th.openEyesGroup.visible = true;
+    th.closedEyesGroup.visible = false;
   } else {
-    const lx = isThinking ? 1.1 : 0;
-    const ly = isThinking ? -1.0 : 0;
-    const er = isWaking ? 4.8 : 4.2;
-    eyes = `<g class="eyes">
-      <circle cx="48.5" cy="59.5" r="${er}" fill="#fff"/>
-      <circle cx="71.5" cy="59.5" r="${er}" fill="#fff"/>
-      <circle cx="${48.5 + lx}" cy="${59.5 + ly}" r="2.3" fill="${inkLine}"/>
-      <circle cx="${71.5 + lx}" cy="${59.5 + ly}" r="2.3" fill="${inkLine}"/>
-      <circle cx="${49.5 + lx}" cy="${58.3 + ly}" r="0.9" fill="#fff"/>
-      <circle cx="${72.5 + lx}" cy="${58.3 + ly}" r="0.9" fill="#fff"/>
-    </g>`;
+    th.root.position.y = isCel ? Math.abs(Math.sin(nowSec * 5.2)) * 0.14 : Math.sin(nowSec * 2.4) * 0.035;
+    th.root.scale.setScalar(expr === "breathing" ? 0.94 + (Math.sin(nowSec * 2.2) + 1) * 0.05 : 1);
+    th.headPivot.rotation.set(0, 0, Math.sin(nowSec * 1.8) * 0.04);
+    th.hatGroup.position.y = 0.44;
+    th.lArmPivot.rotation.set(0, 0, isCel ? -1.4 : 0.12);
+    th.rArmPivot.rotation.set(0, 0, isCel ? 1.4 : -0.12);
+    th.openEyesGroup.visible = !(expr === "zen" || expr === "breathing");
+    th.closedEyesGroup.visible = !th.openEyesGroup.visible;
   }
 
-  let mouth = '<path d="M56 70.5 Q58 72.5 60 70.2 Q62 72.5 64 70.5" stroke="#232020" stroke-width="1.7" stroke-linecap="round" fill="none"/>';
-  if (isWaking || expr === "celebrate" || isSpinGi) {
-    mouth = '<path d="M55.5 70.5 Q60 76 64.5 70.5 Z" fill="#E58F8A" stroke="#232020" stroke-width="1.6" stroke-linejoin="round"/>';
-  } else if (expr === "empathy") {
-    mouth = '<path d="M56.5 72.2 Q60 69.5 63.5 72.2" stroke="#232020" stroke-width="1.7" stroke-linecap="round" fill="none"/>';
+  th.tailPivot.rotation.y = Math.sin(nowSec * (isSpinGi || isCel ? 6.5 : 2.8)) * 0.25;
+  th.mouthMesh.visible = isWake || isCel || isSpinGi || expr === "happy";
+
+  th.judogiGroup.visible = isSpinGi;
+  if (isSpinGi) {
+    th.judogiGroup.rotation.y = nowSec * 5.4;
+    th.judogiGroup.rotation.z = Math.sin(nowSec * 3.2) * 0.12;
   }
 
-  let leftArm = `<rect x="27" y="77" width="15" height="9" rx="4.5" transform="rotate(-14 40 81)" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>`;
-  let rightArm = `<rect x="78" y="77" width="15" height="9" rx="4.5" transform="rotate(14 80 81)" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>`;
-  if (isSleeping) {
-    leftArm = `<rect x="28" y="79" width="14" height="8.5" rx="4.2" transform="rotate(14 40 81)" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>`;
-    rightArm = `<rect x="78" y="79" width="14" height="8.5" rx="4.2" transform="rotate(-14 80 81)" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>`;
-  } else if (isWaking || expr === "celebrate") {
-    leftArm = `<rect x="27" y="75" width="15" height="8.5" rx="4.2" transform="rotate(-44 40 81)" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>`;
-    rightArm = `<rect x="78" y="75" width="15" height="8.5" rx="4.2" transform="rotate(-42 80 81)" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>`;
-  } else if (isThinking) {
-    rightArm = `<rect x="72" y="73" width="15" height="8.5" rx="4.2" transform="rotate(-98 76 80)" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>`;
-  } else if (isSpinGi) {
-    leftArm = `<rect x="27" y="76" width="15" height="8.5" rx="4.2" transform="rotate(-28 40 81)" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>`;
-    rightArm = `<rect x="76" y="74" width="22" height="8.5" rx="4.2" transform="rotate(-72 78 78)" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>`;
+  th.zSprites.forEach((sp, i) => {
+    sp.visible = isSleep;
+    if (isSleep) {
+      const ph = ((nowSec * 0.45) + i * 0.33) % 1;
+      sp.position.set(0.65 + i * 0.18 + ph * 0.18, 0.72 + ph * 0.75, 0.35);
+      sp.material.opacity = 1 - ph;
+    }
+  });
+
+  th.thinkSprite.visible = isThink;
+  if (isThink) th.thinkSprite.position.y = 1.05 + Math.sin(nowSec * 3.2) * 0.08;
+
+  th.sparkGroup.visible = isWake || isCel;
+  if (isWake || isCel) {
+    th.sparkGroup.rotation.y = nowSec * 2.4;
+    th.sparkGroup.scale.setScalar(0.85 + Math.abs(Math.sin(nowSec * 6)) * 0.3);
   }
 
-  let overlay = "";
-  if (isSleeping) {
-    const zCol = isOled ? "#9ED4EE" : "#3C688A";
-    overlay = `<text x="82" y="47" font-size="11" font-weight="900" fill="${zCol}" class="tz1">Z</text>
-      <text x="90" y="38" font-size="13" font-weight="900" fill="${zCol}" class="tz2">z</text>
-      <text x="98" y="29" font-size="15" font-weight="900" fill="${zCol}" class="tz3">z</text>`;
-  } else if (isWaking || expr === "celebrate") {
-    overlay = `<g stroke="#D4AD63" stroke-width="2.2" stroke-linecap="round">
-      <line x1="17" y1="38" x2="27" y2="38"/><line x1="22" y1="33" x2="22" y2="43"/>
-      <line x1="92" y1="34" x2="102" y2="34"/><line x1="97" y1="29" x2="97" y2="39"/>
-      <line x1="23" y1="22" x2="29" y2="22"/><line x1="26" y1="19" x2="26" y2="25"/>
-    </g>`;
-  } else if (isThinking) {
-    overlay = `<circle cx="87" cy="50" r="2.5" fill="#fff" stroke="${inkLine}" stroke-width="1.4"/>
-      <circle cx="93" cy="42" r="3.6" fill="#fff" stroke="${inkLine}" stroke-width="1.4"/>
-      <rect x="91" y="17" width="22" height="17" rx="8.5" fill="#fff" stroke="${inkLine}" stroke-width="1.4"/>
-      <text x="102" y="30" text-anchor="middle" font-size="12" font-weight="900" fill="#3C688A">?</text>`;
-  } else if (isSpinGi) {
-    overlay = `<g fill="none" stroke="#7CA9CC" stroke-width="1.8" stroke-linecap="round" opacity=".8">
-        <path d="M47 17 A17 6 0 0 1 78 14"/><path d="M81 17 A17 6 0 0 1 50 20"/>
-      </g>
-      <g class="gi-spinner">
-        <g transform="translate(64,17)">
-          <path d="M-13,-6 L-5,-10 L5,-10 L13,-6 L15,1 L8,2 L7,11 L-7,11 L-8,2 L-15,1 Z" fill="#fff" stroke="${inkLine}" stroke-width="1.5" stroke-linejoin="round"/>
-          <path d="M-4,-10 L0,-1 L4,-10" fill="none" stroke="${inkLine}" stroke-width="1.4" stroke-linejoin="round"/>
-          <rect x="-7.5" y="2" width="15" height="3.2" fill="#22252A"/>
-        </g>
-      </g>`;
+  th.renderer.render(th.scene, th.camera);
+}
+
+function _startTanukiLoop() {
+  if (_tanukiRafRunning) return;
+  _tanukiRafRunning = true;
+  const tick = (ms) => {
+    const nowSec = ms * 0.001;
+    let activeCount = 0;
+    for (const [el, inst] of _tanukiInstances.entries()) {
+      if (!el.isConnected) {
+        if (inst.three?.renderer) { try { inst.three.renderer.dispose(); } catch (_) {} }
+        _tanukiInstances.delete(el);
+        continue;
+      }
+      activeCount++;
+      if (el.offsetParent === null) continue;
+      if (inst.threeReady && inst.three) _renderThreeFrame(inst, nowSec);
+      else _drawTanukiCanvas3D(inst, nowSec);
+    }
+    if (activeCount > 0) requestAnimationFrame(tick);
+    else _tanukiRafRunning = false;
+  };
+  requestAnimationFrame(tick);
+}
+
+function mountTanuki3D(el, expr = "normal") {
+  if (!el) return;
+  const existing = _tanukiInstances.get(el);
+  if (existing && el.contains(existing.canvas || existing.three?.renderer?.domElement)) {
+    existing.expr = expr || "normal";
+    return;
   }
 
-  const hatDy = isWaking ? -3.5 : 0;
-  const headTilt = isThinking ? ' transform="rotate(-5 60 62)"' : "";
+  const size = Math.max(el.clientWidth || 88, el.clientHeight || 88, 68);
+  const canvas = document.createElement("canvas");
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  canvas.width = Math.round(size * dpr);
+  canvas.height = Math.round(size * dpr);
+  const ctx = canvas.getContext("2d");
+  if (ctx) ctx.scale(dpr, dpr);
+  el.classList.add("tanuki-3d-host");
+  el.innerHTML = "";
+  el.appendChild(canvas);
 
-  return `<svg viewBox="0 0 120 120" width="100%" height="100%" aria-hidden="true">
-    <circle cx="60" cy="68" r="50" fill="${bgFill}" stroke="${isOled ? "#2E4A40" : "none"}" stroke-width="2"/>
-    <g transform="rotate(${isSpinGi ? -10 : 0} 82 96)">
-      <clipPath id="t-tail-c"><rect x="78" y="87" width="26" height="15" rx="7.5"/></clipPath>
-      <rect x="78" y="87" width="26" height="15" rx="7.5" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>
-      <rect x="86" y="87" width="5.5" height="15" fill="${furCream}" clip-path="url(#t-tail-c)"/>
-      <rect x="96" y="87" width="5.5" height="15" fill="${furCream}" clip-path="url(#t-tail-c)"/>
-      <rect x="78" y="87" width="26" height="15" rx="7.5" fill="none" stroke="${inkLine}" stroke-width="1.8"/>
-    </g>
-    <path d="M39 77 C34 91 35 108 43 111 L54 111 L54 105 L66 105 L66 111 L77 111 C85 108 86 91 81 77 Z" fill="${furDark}" stroke="${inkLine}" stroke-width="2"/>
-    <ellipse cx="60" cy="92" rx="12.5" ry="13" fill="${furCream}"/>
-    <g stroke="${hatWeave}" stroke-width="1.7" stroke-linecap="round" fill="none">
-      <line x1="53" y1="78" x2="50" y2="84"/><line x1="67" y1="78" x2="70" y2="84"/>
-      <ellipse cx="56" cy="82" rx="3.4" ry="2"/><ellipse cx="64" cy="82" rx="3.4" ry="2"/>
-    </g>
-    ${leftArm}${rightArm}
-    <g${headTilt}>
-      <circle cx="41" cy="41" r="8.2" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>
-      <circle cx="79" cy="41" r="8.2" fill="${furDark}" stroke="${inkLine}" stroke-width="1.8"/>
-      <ellipse cx="60" cy="61" rx="22.5" ry="18.5" fill="${furCream}" stroke="${inkLine}" stroke-width="2"/>
-      <ellipse cx="48.5" cy="60" rx="7.2" ry="7.5" fill="${furDark}"/>
-      <ellipse cx="71.5" cy="60" rx="7.2" ry="7.5" fill="${furDark}"/>
-      ${eyes}
-      <ellipse cx="60" cy="68.5" rx="7.5" ry="5" fill="#FFF6E6"/>
-      <ellipse cx="60" cy="66.2" rx="3.1" ry="2" fill="${inkLine}"/>
-      ${mouth}
-      <g transform="translate(65.5,71.5) rotate(18)">
-        <path d="M0 0 Q5.5 -5.5 10.5 -1 Q5.5 4.5 0 0 Z" fill="#53B86A" stroke="#2C7A40" stroke-width="1.2"/>
-        <line x1="1" y1="0" x2="8.5" y2="-0.7" stroke="#2C7A40" stroke-width="1"/>
-      </g>
-      <g transform="translate(0,${hatDy})">
-        <path d="M31 50.5 L60 29.5 L89 50.5 Q60 55.5 31 50.5 Z" fill="${hatBase}" stroke="${inkLine}" stroke-width="2" stroke-linejoin="round"/>
-        <g stroke="${hatWeave}" stroke-width="1.2" fill="none">
-          <line x1="60" y1="29.8" x2="43" y2="52"/><line x1="60" y1="29.8" x2="53" y2="52.8"/>
-          <line x1="60" y1="29.8" x2="67" y2="52.8"/><line x1="60" y1="29.8" x2="77" y2="52"/>
-          <path d="M43 42 Q60 46 77 42"/>
-        </g>
-      </g>
-    </g>
-    ${overlay}
-  </svg>`;
+  const inst = {
+    el,
+    expr: expr || "normal",
+    dragYaw: 0,
+    canvas,
+    ctx,
+    threeReady: false,
+    three: null
+  };
+
+  if (!el.dataset.tanukiDragBound) {
+    el.dataset.tanukiDragBound = "1";
+    let dragging = false;
+    let startX = 0;
+    let startYaw = 0;
+    let moved = false;
+    el.addEventListener("pointerdown", e => {
+      dragging = true;
+      moved = false;
+      startX = e.clientX;
+      startYaw = (_tanukiInstances.get(el)?.dragYaw) || 0;
+      el.style.cursor = "grabbing";
+    });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - startX;
+      if (Math.abs(dx) > 5) {
+        moved = true;
+        window.tanukiDragging = true;
+      }
+      const cur = _tanukiInstances.get(el);
+      if (cur) cur.dragYaw = startYaw + dx * 0.022;
+    });
+    window.addEventListener("pointerup", () => {
+      if (!dragging) return;
+      dragging = false;
+      el.style.cursor = "grab";
+      if (moved) setTimeout(() => { window.tanukiDragging = false; }, 60);
+    });
+  }
+
+  _tanukiInstances.set(el, inst);
+  _startTanukiLoop();
+  _tryLoadThreeJs();
+  if (_THREE && !inst.threeReady) _upgradeInstanceToThree(inst);
+}
+
+function mascotSVG(expr = "normal") {
+  return `<div class="tanuki-3d-inline" data-expr="${esc(expr)}" style="width:100%;height:100%"></div>`;
 }
 let portalWakeTimestamp = 0;
 function sleepPortalMascot() {
   portalWakeTimestamp = 0;
   const el = $("portal-mascot");
   if (el) {
-    el.innerHTML = mascotSVG("sleeping");
-    el.className = "m-sleep";
+    el.className = "tanuki-3d-host m-sleep";
+    mountTanuki3D(el, "sleeping");
   }
   const txt = $("portal-mascot-txt");
   if (txt) {
@@ -3718,8 +4228,8 @@ function triggerPortalMascotWake() {
   portalWakeTimestamp = Date.now();
   const el = $("portal-mascot");
   if (el) {
-    el.innerHTML = mascotSVG("waking");
-    el.className = "m-wake";
+    el.className = "tanuki-3d-host m-wake";
+    mountTanuki3D(el, "waking");
   }
   const txt = $("portal-mascot-txt");
   if (txt) {
@@ -3747,14 +4257,14 @@ function tapMascot(scope) {
     const expr = scope === "portal"
       ? "waking"
       : (mascotTapCount % 3 === 0 ? "celebrate" : mascotTapCount % 2 === 0 ? "zen" : "happy");
-    el.innerHTML = mascotSVG(expr);
-    el.className = scope === "portal" ? "m-wake" : "m-nod";
+    el.className = "tanuki-3d-host " + (scope === "portal" ? "m-wake" : "m-nod");
+    mountTanuki3D(el, expr);
     setTimeout(() => {
       if (!el) return;
       if (scope === "portal" && $("screen-portal")?.classList.contains("on")) {
         sleepPortalMascot();
       } else {
-        el.className = expr === "celebrate" ? "m-celebrate" : "m-idle";
+        el.className = "tanuki-3d-host " + (expr === "celebrate" ? "m-celebrate" : "m-idle");
       }
     }, scope === "portal" ? 1100 : 700);
   }
@@ -4241,9 +4751,10 @@ function renderWelcome() {
           ? `Bravo pour ${latest.name} (${latest.rank || "Podium"}) !`
           : `Dernière compétition : ${latest.name}. Prêt(e) pour la suite !`;
         $("welcome-judo-mascot").innerHTML = `<div class="row" style="gap:10px;padding:6px 8px;border-radius:12px;background:var(--card-2);border:1px solid var(--line)">
-          <div class="${expr === "judogi_spin" ? "m-spin-gi" : "m-idle"}" style="width:52px;height:52px;flex-shrink:0">${mascotSVG(expr)}</div>
+          <div id="welcome-judo-tanuki" class="tanuki-3d-host ${expr === "judogi_spin" ? "m-spin-gi" : "m-idle"}" style="width:68px;height:68px;flex-shrink:0;cursor:grab"></div>
           <div style="font-size:11.5px;font-weight:700;color:var(--ink)">${esc(msg)}</div>
         </div>`;
+        mountTanuki3D($("welcome-judo-tanuki"), expr);
       } else {
         $("welcome-judo-mascot").innerHTML = "";
       }
@@ -4312,9 +4823,10 @@ function renderJudoResultsDraft() {
           ? "Judogi en l'air ! Super podium — note tes sensations clés !"
           : "Judogi en l'air ! Enregistre ta compétition et tes ressentis !";
       $("jp-results-mascot").innerHTML = `<div class="row" style="gap:10px;padding:6px 10px;border-radius:12px;background:var(--card-2);border:1px solid var(--line)">
-        <div class="${expr === "judogi_spin" ? "m-spin-gi" : "m-idle"}" style="width:60px;height:60px;flex-shrink:0">${mascotSVG(expr)}</div>
+        <div id="jp-results-tanuki" class="tanuki-3d-host ${expr === "judogi_spin" ? "m-spin-gi" : "m-idle"}" style="width:84px;height:84px;flex-shrink:0;cursor:grab"></div>
         <div style="font-size:11.5px;font-weight:700">${msg}</div>
       </div>`;
+      mountTanuki3D($("jp-results-tanuki"), expr);
     } else {
       $("jp-results-mascot").innerHTML = "";
     }
@@ -4730,10 +5242,10 @@ function nav(screen) {
 
 function initApp() {
   sleepPortalMascot();
-  $("welcome-mascot").innerHTML = mascotSVG("happy");
-  $("q-mascot").innerHTML = mascotSVG("thinking");
-  $("r-mascot").innerHTML = mascotSVG("celebrate");
-  if ($("bureau-mascot")) $("bureau-mascot").innerHTML = mascotSVG("focused");
+  mountTanuki3D($("welcome-mascot"), "happy");
+  mountTanuki3D($("q-mascot"), "thinking");
+  mountTanuki3D($("r-mascot"), "celebrate");
+  if ($("bureau-mascot")) mountTanuki3D($("bureau-mascot"), "focused");
   syncMascotVisibilityUI();
   $("input-name").addEventListener("input", e => setName(e.target.value));
   setSyncBadges("", "⚡ Prêt");
@@ -4777,18 +5289,213 @@ function renderPortalResume() {
 }
 
 async function resumeSavedSession() {
-  if (!requireCguAccepted("login-athlete-err")) return;
+  if (!requireCguAccepted("login-unified-err")) return;
   const sess = getSavedSession();
   if (!sess) return;
-  $("login-prenom").value = sess.prenom || "";
-  $("login-code").value = sess.code || "";
-  await performAthleteLogin(sess.prenom, sess.code);
+  if ($("login-identifier")) $("login-identifier").value = sess.prenom || "";
+  if ($("login-secret")) $("login-secret").value = sess.code || "";
+  await performUnifiedLogin(sess.prenom, sess.code);
+}
+
+async function loginUnified(e) {
+  if (e && typeof e.preventDefault === "function") e.preventDefault();
+  if (!requireCguAccepted("login-unified-err")) return;
+  const rawIdent = $("login-identifier")?.value || "";
+  const rawCode = $("login-secret")?.value || "";
+  await performUnifiedLogin(rawIdent, rawCode);
+}
+
+async function performUnifiedLogin(rawIdentifier, rawCode) {
+  showErr("login-unified-err", "");
+  const trimmedCode = String(rawCode || "").trim();
+  if (!trimmedCode) {
+    showErr("login-unified-err", "Saisis ton code d'accès.");
+    return;
+  }
+  const athleteId = normalizeId(rawIdentifier);
+  const normCode = normalizeCode(trimmedCode);
+
+  const btn = $("btn-login-unified");
+  if (btn) {
+    btn.disabled = true;
+    btn.textContent = "Connexion…";
+  }
+  triggerPortalMascotWake();
+
+  try {
+    const localMap = getLocalAthletes();
+    const localRec = athleteId ? (localMap[athleteId] || null) : null;
+    const hasValidLocal = !!(localRec && normalizeCode(localRec.code) === normCode);
+
+    if (!firestoreAvailable) {
+      await withTimeout(loadFirebase(), hasValidLocal ? 1200 : FIRESTORE_TIMEOUT_MS).catch(() => {});
+    }
+
+    // 1. Si un identifiant est saisi : cherche le compte nominatif et déduit son rôle
+    let matchedUserDoc = null;
+    let userCodeMismatch = false;
+    if (athleteId) {
+      if (firestoreAvailable && db && fsApi) {
+        try {
+          const snap = await withTimeout(
+            fsApi.getDoc(fsApi.doc(db, "athletes", athleteId)),
+            hasValidLocal ? 2000 : FIRESTORE_TIMEOUT_MS
+          );
+          if (snap.exists()) {
+            const remote = snap.data() || {};
+            if (normalizeCode(remote.code) === normCode) {
+              matchedUserDoc = { id: athleteId, data: remote, fromCloud: true };
+            } else {
+              userCodeMismatch = true;
+            }
+          }
+        } catch (_) {}
+      }
+      if (!matchedUserDoc && !userCodeMismatch && hasValidLocal) {
+        matchedUserDoc = { id: athleteId, data: localRec, fromCloud: false };
+      }
+
+      if (matchedUserDoc) {
+        const d = matchedUserDoc.data || {};
+        const role = normalizeUserRole(d.role);
+        const displayName = String(d.prenom || rawIdentifier).trim();
+        if (role === "super_admin") {
+          if ($("login-secret")) $("login-secret").value = "";
+          await waitPortalWake();
+          openAdminDashboard("super_admin");
+          return;
+        }
+        if (role === "admin") {
+          if ($("login-secret")) $("login-secret").value = "";
+          await waitPortalWake();
+          openAdminDashboard("admin");
+          return;
+        }
+        if (role === "professeur") {
+          if ($("login-secret")) $("login-secret").value = "";
+          await waitPortalWake();
+          openProfDashboard(`Connecté : ${displayName} (Professeur)`, athleteId, displayName);
+          return;
+        }
+        if (role === "bureau") {
+          if ($("login-secret")) $("login-secret").value = "";
+          await waitPortalWake();
+          openBureauDashboard(`Bureau · ${displayName}`);
+          return;
+        }
+        if (role === "parent") {
+          const allMap = { ...localMap };
+          if (firestoreAvailable && db && fsApi) {
+            const snapAll = await withTimeout(fsApi.getDocs(fsApi.collection(db, "athletes")), FIRESTORE_TIMEOUT_MS).catch(() => null);
+            if (snapAll) snapAll.forEach(docSnap => { allMap[docSnap.id] = { id: docSnap.id, ...(docSnap.data() || {}) }; });
+          }
+          parentSession = { id: athleteId, ...d };
+          if ($("login-secret")) $("login-secret").value = "";
+          await waitPortalWake();
+          nav("parent");
+          renderParentChildren(allMap);
+          return;
+        }
+        // Adhérent / Judoka par défaut
+        const mergedThemes = matchedUserDoc.fromCloud ? mergeThemes(d.themes, localRec?.themes) : normalizeThemesMap(d.themes);
+        const effBirthDate = normalizeBirthDate(d.birthDate) || normalizeBirthDate(localRec?.birthDate);
+        const effSex = normalizeSex(d.sex) || normalizeSex(localRec?.sex);
+        const effWeight = normalizeWeight(d.weight) ?? normalizeWeight(localRec?.weight);
+        const rJp = normalizeJudoProfile(d.judoProfile);
+        const lJp = normalizeJudoProfile(localRec?.judoProfile);
+        const effJudoProfile = matchedUserDoc.fromCloud
+          ? ((Date.parse(lJp.updatedAt || "") || 0) > (Date.parse(rJp.updatedAt || "") || 0) ? lJp : (hasJudoProfileContent(rJp) ? rJp : lJp))
+          : rJp;
+        state = {
+          id: athleteId,
+          name: displayName,
+          nom: normalizeNom(d.nom || localRec?.nom),
+          code: normalizeCode(d.code),
+          profileType: normalizeProfileType(d.profileType),
+          birthDate: effBirthDate,
+          sex: effSex,
+          weight: effWeight,
+          judoProfile: effJudoProfile,
+          documentsMeta: normalizeDocumentsMeta(d.documentsMeta || localRec?.documentsMeta),
+          createdAt: d.createdAt || nowISO(),
+          quizzes: mergedThemes
+        };
+        if (matchedUserDoc.fromCloud) {
+          setSyncBadges("live", "☁️ Synchro OK");
+          if (localRec?.themes && firestoreAvailable && db && fsApi) {
+            fsApi.setDoc(fsApi.doc(db, "athletes", athleteId), { themes: mergedThemes }, { merge: true }).catch(() => {});
+          }
+        } else {
+          setSyncBadges("local", "🟠 Hors ligne");
+          toast("Mode hors ligne : tes réponses locales sont chargées.");
+        }
+        saveLocalAthlete(state.id, {
+          prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType,
+          birthDate: state.birthDate, sex: state.sex, weight: state.weight, judoProfile: state.judoProfile,
+          documentsMeta: state.documentsMeta, createdAt: state.createdAt, themes: state.quizzes
+        });
+        saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType });
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: state.name, quizzes: state.quizzes })); } catch (e) {}
+        if ($("login-secret")) $("login-secret").value = "";
+        startAthleteUnlockListener(state.id);
+        await waitPortalWake();
+        nav("welcome");
+        toast(`Bienvenue ${state.name} ! ${getProfileMeta(state.profileType).icon}`);
+        if (isProfileInfoMissing(state)) {
+          setTimeout(() => openAthleteProfileInfoModal(true), 250);
+        }
+        return;
+      }
+    }
+
+    // 2. Codes globaux encadrants (Super-Admin, Coach Mental, Professeur, Bureau)
+    const saCode = await fetchSuperAdminCode();
+    if (trimmedCode === saCode) {
+      if ($("login-secret")) $("login-secret").value = "";
+      await waitPortalWake();
+      openAdminDashboard("super_admin");
+      return;
+    }
+    const adminCode = await fetchAdminCode();
+    if (trimmedCode === adminCode) {
+      if ($("login-secret")) $("login-secret").value = "";
+      await waitPortalWake();
+      openAdminDashboard("admin");
+      return;
+    }
+    const profCode = await fetchProfCode();
+    if (trimmedCode === profCode) {
+      if ($("login-secret")) $("login-secret").value = "";
+      await waitPortalWake();
+      openProfDashboard("Fiches chaise & Licences", "", "");
+      return;
+    }
+    const bureauCode = await fetchBureauCode();
+    if (trimmedCode === bureauCode) {
+      if ($("login-secret")) $("login-secret").value = "";
+      await waitPortalWake();
+      openBureauDashboard("Statistiques agrégées sans détail");
+      return;
+    }
+
+    if (userCodeMismatch) {
+      showErr("login-unified-err", "Code d'accès incorrect pour ce profil.");
+    } else if (athleteId) {
+      showErr("login-unified-err", "Aucun accès trouvé pour cet identifiant / code.");
+    } else {
+      showErr("login-unified-err", "Code d'accès invalide (ou saisis ton prénom pour un compte personnel).");
+    }
+  } finally {
+    if (btn) {
+      btn.disabled = false;
+      btn.textContent = "Entrer dans mon espace";
+    }
+    if ($("screen-portal")?.classList.contains("on")) sleepPortalMascot();
+  }
 }
 
 async function loginAthlete(e) {
-  e.preventDefault();
-  if (!requireCguAccepted("login-athlete-err")) return;
-  await performAthleteLogin($("login-prenom").value, $("login-code").value);
+  return loginUnified(e);
 }
 
 async function performAthleteLogin(rawPrenom, rawCode) {
@@ -5332,7 +6039,7 @@ async function loginBureau(e) {
 
 function openBureauDashboard(label = "Statistiques agrégées sans détail") {
   if ($("bureau-role-sub")) $("bureau-role-sub").textContent = label;
-  if ($("bureau-mascot")) $("bureau-mascot").innerHTML = mascotSVG("focused");
+  if ($("bureau-mascot")) mountTanuki3D($("bureau-mascot"), "focused");
   syncMascotVisibilityUI();
   nav("bureau");
   startBureauRealtime();
@@ -8268,9 +8975,9 @@ function confirmReset() {
 /* ---------- Quiz ---------- */
 function setMascot(expr, anim) {
   const m = $("q-mascot");
-  m.innerHTML = mascotSVG(expr);
-  m.className = anim;
-  void m.offsetWidth;
+  if (!m) return;
+  m.className = "tanuki-3d-host " + (anim || "m-idle");
+  mountTanuki3D(m, expr);
 }
 function openQuiz(id, passNum = null) {
   const rawQuiz = QUIZZES.find(x => x.id === id);
@@ -12178,10 +12885,8 @@ function syncPortalCguUI() {
   const chk = $("portal-cgu-chk");
   if (chk) chk.checked = accepted;
   if ($("portal-cgu-box")) $("portal-cgu-box").classList.toggle("ok", accepted);
-  ["btn-login-athlete", "btn-login-prof", "btn-login-admin"].forEach(id => {
-    const b = $(id);
-    if (b) b.disabled = !accepted;
-  });
+  const b = $("btn-login-unified");
+  if (b) b.disabled = !accepted;
 }
 
 function onPortalCguChange() {
@@ -12193,14 +12898,10 @@ function onPortalCguChange() {
     try { localStorage.removeItem(CGU_STORAGE_KEY); } catch (_) {}
   }
   if ($("portal-cgu-box")) $("portal-cgu-box").classList.toggle("ok", ok);
-  ["btn-login-athlete", "btn-login-prof", "btn-login-admin"].forEach(id => {
-    const b = $(id);
-    if (b) b.disabled = !ok;
-  });
+  const b = $("btn-login-unified");
+  if (b) b.disabled = !ok;
   if (ok) {
-    showErr("login-athlete-err", "");
-    showErr("login-prof-err", "");
-    showErr("login-admin-err", "");
+    showErr("login-unified-err", "");
   }
 }
 
@@ -12371,15 +13072,15 @@ function toggleLegacyOled(forceVal) {
   if (lbl) lbl.textContent = next ? "Mode Zen" : "Tapis OLED";
   try { localStorage.setItem("dojo_legacy_oled", next ? "1" : "0"); } catch {}
   if ($("portal-mascot")) sleepPortalMascot();
-  if ($("welcome-mascot")) $("welcome-mascot").innerHTML = mascotSVG("happy");
-  if ($("bureau-mascot")) $("bureau-mascot").innerHTML = mascotSVG("focused");
+  if ($("welcome-mascot")) mountTanuki3D($("welcome-mascot"), "happy");
+  if ($("bureau-mascot")) mountTanuki3D($("bureau-mascot"), "focused");
 }
 
 /* Exposition des handlers utilisés par les attributs HTML (type="module") */
 Object.assign(window, {
   toggleLegacyOled, toggleMascotVisibility, tapMascot,
   nav, setName, switchPortalTab, togglePwd, resumeSavedSession,
-  loginAthlete, logoutAthlete, loginAdmin, logoutAdmin,
+  loginUnified, loginAthlete, logoutAthlete, loginAdmin, logoutAdmin,
   loginSuperAdmin, updateSuperAdminCode, loginBureau, logoutBureau, updateBureauCode,
   loginParent, logoutParent, onPermissionCellChange, savePermissionsMatrix,
   loginProf, logoutProf, renderProfList, openProfAthlete, backToProfList, exportProfChairLicensesPdf,
