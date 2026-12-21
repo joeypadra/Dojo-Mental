@@ -604,8 +604,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <span id="r-date" style="font-size:11px;font-weight:800;color:var(--muted)"></span>
       </div>
       <div id="r-title" class="truncate" style="font-size:11px;font-weight:800;color:var(--sky-d);margin-top:2px"></div>
-      <div style="font-size:15px;font-weight:900;margin-top:2px">🎉 Merci, quiz terminé !</div>
-      <div style="font-size:11px;font-weight:700;color:var(--muted)">Prends une capture d'écran de cette page et envoie-la à ton coach !</div>
+      <div id="r-heading" style="font-size:15px;font-weight:900;margin-top:2px">Quiz terminé, merci !</div>
+      <div id="r-subtitle" style="font-size:11px;font-weight:700;color:var(--muted)">Tu peux faire une capture d'écran de cette page ou la transmettre à ton coach.</div>
     </div>
   </div>
   <div id="r-pass-tabs" class="pass-tabs" style="display:none"></div>
@@ -7711,6 +7711,7 @@ function renderAdminAthleteDetail(refreshNotes = false) {
     $("ad-theme-desc").style.display = desc ? "block" : "none";
   }
 
+  const isCoachAdmin = currentStaffRole === "admin";
   // Compteurs par lettre (+ graphique VAKSA pondéré sur le Thème 1)
   const cBar = $("ad-counters");
   cBar.style.gridTemplateColumns = `repeat(${quiz.letters.length},1fr)`;
@@ -7731,18 +7732,18 @@ function renderAdminAthleteDetail(refreshNotes = false) {
     const counts = getLetterCounts(quiz, activePass.answers);
     cBar.innerHTML = quiz.letters.map(l => `<div class="cnt L-${l}"><span class="badge">${l}</span>${counts[l]}</div>`).join("");
     if ($("ad-vakog-chart")) {
-      const diagHtml = renderThemeDiagnosticCardHtml(quiz, activePass);
+      const diagHtml = isCoachAdmin ? renderThemeDiagnosticCardHtml(quiz, activePass) : "";
       $("ad-vakog-chart").innerHTML = diagHtml;
       $("ad-vakog-chart").style.display = diagHtml ? "block" : "none";
     }
   }
 
-  // Grille Q1 à Q20 cliquable (avec surbrillance évolution, choix secondaire Thème 1, pastille diagnostic Thèmes 2-8 & filtre NSP)
+  // Grille Q1 à Q20 cliquable (avec surbrillance évolution, choix secondaire Thème 1, pastille diagnostic Thèmes 2-8 réservée au Coach Mental & filtre NSP)
   $("ad-grid").innerHTML = activePass.answers.map((ans, i) => {
     const code = ans || "-";
     const sec = isDual ? (activePass.secondaryAnswers?.[i] || null) : null;
     const secHtml = sec ? `<span class="cell-sec">+${sec}</span>` : "";
-    const valCode = !isDual && ans ? getQuestionValence(quiz.id, i, ans) : "";
+    const valCode = isCoachAdmin && !isDual && ans ? getQuestionValence(quiz.id, i, ans) : "";
     const valDotHtml = valCode === "G" ? `<span class="cell-val-dot g" title="Ressource"></span>`
       : valCode === "A" ? `<span class="cell-val-dot a" title="Vigilance modérée"></span>`
       : valCode === "R" ? `<span class="cell-val-dot r" title="Signal d'alerte"></span>` : "";
@@ -9272,9 +9273,18 @@ function renderResultsView() {
     syncThemeRoot(qs, activeQuiz.id);
     saveState(activeQuiz.id);
   }
-  $("r-name").textContent = state.name || (state.profileType === "vie_generale" ? "Participant" : "Judoka");
+  const isVieGen = state.profileType === "vie_generale";
+  $("r-name").textContent = state.name || (isVieGen ? "Participant" : "Judoka");
   $("r-date").textContent = slot.date || "—";
   $("r-title").textContent = `${activeQuiz.short} · Passage ${resultsPassNum}`;
+  if ($("r-heading")) {
+    $("r-heading").textContent = "Quiz terminé, merci !";
+  }
+  if ($("r-subtitle")) {
+    $("r-subtitle").textContent = isVieGen
+      ? "Tu peux faire une capture d'écran de cette page ou copier le résumé si besoin."
+      : "Tu peux faire une capture d'écran de cette page ou la transmettre à ton coach.";
+  }
 
   // Onglets Passage 1 / Passage 2 / Passage 3 si plusieurs passages existent
   const tabsWrap = $("r-pass-tabs");
@@ -9292,6 +9302,7 @@ function renderResultsView() {
   cBar.style.gridTemplateColumns = `repeat(${activeQuiz.letters.length},1fr)`;
   if (isDual) {
     const wStats = getTheme1WeightedStats(activeQuiz, slot);
+    cBar.style.display = "";
     cBar.innerHTML = activeQuiz.letters.map(l => {
       const p = wStats.primary[l] || 0;
       const s = wStats.secondary[l] || 0;
@@ -9304,24 +9315,31 @@ function renderResultsView() {
       $("r-vakog-chart").style.display = "block";
     }
   } else {
-    const counts = getLetterCounts(activeQuiz, slot.answers);
-    cBar.innerHTML = activeQuiz.letters.map(l => `<div class="cnt L-${l}"><span class="badge">${l}</span>${counts[l]}</div>`).join("");
+    const answeredCount = slot.answers.filter(Boolean).length;
+    const recipient = isVieGen ? "référent" : "coach";
+    cBar.innerHTML = "";
+    cBar.style.display = "none";
     if ($("r-vakog-chart")) {
-      const diagHtml = renderThemeDiagnosticCardHtml(activeQuiz, slot);
-      $("r-vakog-chart").innerHTML = diagHtml;
-      $("r-vakog-chart").style.display = diagHtml ? "block" : "none";
+      const confirmTitle = answeredCount >= 20
+        ? "Réponses bien enregistrées"
+        : "Passage en cours";
+      const confirmBody = answeredCount >= 20
+        ? `Tes 20 réponses sont bien enregistrées. Le bilan détaillé sera analysé avec ton ${recipient} lors de l'échange.`
+        : `${answeredCount}/20 réponses enregistrées pour ce passage. Tu pourras reprendre à tout moment.`;
+      $("r-vakog-chart").innerHTML = `<div class="vakog-card" style="gap:4px">
+        <div style="font-size:13.5px;font-weight:900;color:var(--ink)">${confirmTitle}</div>
+        <div style="font-size:12.5px;font-weight:700;color:var(--muted);line-height:1.45">${confirmBody}</div>
+      </div>`;
+      $("r-vakog-chart").style.display = "block";
     }
   }
 
+  // Côté questionné : grille Q1–Q20 neutre sur les Thèmes 2 à 8 (aucune pastille vert/orange/rouge).
   $("r-grid").innerHTML = slot.answers.map((ans, i) => {
     const code = ans || "-";
     const sec = isDual && ans !== activeQuiz.unk ? (slot.secondaryAnswers?.[i] || null) : null;
     const secHtml = sec ? `<span class="cell-sec">+${sec}</span>` : "";
-    const valCode = !isDual && ans ? getQuestionValence(activeQuiz.id, i, ans) : "";
-    const valDotHtml = valCode === "G" ? `<span class="cell-val-dot g"></span>`
-      : valCode === "A" ? `<span class="cell-val-dot a"></span>`
-      : valCode === "R" ? `<span class="cell-val-dot r"></span>` : "";
-    return `<button type="button" class="cell ${ans ? "L-" + ans : "L-F"}" onclick="showDetail(${i})"><span class="row" style="gap:4px">${valDotHtml}<span>Q${i + 1}</span></span><span class="row" style="gap:0"><span class="badge">${code}</span>${secHtml}</span></button>`;
+    return `<button type="button" class="cell ${ans ? "L-" + ans : "L-F"}" onclick="showDetail(${i})"><span>Q${i + 1}</span><span class="row" style="gap:0"><span class="badge">${code}</span>${secHtml}</span></button>`;
   }).join("");
   if ($("r-dual-list")) {
     if (isDual) {
@@ -9378,19 +9396,21 @@ function showDetail(idx) {
 }
 function updateSentBtn() {
   const sent = !!ensurePassSlot(ensureQuizState(activeQuiz.id), resultsPassNum, activeQuiz.id).sent;
+  const recipient = state.profileType === "vie_generale" ? "référent" : "coach";
   const b = $("r-btn-sent");
   b.className = "btn btn-sm " + (sent ? "btn-sky" : "btn-ghost");
-  b.textContent = sent ? "☑ Envoyé au coach" : "☐ Marquer envoyé";
+  b.textContent = sent ? `☑ Envoyé au ${recipient}` : "☐ Marquer envoyé";
 }
 function toggleSentResult() {
   const qs = ensureQuizState(activeQuiz.id);
   const slot = ensurePassSlot(qs, resultsPassNum, activeQuiz.id);
+  const recipient = state.profileType === "vie_generale" ? "référent" : "coach";
   slot.sent = !slot.sent;
   slot.updatedAt = nowISO();
   syncThemeRoot(qs, activeQuiz.id);
   saveState(activeQuiz.id);
   updateSentBtn();
-  toast(slot.sent ? "✅ Marqué comme envoyé au coach !" : "Statut « Envoyé » retiré.");
+  toast(slot.sent ? `Marqué comme envoyé au ${recipient}.` : "Statut « Envoyé » retiré.");
 }
 function copySummary() {
   const isDual = isTheme1Dual(activeQuiz.id);
@@ -10891,6 +10911,10 @@ function computeFitnessAnalysis(ath) {
 }
 
 function openFitnessReportModal() {
+  if (currentStaffRole !== "admin") {
+    toast("Rapport réservé au Coach Mental.");
+    return;
+  }
   const ath = adminAthletes[adminCurrentAthleteId];
   if (!ath) return;
   const rep = computeFitnessAnalysis(ath);
