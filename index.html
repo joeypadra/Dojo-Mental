@@ -549,7 +549,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       </div>
       <button id="hub-btn-strip" class="btn btn-sky btn-icon" style="display:none" onclick="openUserDocsStripModal()" title="Voir mes 3 documents en frise horizontale" aria-label="Frise 3 documents">🗂️</button>
       <button id="hub-btn-judo" class="btn btn-ghost btn-icon" onclick="openJudoProfileModal('athlete')" title="Mon profil Judo & Palmarès" aria-label="Profil Judo">🏆</button>
-      <button class="btn btn-ghost btn-icon" onclick="openAthleteProfileInfoModal(false)" title="Mes informations (âge, sexe, poids)" aria-label="Mes informations">👤</button>
+      <button id="hub-btn-info" class="btn btn-ghost btn-icon" onclick="openAthleteProfileInfoModal(false)" title="Mes informations (âge, sexe, poids)" aria-label="Mes informations">👤</button>
       <button class="btn btn-ghost btn-icon" onclick="logoutAthlete()" title="Se déconnecter" aria-label="Se déconnecter">⎋</button>
     </div>
   </div>
@@ -580,6 +580,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <span id="q-speech"></span>
       </div>
     </div>
+    <p id="q-quiz-desc" style="display:none;margin:8px 2px 0;font-size:12px;font-weight:700;color:var(--muted);line-height:1.4;background:var(--card-2);border:1px solid var(--line);border-radius:12px;padding:8px 11px"></p>
     <div id="q-dual-hint" class="dual-hint-banner" style="display:none">
       💡 Vous pouvez sélectionner jusqu'à <b>2 réponses</b> : votre <b>choix principal</b> (1<sup>er</sup> clic) et, si besoin, un <b>choix secondaire</b> (2<sup>e</sup> clic).
     </div>
@@ -714,6 +715,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
           <option value="sport_general">⚡ Sport Général / Multisport (7 thèmes · 140 q.)</option>
           <option value="asso_team">🤝 Équipe &amp; Gouvernance Associative (5 thèmes · 100 q.)</option>
           <option value="fitness_wellbeing">🌿 Remise en forme &amp; Vie quotidienne (8 thèmes · 160 q.)</option>
+          <option value="vie_generale">🧭 Vie Générale (8 thèmes · 160 q.)</option>
         </select>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px">
@@ -921,6 +923,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
           <option value="sport_general">⚡ Multisport (7)</option>
           <option value="asso_team">🤝 Équipe &amp; Gouv. (5)</option>
           <option value="fitness_wellbeing">🌿 Remise en forme (8)</option>
+          <option value="vie_generale">🧭 Vie Générale (8)</option>
         </select>
         <select id="ad-role-select" class="prof-select-sm" aria-label="Rôle d'accès" onchange="changeAdminAthleteRole(this.value)">
           <option value="adherent">🥋 Adhérent</option>
@@ -977,7 +980,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   </div>
 
   <!-- Sous-onglets Fiche Athlète -->
-  <div class="seg seg-4" role="tablist">
+  <div id="ad-sub-tabs" class="seg seg-4" role="tablist">
     <button type="button" id="ad-sub-quiz" class="on" onclick="switchAdminAthleteTab('quiz')">📊 Quiz</button>
     <button type="button" id="ad-sub-comp" onclick="switchAdminAthleteTab('comp')">🏆 Compét. (<span id="ad-comp-count">0</span>)</button>
     <button type="button" id="ad-sub-judo" onclick="switchAdminAthleteTab('judo')">📂 Docs &amp; Judo</button>
@@ -1022,6 +1025,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <div style="min-width:0;flex:1">
           <div id="ad-theme-title" class="truncate" style="font-size:13.5px;font-weight:900"></div>
           <div id="ad-theme-meta" style="font-size:11px;font-weight:800;color:var(--muted)"></div>
+          <div id="ad-theme-desc" style="display:none;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35;margin-top:3px"></div>
         </div>
         <button id="ad-btn-reset-theme" type="button" class="btn btn-rose btn-sm" style="padding:5px 9px;font-size:11px;flex-shrink:0" onclick="askResetAdminTheme()" title="Effacer uniquement les réponses de ce thème">🔄 Réinitialiser</button>
       </div>
@@ -1480,6 +1484,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
           <option value="sport_general">⚡ Sport Général / Multisport (7 thèmes)</option>
           <option value="asso_team">🤝 Équipe &amp; Gouvernance Associative (5 thèmes)</option>
           <option value="fitness_wellbeing">🌿 Remise en forme &amp; Vie quotidienne (8 thèmes)</option>
+          <option value="vie_generale">🧭 Vie Générale (8 thèmes)</option>
         </select>
       </div>
 
@@ -1826,7 +1831,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <h4>1. Objet du service</h4>
       <p><b>Dojo Mental</b> (site web et application mobile <i>Dojo Mental Coach</i>) est un outil pédagogique d'accompagnement et de profilage mental destiné aux pratiquants sportifs, aux professeurs / enseignants et aux encadrants du club.</p>
       <h4>2. Nature non médicale</h4>
-      <p>Les questionnaires, indicateurs VAKOG, diagnostics automatiques et repères de coaching fournis par l'application ont une vocation exclusivement sportive et éducative. Ils ne constituent en aucun cas un diagnostic médical, psychologique ou thérapeutique et ne remplacent pas l'avis d'un professionnel de santé.</p>
+      <p>Les questionnaires, indicateurs VAKSA (méthode créée par Joey Padra), diagnostics automatiques et repères de coaching fournis par l'application ont une vocation exclusivement sportive et éducative. Ils ne constituent en aucun cas un diagnostic médical, psychologique ou thérapeutique et ne remplacent pas l'avis d'un professionnel de santé.</p>
       <h4>3. Accès, comptes et rôles</h4>
       <p>L'accès s'effectue par code personnel ou rôle dédié (<b>Adhérent</b>, <b>Professeur</b>, <b>Administrateur</b>). Chaque utilisateur s'engage à préserver la confidentialité de son code d'accès. Les Professeurs n'accèdent qu'aux élèves qui leur sont explicitement assignés par l'Administrateur.</p>
       <h4>4. Données personnelles, pièces justificatives &amp; RGPD</h4>
@@ -1867,7 +1872,7 @@ const firebaseConfig = {
 const APP_VERSION = "6.9.0";
 const CGU_VERSION = "1.0";
 const CGU_STORAGE_KEY = "dojo_mental_cgu_v1";
-const THEME1_DUAL_IDS = new Set(["q1", "f1"]);
+const THEME1_DUAL_IDS = new Set(["q1", "f1", "v1"]);
 const VAKOG_CHANNEL_META = {
   A: { label: "Visuel", icon: "👁️" },
   B: { label: "Auditif", icon: "🎧" },
@@ -1881,8 +1886,8 @@ const DEFAULT_PROF_CODE = "PROF2026";
 const DEFAULT_SUPER_ADMIN_CODE = "SUPERADMIN2026";
 const DEFAULT_BUREAU_CODE = "BUREAU2026";
 const FIRESTORE_TIMEOUT_MS = 3500;
-const SOCLE_THEMES = new Set(["q1", "q6", "q8", "f1", "f6", "f8"]);
-const EVOLUTIVE_THEMES = new Set(["q2", "q3", "q4", "q5", "q7", "q9", "f2", "f3", "f4", "f5", "f7"]);
+const SOCLE_THEMES = new Set(["q1", "q6", "q8", "f1", "f6", "f8", "v1", "v6", "v8"]);
+const EVOLUTIVE_THEMES = new Set(["q2", "q3", "q4", "q5", "q7", "q9", "f2", "f3", "f4", "f5", "f7", "v2", "v3", "v4", "v5", "v7"]);
 const CACHE_COACH_NOTES_KEY = "dojo_mental_v4_coach_notes";
 const CACHE_PROF_CODE_KEY = "dojo_mental_v6_prof_code";
 const CACHE_SUPER_ADMIN_CODE_KEY = "dojo_mental_v6_superadmin_code";
@@ -1910,7 +1915,7 @@ const PERMISSIONS_MODULES_META = {
   competition_feeling: { label: "Ressenti compétition (athlète)", allowed: ["none", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
   coaching_feeling: { label: "Ressenti coaching (pastille, résumé, notes privées)", allowed: ["none", "limited_view", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
   quiz_answers_detail: { label: "Détail réponses questions (Q1..Q20)", allowed: ["none", "view"], lockedAll: true, lockReason: "Verrouillé au Coach Mental seul" },
-  psychometrics_summary: { label: "Synthèse bilans & VAKOG", allowed: ["none", "limited_view", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
+  psychometrics_summary: { label: "Synthèse bilans & VAKSA", allowed: ["none", "limited_view", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
   coach_notes: { label: "Notes coaching & Fiche Chaise", allowed: ["none", "limited_view", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
   judo_profile: { label: "Profil technique Judo", allowed: ["none", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
   documents: { label: "Documents (licences, CNI)", allowed: ["none", "limited_view", "view", "edit_and_view"], lockedRoles: ["super_admin", "bureau"] },
@@ -1962,7 +1967,7 @@ function normalizeUserRole(val) {
   return "adherent";
 }
 
-/* ---------- Définition des 5 profils & moteur d'adaptation textuelle ---------- */
+/* ---------- Définition des 6 profils & moteur d'adaptation textuelle ---------- */
 const PROFILES = {
   judo_comp: {
     id: "judo_comp",
@@ -2003,6 +2008,15 @@ const PROFILES = {
     short: "Remise en forme",
     tone: "sage",
     themes: ["f1", "f2", "f3", "f4", "f5", "f6", "f7", "f8"]
+  },
+  vie_generale: {
+    id: "vie_generale",
+    icon: "🧭",
+    label: "Vie Générale",
+    short: "Vie Générale",
+    subtitle: "Vie quotidienne, travail, études, famille et relations",
+    tone: "sky",
+    themes: ["v1", "v2", "v3", "v4", "v5", "v6", "v7", "v8"]
   }
 };
 
@@ -2451,8 +2465,9 @@ function adaptTextForProfile(str, profileType) {
 function getAdaptedQuiz(quiz, profileType) {
   const p = normalizeProfileType(profileType);
   if (!quiz || p === "judo_comp") return quiz;
-  // q9 (asso_team) et f1..f8 (fitness_wellbeing) sont nativement rédigés : aucune transposition
+  // q9 (asso_team), f1..f8 (fitness_wellbeing) et v1..v8 (vie_generale) sont nativement rédigés : aucune transposition
   if (quiz.id.startsWith("f") || p === "fitness_wellbeing") return quiz;
+  if (quiz.id.startsWith("v") || p === "vie_generale") return quiz;
   if (p === "asso_team" && quiz.id === "q9") return quiz;
   const key = `${quiz.id}::${p}`;
   if (_adaptedQuizCache.has(key)) return _adaptedQuizCache.get(key);
@@ -3275,6 +3290,206 @@ const QUIZZES = [
             ["Ta capacité à repérer tes signaux internes (vraie faim vs soif, fatigue vs stress) :", "Très bonne, tu sais vite ce dont ton corps a réellement besoin.", "Tu apprends peu à peu à faire la différence.", "Tu confonds souvent fatigue, stress et envie de manger.", "Tu t'en rends compte surtout après coup."],
             ["Si tu dois choisir entre une séance très intense mais épuisante ou une séance modérée mais régulière :", "Intense, tu aimes sentir que tu te dépenses fort.", "Modérée et régulière, pour tenir sur la durée sans te dégoûter.", "Alterner les deux selon ton énergie de la semaine.", "Commencer modéré et monter progressivement l'intensité."],
             ["À la fin d'une semaine, comment évalues-tu si tu es sur la bonne voie ?", "À ta régularité globale sur tes séances et ton hydratation.", "À ton niveau d'énergie, ton moral et la qualité de ton sommeil.", "Aux chiffres de ta pesée hebdomadaire.", "À ton ressenti corporel global (moins de raideurs, meilleur souffle)."]
+        ]
+    },
+    {
+        id: "v1", icon: "🧠", title: "1. Fonctionnement mental et canaux cognitifs (VAKSA)", short: "1. Canaux VAKSA", description: "Ce questionnaire observe comment tu captes les informations, prends tes décisions et récupères dans la vie quotidienne selon les 5 axes VAKSA (méthode créée par Joey Padra) : Visuel, Auditif, Kinesthésique, Sensoriel et Analytique. Pour chaque situation, choisis une réponse principale (1 point) et, si elle te correspond aussi, une réponse secondaire (0,5 point).", tone: "sky", letters: ["A", "B", "C", "D", "E", "F"], unk: "F", unkText: "Je ne sais pas / Je ne connais pas cette situation",
+        q: [
+            ["Tu dois te rendre à un rendez-vous dans un quartier que tu ne connais pas. Qu'est-ce qui t'aide le plus à te repérer ?", "Visualiser le trajet sur une carte et repérer les bâtiments ou carrefours marquants.", "Écouter le guidage vocal ou demander les indications à quelqu'un de vive voix.", "Avancer sur place et ajuster ma direction au fil des rues que je traverse.", "Sentir intérieurement si je suis détendu ou tendu en avançant dans la bonne direction.", "Noter les noms de rues, les numéros, le nombre d'arrêts et l'heure d'arrivée prévue."],
+            ["Au travail, on te présente un nouveau logiciel à utiliser dès demain. Comment prends-tu tes marques en premier ?", "Je regarde l'interface, les menus et les icônes, ou je suis un tutoriel en vidéo.", "Je demande à un collègue de m'expliquer oralement comment il s'en sert.", "Je clique directement partout et j'essaie les fonctions sur un exemple concret.", "Je fais attention à ma sensation de calme ou d'agacement pour savoir si j'ai besoin d'une pause avant de continuer.", "Je lis la notice étape par étape et je note la logique des menus dans un document."],
+            ["Quand tu révises un cours dense avant un examen, qu'est-ce qui t'aide le plus à retenir l'essentiel ?", "Faire des schémas, surligner en couleur et mémoriser la mise en page des fiches.", "Relire à voix haute, m'enregistrer ou expliquer le sujet à quelqu'un.", "Recopier les points clés à la main ou marcher dans la pièce en révisant.", "Repérer les passages où je me sens serein ou crispé pour ajuster mon rythme de travail.", "Découper le cours en plans numérotés, dates, définitions et liens de cause à effet."],
+            ["Tu dois monter un meuble en kit acheté en magasin. Quelle est ta façon la plus naturelle de t'y prendre ?", "Je regarde d'abord les dessins du montage pour imaginer le rendu final.", "Je lis les consignes à voix haute ou je suis une explication orale si j'en trouve une.", "Je sors les planches, je manipule les pièces et j'essaie de voir comment elles s'emboîtent.", "J'écoute mon niveau de patience et de tension physique pour éviter de forcer si je m'énerve.", "Je trie toute la visserie par référence et je coche chaque étape dans l'ordre exact."],
+            ["Après une conversation importante avec un proche, qu'est-ce qui te revient le plus vite en mémoire ?", "Son expression de visage, son regard et la scène dans la pièce.", "Le ton de sa voix, ses silences et quelques phrases exactes.", "Les gestes échangés, une poignée de main ou ce que je faisais de mes mains pendant l'échange.", "La sensation physique restée en moi après : soulagement dans la poitrine, gorge serrée ou chaleur.", "Le résumé des faits évoqués, les accords pris et les points qui restent à vérifier."],
+            ["Pendant une réunion un peu longue avec des collègues, qu'est-ce qui retient surtout ton attention ?", "Les diapositives, les tableaux affichés à l'écran et les expressions des participants.", "Le rythme des prises de parole, les intonations et les reformulations entendues.", "Le fait de griffonner, tenir mon stylo ou passer vite à une action concrète.", "Mon état intérieur : baisse de souffle, raideur dans la nuque ou énergie calme.", "La cohérence des chiffres, l'ordre du jour et le respect des délais annoncés."],
+            ["Quand tu repenses à un bon repas de famille, qu'est-ce qui revient en premier dans ta tête ?", "Les couleurs sur la table, la lumière de la pièce et les visages souriants.", "Les rires, les discussions qui se croisent et la musique en fond.", "La texture des plats, le verre tenu en main ou l'agitation pour aider à servir.", "La sensation de bien-être, de détente et de légèreté ressentie en moi à ce moment.", "La date, les personnes présentes, le menu et la façon dont l'événement était organisé."],
+            ["Tu as une nouvelle idée de projet personnel. Comment commences-tu à la mettre à plat ?", "Je rassemble des images d'inspiration ou je dessine un croquis du résultat voulu.", "J'en discute avec un ami ou je m'enregistre une note vocale pour entendre mon idée.", "Je teste un premier petit prototype ou je passe à l'action avec ce que j'ai sous la main.", "Je vérifie ce que cette idée éveille en moi : élan calme, poids sur l'estomac ou fatigue.", "J'écris une liste d'étapes, un budget prévisionnel et des échéances réalistes."],
+            ["Quand tu fais le point sur ton budget du mois, qu'est-ce qui te parle le plus vite ?", "Un graphique coloré ou une vue claire qui montre d'un coup d'œil les postes de dépense.", "Me résumer la situation à voix haute ou en parler avec mon partenaire.", "Trier les tickets papier, poser les factures à plat sur la table et classer les enveloppes.", "Le niveau de sérénité ou de serrement dans le ventre quand je pense à mes comptes.", "Le tableau précis avec chaque montant, la date des prélèvements et le solde exact."],
+            ["En formation ou en cours, comment préfères-tu garder une trace utile de ce qui est dit ?", "Je fais des cartes visuelles avec des flèches, des encadrés et des couleurs.", "J'écoute attentivement sans trop écrire, ou je réécoute l'enregistrement ensuite.", "J'écris à la main dans un carnet et je participe dès qu'il y a un exercice pratique.", "Je note juste ce qui me parle fort et je repère les moments où ma fatigue interne baisse mon attention.", "Je tape des notes structurées par titres, sous-points, exemples et chiffres clés."],
+            ["Tu hésites entre deux choix professionnels importants. Qu'est-ce qui pèse le plus pour trancher ?", "Arriver à me projeter en images dans mon futur bureau et mon quotidien.", "Ce que j'entends quand j'en parle autour de moi et la petite voix qui me répond.", "Rencontrer les équipes en vrai, visiter les lieux et me mettre concrètement en situation.", "Ce que je ressens dans le corps en imaginant chaque piste : respiration ouverte ou nœud interne.", "Un tableau comparatif des avantages, inconvénients, salaire, trajets et perspectives."],
+            ["Tu sens que le courant passe moins bien avec un ami depuis quelques jours. Qu'est-ce qui te met la puce à l'oreille en premier ?", "Un détail vu dans son regard, sa posture ou la façon dont ses messages s'affichent.", "Un changement dans le ton de sa voix, des réponses plus courtes ou des silences inhabituels.", "Une attitude distante physiquement : moins de gestes chaleureux, il évite de s'asseoir près de moi.", "Un malaise intérieur discret que je ressens quand je lis son prénom ou que je pense à lui.", "La fréquence des échanges qui a baissé et la comparaison avec son comportement habituel."],
+            ["Tu veux essayer une nouvelle recette à la maison. Qu'est-ce qui te guide le mieux pendant que tu cuisines ?", "Les photos de chaque étape et la couleur des aliments pendant la cuisson.", "Une vidéo commentée où quelqu'un explique le geste ou le bruit de la poêle.", "Goûter, toucher les textures et ajuster le geste au fur et à mesure avec les mains.", "Ma faim réelle, mon énergie du moment et le plaisir interne que m'apporte l'odeur.", "Respecter exactement les grammes, la température du four et le minuteur."],
+            ["Tu bloques depuis un moment sur une tâche créative ou de bricolage. Que fais-tu pour relancer la machine ?", "Je prends du recul pour observer l'ensemble et chercher une nouvelle disposition visuelle.", "J'appelle quelqu'un pour en parler ou je mets une musique qui change l'ambiance.", "Je change de pièce, je marche quelques minutes ou je manipule une autre pièce concrètement.", "Je m'assois au calme et je souffle lentement pour relâcher la tension dans les épaules.", "Je relis le problème point par point pour trouver la cause précise du blocage."],
+            ["Un proche t'annonce une nouvelle inattendue. Quelle est ta toute première façon de l'intégrer ?", "Des images défilent dans ma tête sur ce que cela va changer concrètement.", "Je répète intérieurement les mots exacts qu'il vient de prononcer.", "J'ai besoin de bouger, de ranger quelque chose ou de poser un acte immédiat.", "Je repère aussitôt la réaction physique en moi : chaleur, souffle coupé ou cœur qui accélère.", "Je pose des questions précises pour vérifier les faits, les dates et la suite logique."],
+            ["Tu te lances dans un grand rangement chez toi le week-end. Qu'est-ce qui te donne le rythme ?", "Voir les surfaces se dégager et imaginer l'aspect final de chaque pièce.", "Mettre de la musique, un podcast ou une émission en fond sonore.", "Trier les objets avec mes mains et bouger d'une pièce à l'autre sans m'arrêter.", "Rester à l'écoute de mon énergie physique et m'arrêter dès que la lourdeur s'installe.", "Suivre une liste par zones, trier par catégories et chronométrer chaque étape."],
+            ["Un responsable te confie une mission avec plusieurs contraintes. Comment t'assures-tu d'avoir bien compris ?", "Je lui demande un exemple visuel ou j'écris le plan sous forme de schéma clair.", "Je reformule ses consignes à voix haute pour entendre si tout s'enchaîne bien.", "Je fais un premier essai rapide sur une petite partie pour vérifier comment ça fonctionne.", "Je vérifie si je me sens clair et posé intérieurement ou si une zone floue me crispe.", "J'envoie un récapitulatif écrit avec les critères, les priorités et les échéances."],
+            ["Quand tu découvres un roman, un film ou un documentaire, qu'est-ce qui te marque le plus ?", "Les décors, les cadrages, les couleurs et les images qui restent en tête.", "La bande-son, la voix des acteurs et les dialogues marquants.", "Les scènes d'action concrètes et les moments qui me donnent envie de faire ou de créer.", "Les émotions physiques que l'histoire réveille en moi : frissons, apaisement ou nœud interne.", "La construction du récit, la crédibilité des faits et ce que l'histoire apprend de concret."],
+            ["Tu dois remplir un dossier administratif un peu lourd (impôts, logement, assurance). Comment restes-tu concentré ?", "J'affiche les documents côte à côte sur un grand écran et je surligne ce qui est déjà vu.", "Je lis les rubriques à voix basse ou je demande à un conseiller de m'expliquer par téléphone.", "J'imprime les pièces, je les manipule sur le bureau et je les range dans une pochette au fur et à mesure.", "Je veille à ma respiration et à la tension de ma mâchoire pour ne pas saturer sans m'en rendre compte.", "Je coche une liste de contrôle pièce par pièce et je vérifie chaque montant deux fois."],
+            ["En fin de journée chargée, comment remarques-tu en premier que tu as besoin de lever le pied ?", "J'ai la vue qui fatigue devant les écrans et j'ai besoin d'une lumière douce ou d'obscurité.", "Les bruits du quotidien m'agacent vite et j'ai envie de silence complet.", "Je deviens maladroit de mes gestes ou je n'ai plus envie de faire la moindre action manuelle.", "Je sens un poids net dans la poitrine, les épaules remontées ou une fatigue interne profonde.", "Je fais des erreurs bêtes de calcul, d'oubli ou de logique et ma liste n'avance plus."]
+        ]
+    },
+    {
+        id: "v2", icon: "💡", title: "2. Croyances, confiance et estime de soi", short: "2. Croyances & Estime", description: "Ce thème fait le point sur la façon dont tu te juges, accueilles un retour et gères le doute au quotidien. Il aide à voir ce qui soutient ta confiance et ce qui te freine quand une situation se complique. Il n'y a pas de bonne réponse à deviner : choisis ce qui colle le plus à ton réflexe réel.", tone: "sand", letters: ["A", "B", "C", "D", "E"], unk: "E", unkText: "Je ne sais pas / Je ne sais pas comment répondre",
+        q: [
+            ["Au travail, on te propose une nouvelle responsabilité qui sort un peu de tes habitudes. Quelle est ta première pensée ?", "Je ne maîtrise pas encore tout, mais je peux apprendre en avançant.", "J'ai envie d'accepter, mais j'ai besoin qu'on me rassure souvent sur ma capacité à réussir.", "Ils vont vite se rendre compte que je ne suis pas à la hauteur.", "Je demande d'abord la charge de travail exacte et les délais avant de répondre."],
+            ["Tu obtiens une note plus basse que prévu à un examen ou à une évaluation de formation. Comment l'interprètes-tu ?", "Ça me pique un peu, je me demande si j'ai vraiment le niveau pour la suite.", "Je me dis que je suis nul dans ce domaine et que je n'y arriverai pas.", "Je regarde le barème et les questions manquées pour calculer ce qu'il faut pour la moyenne.", "C'est un raté ciblé : j'identifie ce qui a manqué et je corrige pour la prochaine fois."],
+            ["Un proche te fait un compliment sincère sur quelque chose que tu as réussi. Comment réagis-tu ?", "J'ai du mal à y croire, j'ai l'impression d'avoir surtout eu de la chance.", "Je le remercie simplement et je passe rapidement à la suite de la discussion.", "Je l'accueille avec plaisir et je reconnais l'effort que j'ai fourni.", "Ça me fait du bien sur le coup, mais le doute revient vite si personne ne le redit."],
+            ["Tu veux lancer un projet personnel, mais tu vois déjà beaucoup de personnes plus avancées que toi. Qu'en penses-tu ?", "J'observe leurs méthodes et leurs coûts pour voir comment le projet fonctionne.", "Leur parcours m'inspire : chacun avance à son rythme et avec son propre style.", "Je me compare souvent et je me demande si ce que je fais va vraiment valoir le coup.", "À quoi bon commencer ? Je serai toujours loin derrière eux."],
+            ["Dans une discussion de famille, tu n'es pas d'accord avec la majorité. Quelle est ta posture ?", "J'exprime mon point de vue calmement, même s'il est minoritaire.", "Je décide si le sujet mérite vraiment un débat ou s'il vaut mieux changer de conversation.", "Je me tais et je me reproche ensuite de ne jamais oser dire ce que je pense.", "Je donne mon avis avec hésitation et je vérifie tout de suite si personne ne m'en veut."],
+            ["Tu rates une tâche banale chez toi (plat brûlé, oubli d'un papier, erreur de commande). Que te dis-tu ?", "Je suis agacé contre moi-même pendant un bon moment avant de passer à autre chose.", "C'est une petite maladresse comme tout le monde en fait, je rectifie et j'oublie.", "Je vérifie ce qui doit être refait ou racheté dans la journée.", "Je me répète que je n'arrive jamais à faire les choses correctement."],
+            ["Tu dois présenter ton travail devant un groupe de collègues ou de clients. Comment te sens-tu avant de parler ?", "Je suis persuadé que je vais perdre mes moyens et qu'on va me juger sévèrement.", "Je prépare deux fois plus que nécessaire pour éviter la moindre critique.", "Un peu tendu au départ, mais confiant sur le fait que je connais mon sujet.", "Je vérifie surtout la durée prévue, les diapositives et les questions probables."],
+            ["Tu découvres un sujet ou une formation complètement nouvelle qui te paraît complexe. Quelle attitude adoptes-tu ?", "Je cherche le programme détaillé pour voir le temps que ça demande par semaine.", "Je conclus vite que ce n'est pas fait pour quelqu'un comme moi.", "J'essaie, tout en doutant régulièrement d'être capable de suivre le rythme.", "Je me laisse le temps d'apprendre par essais et erreurs sans me juger trop vite."],
+            ["Après une soirée avec des amis ou des connaissances, que repasses-tu le plus souvent dans ta tête ?", "Les bons moments partagés, même si j'ai peut-être été maladroit une fois.", "Chaque phrase que j'ai dite en me persuadant d'avoir paru ridicule ou ennuyeux.", "Je me demande brièvement si mes blagues ou mon attitude ont bien été prises.", "Je fais simplement le tri entre ce qui m'a plu et le moment où j'ai voulu rentrer."],
+            ["Tu fais face à une erreur ou un imprévu dans tes démarches administratives ou ton budget. Quelle est ta pensée dominante ?", "Je culpabilise un peu d'avoir laissé passer ça, même si je vais régler le dossier.", "Je rassemble les justificatifs et j'appelle le service concerné pour connaître la procédure.", "C'est contrariant, mais je sais que je suis capable de trouver une solution.", "Je me sens vite dépassé, comme si je n'étais pas capable de gérer ma vie d'adulte."],
+            ["Un supérieur ou un formateur critique directement ton travail lors d'un échange. Comment le reçois-tu ?", "Je prends la remarque comme une preuve que je ne vaux pas grand-chose.", "Je fais la part des choses entre ce qui est utile à améliorer et ce qui ne remet pas en cause ma valeur.", "Je demande des exemples concrets et précis des modifications attendues.", "J'écoute poliment mais la remarque reste longtemps dans un coin de ma tête."],
+            ["Tu fais le bilan d'un projet personnel commencé il y a six mois. Qu'est-ce qui ressort en premier ?", "Je liste les tâches terminées et celles qui restent en suspens.", "Je vois ce qui a avancé, mais je reste focalisé sur ce que j'aurais dû faire plus vite.", "Je ne vois que le retard accumulé et j'ai envie de tout laisser tomber.", "Je reconnais le chemin parcouru et j'ajuste la suite sans me rabaisser."],
+            ["Tu as vraiment besoin de demander un service important à un ami ou à un membre de ta famille. Comment t'y prends-tu ?", "Je demande clairement, en acceptant qu'il puisse dire oui ou non.", "Je m'excuse beaucoup avant de demander, par peur de déranger.", "J'explique le créneau, la durée et ce qu'il y a exactement à faire.", "Je préfère tout porter seul plutôt que d'avoir l'air faible ou de passer pour un poids."],
+            ["Un proche te taquine ou te renvoie souvent à d'anciennes erreurs. Quel effet cela te fait-il ?", "J'en ris en apparence mais ça m'agace et ça réveille quelques doutes.", "Je finis par croire que je n'ai vraiment pas changé et que je ne changerai pas.", "Je pose la limite calmement : j'ai évolué depuis et je ne me résume pas à ça.", "Je constate simplement que cette personne fonctionne comme ça et je recadre si besoin."],
+            ["Tu dois faire un choix personnel qui ne regarde que toi (achat, sortie, changement de look). Comment décides-tu ?", "J'hésite sans fin et je n'ose pas me lancer de peur d'avoir l'air bête.", "Je compare le prix, la praticité et ce que j'ai déjà chez moi.", "Je demande l'avis de deux ou trois proches avant de vraiment valider mon choix.", "Je choisis ce qui me convient à moi, même si ce n'est pas l'avis général."],
+            ["Une belle opportunité ou une promotion revient à un collègue plutôt qu'à toi. Quelle réaction domine ?", "J'essaie de comprendre les critères retenus pour la prochaine ouverture.", "Je suis déçu sur le moment, mais ça ne change pas ce que je sais faire.", "Je me dis que je n'aurai jamais ma chance et que je fais tout pour rien.", "Je rumine plusieurs jours en me demandant ce que l'autre a de tellement mieux que moi."],
+            ["Juste avant un entretien important ou un oral, quelle petite phrase revient le plus souvent ?", "J'ai préparé ce que je pouvais, j'y vais avec mes arguments.", "Je revois l'heure, l'adresse et les trois points clés à citer.", "Pourvu que je ne tombe pas sur la seule question que je maîtrise mal.", "Je vais forcément dire une bêtise et gâcher toute l'occasion."],
+            ["Un proche ne comprend pas l'intérêt de ton projet personnel ou trouve ça bizarre. Comment réagis-tu ?", "Je continue, mais son avis me fait quand même hésiter plus que prévu.", "Je n'ai pas besoin que tout le monde comprenne pour avancer sur ce qui compte pour moi.", "Je range mon idée au placard en me disant qu'il a sûrement raison.", "Je note ses objections pour voir si l'une d'elles est utile techniquement."],
+            ["Tu remarques qu'on te sollicite très souvent pour dépanner, écouter ou rendre service. Qu'est-ce que tu en penses ?", "Si je dis non, on ne m'appréciera plus autant.", "J'accepte parfois à contrecœur, puis je regrette de ne pas avoir posé de limite.", "Je regarde simplement mon emploi du temps pour voir si j'ai la place ou pas.", "J'aide volontiers quand je peux, et je sais refuser sans culpabiliser quand je sature."],
+            ["En faisant le bilan d'une semaine ordinaire, comment portes-tu ton regard sur toi ?", "Je note ce qui a été fait et ce qui passe sur la semaine suivante.", "Je ne retiens que mes défauts et tout ce que j'ai mal géré.", "J'apprécie mes avancées, même modestes, sans oublier que j'ai encore à apprendre.", "Mon avis sur moi change vite selon les retours reçus ou les petites réussites de la semaine."]
+        ]
+    },
+    {
+        id: "v3", icon: "🌿", title: "3. Vie quotidienne, rythme et équilibre", short: "3. Quotidien & Équilibre", description: "Ce thème regarde ton rythme concret de tous les jours : sommeil, pauses, organisation, charge mentale et place gardée pour souffler. Il permet de voir ce qui t'aide à tenir dans la durée et ce qui t'use sans faire de bruit. Réponds selon tes dernières semaines réelles.", tone: "sage", letters: ["A", "B", "C", "D", "E"], unk: "E", unkText: "Je ne sais pas / Je ne sais pas comment répondre",
+        q: [
+            ["En semaine, comment se passent généralement tes soirées avant d'aller dormir ?", "Je ralentis le rythme et je coupe les écrans au moins une demi-heure avant le coucher.", "Je traîne souvent un peu plus tard que prévu, même si je sais que j'aurai du mal à me lever.", "Je me couche tard, épuisé mais agité, avec un sommeil haché presque toute la semaine.", "Mon heure de coucher change selon mes horaires du lendemain et mes tâches à finir."],
+            ["Pendant une journée de travail ou de cours bien remplie, quelle place prennent tes pauses ?", "Je prévois des pauses, mais je les saute dès que je prends un peu de retard.", "J'enchaîne quasiment sans m'arrêter jusqu'à saturer en fin de journée.", "Mes pauses suivent surtout l'horaire fixe du bureau ou de l'emploi du temps.", "Je garde des vraies coupures courtes, même chargées, pour garder les idées claires."],
+            ["Quand une semaine s'accélère, comment gères-tu tes repas ?", "Je saute des repas ou je grignote sur le pouce tard le soir sans vraiment m'arrêter.", "Je fais au plus simple avec ce qu'il y a dans le placard ou à la cantine.", "Je garde des repas simples mais réguliers, en prenant un vrai temps assis pour manger.", "Je mange à la va-vite devant l'ordinateur ou le téléphone quand j'ai du retard."],
+            ["À la maison, comment vis-tu la gestion des tâches du quotidien (ménage, courses, linge, intendance) ?", "Je traite les tâches au fur et à mesure selon ce qui devient urgent.", "L'organisation est suffisamment claire et répartie pour ne pas tout porter seul.", "J'ai l'impression de devoir penser à beaucoup de détails en permanence.", "La charge mentale déborde : je me sens écrasé par la liste interminable des corvées."],
+            ["Le soir ou le week-end, que deviennent tes messages et e-mails professionnels ou de cours ?", "Je coupe les notifications et je n'y réponds qu'à la reprise.", "Je jette un œil seulement si un sujet précis ou une livraison est attendu.", "Je consulte tout en boucle et j'ai du mal à décrocher, même en repos.", "Je regarde de temps en temps par prudence, quitte à me remettre la tête dans le travail."],
+            ["Quand plusieurs dossiers, examens ou démarches tombent la même semaine, comment t'organises-tu ?", "Je liste tout, mais j'ai tendance à sous-estimer le temps nécessaire et à finir dans le rush.", "Je découpe les priorités jour par jour et je décale ce qui peut attendre.", "Je commence par ce qui est le plus court ou ce qui a la date la plus proche.", "Je me sens vite bloqué par la quantité et je repousse jusqu'au dernier moment."],
+            ["Sur un projet personnel qui te tient à cœur, comment doses-tu ton rythme ?", "J'y passe des nuits entières par périodes, puis j'abandonne plusieurs semaines d'épuisement.", "J'avance bien, mais j'ai souvent du mal à m'arrêter quand c'est l'heure de se reposer.", "Je garde un rythme régulier et modéré qui respecte mon énergie de la semaine.", "J'y travaille uniquement quand j'ai un créneau libre non prévu."],
+            ["Un ami te propose une sortie alors que tu es vraiment fatigué. Que fais-tu le plus souvent ?", "Je regarde la durée prévue et si le trajet est rapide avant de décider.", "J'accepte presque toujours à contrecœur puis je finis la semaine complètement vidé.", "J'y vais souvent même fatigué, de peur de décevoir ou de rater un moment.", "Je dis simplement que je fatigue et je propose un autre créneau qui me convient."],
+            ["Le matin, à quoi ressemblent tes trente premières minutes ?", "Un réveil assez calme, le temps d'émerger et de prendre un moment avant les écrans.", "Je suis déjà pressé, tendu et branché sur les alertes dès la première minute.", "Je repousse le réveil plusieurs fois et je pars un peu dans la précipitation.", "Je fais ma routine automatique dans l'ordre sans trop y prêter attention."],
+            ["Comment gères-tu tes papiers administratifs et le suivi de ton budget ?", "Je repousse un peu puis je règle tout d'un bloc quand je sens que ça commence à s'accumuler.", "Je traite chaque courrier ou facture au moment où il arrive dans ma boîte.", "J'ai un moment régulier simple pour mettre à plat les comptes et les papiers sans pression.", "Je laisse les enveloppes fermées et j'évite de regarder mes comptes parce que ça m'angoisse."],
+            ["Dans une soirée tranquille chez toi, quelle place prennent le téléphone et les écrans ?", "Je fais défiler des écrans pendant des heures sans même y prendre plaisir, puis je regrette.", "Je les utilise pour ce que je veux, puis je les pose pour lire, écouter de la musique ou discuter.", "Ça dépend de mon programme : parfois un film, parfois autre chose.", "Je garde souvent le téléphone à portée de main et je coupe ce que je fais pour le vérifier."],
+            ["Quand tu regardes ton agenda de la semaine à venir, qu'y vois-tu en premier ?", "Les créneaux fixes de travail, de cours ou de rendez-vous notés au fur et à mesure.", "Beaucoup de choses calées serré, avec très peu de marge en cas d'imprévu.", "Un mur d'obligations sans le moindre moment de respiration.", "Un équilibre lisible entre mes obligations, mes marges et mes temps calmes."],
+            ["Sur une semaine ordinaire, arrives-tu à garder un vrai moment calme rien que pour toi ?", "Oui, c'est une vraie priorité que je protège même quand la semaine est chargée.", "Parfois, mais c'est souvent la première chose qui saute si quelqu'un a besoin de moi.", "Je prends ce temps si mon planning laisse un trou, sinon la semaine suivante.", "Presque jamais, et quand j'en ai un, je culpabilise de ne rien faire d'utile."],
+            ["Pendant tes trajets quotidiens (bus, train, métro ou voiture), comment se passe ce temps ?", "Je regarde souvent l'heure et je ressens de l'impatience dès que ça ralentit.", "Ces trajets m'épuisent nerveusement avant même d'arriver ou de rentrer chez moi.", "J'en profite pour écouter un podcast, lire ou simplement souffler entre deux temps.", "C'est juste un moment de passage neutre que j'essaie de faire vite."],
+            ["Un proche te demande un coup de main de dernière minute alors que ton planning est plein. Que se passe-t-il ?", "Je bouscule tout mon équilibre pour aider, même si je suis déjà à bout.", "Je regarde concrètement combien de temps ça prend et où ça peut rentrer.", "J'accepte un peu à contrecœur puis je finis la journée agacé et en retard.", "Je dis honnêtement mes disponibilités et je propose une solution réaliste."],
+            ["Quand ton logement devient en désordre ou encombré, comment réagis-tu ?", "Je range quand j'attends du monde ou quand quelque chose me gêne pour cuisiner.", "Je fais un petit rangement rapide régulièrement pour garder un lieu agréable.", "Le désordre s'accumule tellement que je ne sais plus par où commencer et ça me pèse.", "Ça me tape sur les nerfs quelques jours avant que je fasse tout en un seul coup."],
+            ["Quand tu dois avancer sur un dossier qui demande du calme, quel est ton rythme ?", "Je coupe les distractions sur un créneau précis puis je fais une vraie pause.", "J'avance en fonction des moments où le lieu est le plus calme.", "Je me laisse couper par des messages et j'ai besoin du double de temps pour finir.", "Je papillonne entre dix tâches sans en boucler aucune et je finis épuisé."],
+            ["En général, quel équilibre trouves-tu entre les moments avec les autres et les moments seul ?", "Je sens parfois un léger décalage : trop sollicité une semaine, un peu isolé la suivante.", "J'arrive à ajuster entre voir des proches et me ressourcer seul sans tension.", "Je subis l'un ou l'autre : soit je m'isole trop, soit je n'ai plus aucun air pour moi.", "Cela suit surtout le calendrier de mes proches et les invitations du moment."],
+            ["Comment réagis-tu quand tu te réveilles fatigué trois jours de suite ?", "Je compense avec du café ou de la volonté et je continue sans rien changer.", "Je le remarque mais je repousse la décision de ralentir au week-end.", "Je vérifie si je me suis couché plus tard que d'habitude ces derniers jours.", "J'allège tout de suite ma soirée et je reporte ce qui n'est pas urgent."],
+            ["Le dimanche soir, comment abordes-tu la semaine qui démarre ?", "Je vérifie mes horaires du lundi et mes affaires pour ne rien oublier.", "J'ai déjà la boule au ventre et l'impression de ne pas avoir eu de vrai repos.", "Je suis assez posé, prêt à reprendre avec une idée claire des priorités.", "Je me sens un peu tendu en pensant à la liste de choses qui m'attend."]
+        ]
+    },
+    {
+        id: "v4", icon: "🔥", title: "4. Régulation émotionnelle et gestion de la pression", short: "4. Émotions & Pression", description: "Ce thème observe comment tu réagis face aux imprévus, aux tensions, à la fatigue nerveuse et à la pression du temps. Il distingue les réflexes qui aident à retrouver du calme et ceux qui entretiennent la tension. Choisis simplement l'option la plus proche de ton attitude réelle.", tone: "rose", letters: ["A", "B", "C", "D", "E"], unk: "E", unkText: "Je ne sais pas / Je ne sais pas comment répondre",
+        q: [
+            ["Un dossier urgent tombe au travail alors que ta journée était déjà bouclée. Quelle est ta première réaction ?", "Je prends une minute pour trier les priorités et négocier un délai si besoin.", "Je sens la tension monter, je râle un peu puis j'essaie de tout caser en accélérant.", "Je panique ou je m'énerve fort et j'ai du mal à réfléchir calmement.", "Je regarde le contenu exact de la demande pour estimer combien de temps elle prend."],
+            ["Tu es bloqué dans un embouteillage ou un train en retard juste avant un rendez-vous important. Comment réagis-tu ?", "Je surveille l'heure toutes les deux minutes en ruminant un peu.", "L'énervement me monte vite, j'ai l'impression que tout va mal se passer.", "Je préviens simplement la personne de mon retard estimé et je garde l'œil sur l'info trafic.", "Je préviens, je relâche la pression et je m'occupe calmement puisque je n'y peux rien."],
+            ["Une remarque répétée d'un membre de ta famille t'agace sérieusement au milieu d'un repas. Que fais-tu ?", "Je finis par exploser brusquement ou je me ferme complètement pour le reste du repas.", "Je change de sujet pour ne pas rallonger l'échange sur ce point.", "Je respire un coup et je dis calmement que cette remarque ne me convient pas.", "Je prends sur moi en serrant les dents, même si ça me trotte encore dans la tête après."],
+            ["En plein examen ou entretien important, tu as un blanc sur une question que tu connaissais pourtant. Que se passe-t-il ?", "Je passe à la question suivante et j'y reviendrai à la fin s'il reste du temps.", "Je ralentis mon souffle quelques secondes pour laisser ma mémoire revenir.", "Je commence à douter de la suite tout en essayant de me ressaisir.", "Le stress bloque tout le reste et je n'arrive plus à aligner mes idées."],
+            ["Un message reçu d'un proche te semble sec ou froid et te contrarie. Quelle suite donnes-tu ?", "J'attends un peu avant de réagir et je demande simplement si tout va bien.", "Je relis le message une fois pour voir s'il y a juste un manque de temps.", "J'imagine tout de suite le pire et je réponds sur le même ton ou je coupe le contact.", "Je rumine plusieurs scénarios pendant un moment avant d'oser demander."],
+            ["Tu reçois une facture ou un courrier administratif imprévu qui te tombe dessus. Comment gères-tu l'instant ?", "Je m'inquiète tout de suite sur les conséquences avant même d'avoir vérifié les détails.", "Je prends le temps de digérer la surprise puis je traite le problème étape par étape.", "Je relis les montants et les dates limites pour connaître la démarche exacte.", "Je range le courrier hors de ma vue parce que la tension est trop forte pour l'ouvrir."],
+            ["Au travail, plusieurs personnes attendent une réponse rapide de ta part en même temps. Que ressens-tu ?", "Je me sens submergé, je m'agite et j'envoie des réponses bâclées ou tendues.", "Je réponds sous pression en craignant de décevoir ou d'oublier quelqu'un.", "J'annonce des délais clairs à chacun et je traite une demande après l'autre.", "Je classe les demandes par ordre d'arrivée ou d'échéance affichée."],
+            ["Après une journée tendue du début à la fin, comment fais-tu redescendre la pression en rentrant chez toi ?", "Je fais simplement mes tâches habituelles du soir sans rituel particulier.", "La tension reste bloquée : je n'arrive pas à me poser et j'explose pour un détail.", "Je me distrais longtemps devant les écrans, sans vraiment me sentir apaisé ensuite.", "Je m'accorde un sas calme (douche, respiration, musique douce) pour couper avec la journée."],
+            ["Un imprévu matériel ou technique annule un projet personnel que tu préparais depuis des semaines. Comment réagis-tu ?", "Je prends le temps d'être déçu puis je cherche une solution de repli réaliste.", "Je suis furieux ou abattu au point de vouloir tout arrêter définitivement.", "J'ai beaucoup de mal à passer à autre chose et j'y repense toute la soirée.", "Je vérifie ce qui peut être reporté, remboursé ou réparé."],
+            ["Le ton monte pendant une discussion tendue avec quelqu'un qui compte pour toi. Quel est ton réflexe ?", "Je monte aussi un peu le ton sur le coup, même si je regrette vite après.", "Je résume les faits de départ pour savoir précisément sur quoi porte le désaccord.", "Je propose une courte pause pour parler plus calmement quand la colère sera retombée.", "Je dis des mots que je regrette ensuite ou je claque la porte sans rien régler."],
+            ["Tu dois patienter longtemps dans une file d'attente ou au téléphone avec un service client. Comment le vis-tu ?", "Je bous intérieurement et je risque d'être désagréable dès que quelqu'un répond.", "Je garde mon calme en m'occupant l'esprit : je sais que s'énerver ne va rien accélérer.", "Je mets le haut-parleur et je profite du temps pour trier mes papiers ou e-mails.", "Je soupire pas mal et l'attente finit par gâcher mon humeur pour la suite."],
+            ["Une date limite approche vite et tu vois que ton rendu ne sera pas aussi soigné que tu le voulais. Comment réagis-tu ?", "Je boucle d'abord les éléments indispensables exigés par la consigne.", "Je travaille tendu en doutant beaucoup de la qualité du résultat.", "Je perds mes moyens, je laisse tomber des parties entières ou je ne rends rien.", "J'accepte un résultat imparfait mais sérieux plutôt que de m'épuiser dans la panique."],
+            ["Un proche traverse une période compliquée qui t'inquiète vraiment. Comment gères-tu ce que tu ressens ?", "Je suis présent pour lui tout en gardant un espace pour parler de ce que ça me fait.", "J'y pense souvent et ça alourdit mon moral, même quand j'essaie d'être fort.", "Je me concentre sur les actions pratiques qui peuvent lui faciliter la semaine.", "Son inquiétude m'envahit tellement que je n'arrive plus à dormir ni à me concentrer."],
+            ["Tu découvres en fin de journée que tu as envoyé un e-mail ou un document avec une erreur visible. Que fais-tu ?", "J'ai un coup de chaud et je m'en veux un bon moment avant d'envoyer la correction.", "Je tourne en boucle dessus toute la nuit en craignant la catastrophe.", "Je corrige vite avec un message simple et franc, puis je passe à autre chose.", "J'identifie qui a reçu la mauvaise version pour envoyer le bon fichier à chacun."],
+            ["Une scène agaçante ou gênante de la journée te revient sans cesse le soir. Comment ça se passe ?", "Elle tourne en boucle pendant des heures et elle finit par empêcher le sommeil.", "Je la note pour en reparler demain si une mise au point est utile.", "Je la rejoue plusieurs fois en imaginant ce que j'aurais dû répondre.", "J'accepte que le moment soit passé et je ramène mon attention sur ma soirée."],
+            ["Devant d'autres personnes, quelqu'un te coupe la parole ou minimise ce que tu dis. Quelle est ta réaction ?", "Je reprends la parole plus tard quand la discussion revient sur le point technique.", "Je garde une voix posée et je termine mon idée sans entrer dans le bras de fer.", "Soit je m'énerve violemment, soit je me tais totalement en ruminant toute la journée.", "Je souris gêné mais je me sens piqué et tendu pour le reste du rendez-vous."],
+            ["Tu attends une réponse importante (candidature, logement, examen) qui tarde à tomber. Comment vis-tu cette attente ?", "Je continue mes activités normales et je vérifie mes messages une ou deux fois par jour.", "Je note la date de relance prévue et j'attends cette échéance.", "Je vérifie mes messages très souvent et j'ai du mal à penser à autre chose.", "L'attente me ronge tellement que je deviens irritable et épuisé nerveusement."],
+            ["Trois petits soucis banals (objet cassé, clé égarée, pluie) s'enchaînent en moins d'une heure. Quelle est ta réaction ?", "Je grogne un bon coup puis je finis par retrouver un peu de recul.", "Je souffle un coup et j'en ris même un peu : c'est juste une mauvaise série passagère.", "C'est la goutte d'eau : je perds complètement patience et j'en veux au monde entier.", "Je règle chaque petit problème dans l'ordre sans y ajouter d'émotion."],
+            ["Il t'arrive de te sentir triste ou vidé sans qu'il y ait un événement énorme pour l'expliquer. Que fais-tu ?", "Je me coupe de tout et je m'enfonce dans des pensées très sombres sans rien dire.", "J'essaie de faire comme si de rien n'était, même si je me sens lourd et tendu.", "Je vérifie simplement mon sommeil, ma charge de la semaine et mon alimentation.", "Je reconnais ce moment de baisse, je lève le pied et j'en parle à quelqu'un de fiable."],
+            ["Après un épisode de forte tension ou un désaccord tendu, dans quel état es-tu le lendemain ?", "Je passe au programme prévu en gardant un ton neutre et factuel.", "Je reste à cran très longtemps et le moindre détail relance la crise.", "Je suis assez apaisé pour faire le point si besoin et reprendre le fil normalement.", "Je reste encore un peu sensible et méfiant pendant une bonne partie de la journée."]
+        ]
+    },
+    {
+        id: "v5", icon: "💪", title: "5. Persévérance, effort et gestion de l'inconfort", short: "5. Persévérance & Effort", description: "Ce thème regarde comment tu tiens dans la durée quand une tâche devient difficile, longue ou répétitive. Il explore ta manière de réagir face à la fatigue, à la procrastination, à la frustration et aux périodes de doute ou d'échec dans ta vie de tous les jours.", tone: "sage", letters: ["A", "B", "C", "D", "E"], unk: "E", unkText: "Je ne sais pas / Je ne sais pas comment répondre",
+        q: [
+            ["Tu dois traiter un long fichier répétitif au travail ou en cours avant demain soir. Que fais-tu le plus souvent ?", "Je le commence vite pour m'en débarrasser, quitte à bâcler la fin.", "Je mets de la musique ou un fond calme et je vois jusqu'où je tiens d'une traite.", "Je le repousse à demain en espérant avoir plus d'envie au dernier moment.", "Je découpe en petits blocs avec de courtes pauses."],
+            ["Une démarche administrative un peu pénible (impôts, facture, dossier à envoyer) traîne chez toi depuis deux semaines. Comment réagis-tu ?", "Je bloque vingt minutes dans ma journée pour m'y mettre.", "Je demande à un proche s'il peut rester avec moi le temps que je la règle.", "Je la laisse encore dans un coin parce que juste y penser me fatigue.", "J'attends un rappel ou une relance pour m'y mettre sérieusement."],
+            ["Tu révises un examen exigeant et, vers 20 h, tu sens que ta concentration décroche vraiment. Que fais-tu ?", "Je fais une courte pause, je note la suite et j'arrête si je sature.", "Je ferme tout d'un coup avec un peu d'agacement et je verrai demain.", "Je lis simplement mes notes en diagonale sans trop retenir.", "Je me force à rester assis encore deux heures même si je relis la même ligne."],
+            ["Ton logement est en désordre après une grosse semaine et tu te sens déjà fatigué. Quelle est ta réaction ?", "Je commence par une pièce au hasard selon ce qui me saute le plus aux yeux.", "Je lance un grand ménage complet d'un coup et je termine épuisé et tendu.", "Je laisse tout en l'état tout le week-end en me disant que j'aurai plus de courage lundi.", "Je range quinze minutes et je prévois la suite plus tard."],
+            ["Tu essaies d'apprendre une nouvelle compétence personnelle (langue, cuisine, musique, bricolage) et tu as l'impression de stagner. Que fais-tu ?", "Je réduis la difficulté sur un point précis pour garder le fil.", "Je continue à faire exactement pareil même si ça ne me plaît plus trop.", "Je change directement d'activité pour retrouver l'envie du début.", "Je laisse tomber quelques semaines en me disant que ce n'est peut-être pas pour moi."],
+            ["Un bug informatique te fait perdre deux heures de travail sur un document important. Comment réagis-tu en premier ?", "Je souffle, je note mes idées et je refais un plan simple.", "Je demande à un proche ou un collègue s'il a déjà eu ce souci technique.", "Je ferme l'ordinateur et je n'y touche plus de la journée.", "Je m'énerve contre l'appareil et j'essaie de tout retaper très vite sous tension."],
+            ["Dès le mercredi, tu accumules une vraie fatigue alors qu'il reste encore deux journées chargées. Comment gères-tu la suite ?", "J'accepte de passer en mode simple sur tout ce qui n'est pas urgent.", "J'allège mes soirées, je dors plus et je garde l'essentiel.", "Je compense avec plus de café ou de veillées tardives pour garder le même rythme.", "Je traîne des pieds toute la fin de semaine en comptant juste les heures."],
+            ["Tu montes un meuble ou tu fais une petite réparation chez toi, et rien ne s'emboîte comme prévu. Que fais-tu ?", "Je fais une pause, puis je relis les étapes au calme.", "Je laisse les pièces au milieu de la pièce et je n'y retouche plus pendant des jours.", "Je force un peu pour voir si ça finit par passer.", "Je cherche une vidéo ou une astuce en ligne pour comparer avec ce que j'ai fait."],
+            ["Tu reçois un mauvais résultat à un examen ou un retour négatif sur un dossier qui t'a demandé beaucoup de temps. Que penses-tu en premier ?", "Je mets la note de côté quelques jours avant de vouloir regarder le détail.", "Je prends du recul, puis je note ce que je peux corriger ensuite.", "Que mes efforts ne servent à rien et qu'il ne vaut plus la peine de m'investir autant.", "J'accuse un peu le timing ou les consignes pour faire passer la pilule."],
+            ["Tu t'es fixé un suivi de budget chaque semaine, mais au bout d'un mois tu n'as plus envie d'y passer du temps. Que fais-tu ?", "Je me force à tout détailler au centime près même si ça me décourage.", "Je note les grosses dépenses seulement quand je sens que la fin de mois approche.", "Je simplifie le tableau à cinq minutes pour garder le rythme.", "J'arrête le suivi d'un coup parce que c'est trop contraignant."],
+            ["Au travail ou en formation, tu dois utiliser un nouveau logiciel qui te paraît confus au début. Comment abordes-tu l'apprentissage ?", "Je demande à quelqu'un d'autre de faire les manipulations à ma place dès que possible.", "Je teste une fonction simple par jour et je prends quelques notes concrètes.", "Je garde l'ancienne méthode tant qu'on ne m'oblige pas à changer.", "J'essaie d'aller vite en cliquant un peu partout au risque de me bloquer."],
+            ["En famille, il faut régler une corvée pénible que personne ne veut prendre (tri d'affaires, papiers, gros nettoyage). Comment te positionnes-tu ?", "Je laisse passer le temps en espérant que quelqu'un d'autre s'y colle.", "Je prends presque tout sur moi en râlant parce que ça ira plus vite.", "Je fais ma part dans mon coin pour éviter les discussions longues.", "Je propose une répartition simple sur un créneau limité."],
+            ["Tu es bloqué longtemps dans les transports ou dans une salle d'attente à cause d'un retard imprévu. Comment vis-tu ce moment ?", "Je fais défiler mon téléphone sans trop y penser pour faire passer les minutes.", "Je regarde l'heure toutes les deux minutes en ruminant sur le temps perdu.", "Je préviens si besoin, puis je lis ou je me repose.", "J'appelle quelqu'un pour discuter ou je m'occupe selon ce que j'ai sous la main."],
+            ["Sur un projet de groupe (travail ou études), les autres ralentissent sur la fin alors que l'échéance approche. Que fais-tu ?", "Je continue ma partie proprement sans trop relancer les autres.", "Je refais toute la fin de nuit sans rien dire pour être sûr que ce soit rendu.", "Je fais un point rapide sur qui fait quoi avant la fin.", "Je ralentis aussi en me disant que je ne vais pas porter le groupe seul."],
+            ["Une semaine avant un oral ou une présentation importante, tu commences à douter de ta préparation. Quelle est ta réaction ?", "J'évite de rouvrir mes notes pendant deux jours parce que ça me stresse.", "Je répète les parties floues à voix haute chaque jour.", "Je passe d'un support à l'autre sans finir, par peur de laisser un point de côté.", "Je demande à un proche son avis rapide sur mon plan pour savoir si c'est clair."],
+            ["En rentrant d'une longue journée, tu réalises qu'il faut encore faire les courses et préparer le repas. Comment réagis-tu ?", "Je commande systématiquement dès que je suis un peu fatigué, même sans envie.", "Je laisse la cuisine vide et je saute le repas parce que je n'ai plus la force.", "Je prends quelque chose de tout prêt sans culpabiliser si j'en ai vraiment besoin ce soir.", "Je prends cinq essentiels et je fais un plat simple."],
+            ["Tu voulais tenir une habitude simple (te coucher plus tôt, lire chaque soir), mais tu as craqué trois jours de suite. Que te dis-tu ?", "Tant pis, la semaine est déjà gâchée, je recommencerai le mois prochain.", "Je me mets une alarme sans changer la durée prévue au départ.", "Je réduis la dose pour tenir dix minutes sans lâcher.", "Je reprends simplement dès que j'y repense le soir."],
+            ["Un souci du quotidien (panne, litige, dossier en suspens) met plusieurs semaines à se régler. Comment tiens-tu sur la durée ?", "J'envoie une relance agacée dès que l'attente me pèse.", "Je m'en inquiète un peu tous les jours sans forcément oser relancer.", "Je relance calmement une fois par semaine et je lâche entre-temps.", "J'essaie d'oublier le dossier jusqu'à recevoir une réponse."],
+            ["Une candidature ou une demande importante est refusée après plusieurs semaines d'attente. Que fais-tu dans les jours qui suivent ?", "Je discute avec un proche pour savoir si je vise bien le bon type d'offre.", "Je digère un jour, je demande un retour si possible et je relance.", "J'envoie dix demandes vite fait dans la foulée sans relire mes textes.", "Je ne postule plus pendant longtemps parce que le refus m'a coupé l'élan."],
+            ["Tu traverses quelques jours de baisse de moral sans raison précise, avec moins d'envie de faire les choses. Quelle attitude adoptes-tu ?", "Je me reproche d'être moins productif et j'essaie de garder un planning chargé.", "Je m'isole et je coupe tout jusqu'à ce que l'énergie revienne seule.", "J'allège ce qui peut attendre et j'accepte de faire une vraie soirée repos.", "Je garde deux ou trois repères faciles sans me presser."]
+        ]
+    },
+    {
+        id: "v6", icon: "🤝", title: "6. Communication, relations et entourage", short: "6. Relations & Entourage", description: "Ce thème explore ta façon de communiquer au quotidien avec ta famille, tes amis, tes collègues, ton manager, tes enseignants ou ton partenaire. Il porte sur l'écoute, la pose de limites, les retours reçus ou donnés et la gestion des désaccords.", tone: "lav", letters: ["A", "B", "C", "D", "E"], unk: "E", unkText: "Je ne sais pas / Je ne sais pas comment répondre",
+        q: [
+            ["Un collègue change un point important sur un projet commun sans te prévenir. Comment réagis-tu ?", "Je ne dis rien mais je le garde en tête pour la prochaine fois.", "Je lui envoie un message sec pour lui reprocher de tout décider seul.", "Je regarde d'abord si sa modification améliore le rendu avant de décider d'en parler.", "Je lui en parle calmement pour rester informé sur la suite."],
+            ["Un proche de ta famille te demande un service qui tombe très mal dans ton organisation de la semaine. Que réponds-tu ?", "Je dis oui pour ne pas décevoir, quitte à être débordé et tendu.", "Je refuse sèchement sans explication parce que j'en ai assez des demandes de dernière minute.", "J'explique ma contrainte de temps et je propose une autre date.", "Je regarde si je peux déplacer un autre créneau avant de lui répondre."],
+            ["Ton partenaire ou un ami proche te fait un reproche que tu trouves injuste sur le moment. Que fais-tu ?", "J'écoute jusqu'au bout, puis je donne mon avis quand le ton baisse.", "Je contre-attaque tout de suite en ressortant un autre reproche.", "Je lui demande un exemple concret pour mieux comprendre ce qui l'a gêné.", "Je me ferme et je quitte la discussion sans dire ce que je ressens."],
+            ["Ton responsable ou un enseignant te fait un retour critique sur un dossier que tu as rendu. Comment le reçois-tu ?", "Je pose des questions précises pour savoir quoi corriger.", "Je dis oui à tout pour clore la discussion vite, sans vraiment noter les points.", "Je relis son retour à tête reposée avant de revenir vers lui si besoin.", "Je le prends comme une attaque personnelle et je rumine toute la soirée."],
+            ["Tu sens qu'un ami s'est vexé après un message un peu rapide de ta part. Quelle est ta réaction ?", "J'attends qu'il m'en parle lui-même puisque je ne voulais rien dire de mal.", "Je lui renvoie un message court avec une blague pour détendre l'air.", "Je m'agace en me disant qu'il est trop susceptible pour un détail.", "Je le contacte pour clarifier mon message et vérifier."],
+            ["Dans un travail de groupe ou une réunion, une personne coupe souvent la parole et prend toute la place. Que fais-tu ?", "J'envoie mes idées par écrit après la réunion plutôt que d'en débattre sur le moment.", "Je n'interviens plus du tout et je garde mes idées pour moi.", "Je reprends calmement la parole pour terminer mon idée.", "Je l'interromps plus fort qu'elle pour reprendre la main."],
+            ["Un voisin fait du bruit tard plusieurs soirs dans la semaine et ça commence à te fatiguer. Comment agis-tu ?", "Je vais lui en parler calmement en journée.", "Je glisse un mot court dans sa boîte aux lettres pour rester discret.", "Je vais frapper fort à sa porte dès que la colère monte.", "Je mets des bouchons d'oreilles et je supporte sans rien dire pendant des mois."],
+            ["Un ami ou un proche te raconte une journée difficile et semble juste vouloir vider son sac. Comment réagis-tu ?", "Je change vite de sujet vers ma propre journée pour relativiser.", "Je le rassure brièvement puis je lui laisse de l'espace.", "Je lui donne tout de suite trois conseils pratiques pour régler son souci.", "J'écoute sans couper et je demande s'il veut juste vider son sac."],
+            ["On te propose une tâche supplémentaire au travail alors que ta semaine est déjà pleine. Que dis-tu ?", "Je dis oui tout de suite en espérant pouvoir finir tard plusieurs soirs.", "Je demande à y réfléchir une heure le temps de vérifier mon agenda.", "Je réponds non de façon tendue en rappelant tout ce que je fais déjà.", "Je montre mes priorités et je demande quoi décaler."],
+            ["Pendant un repas de famille, la discussion part sur un sujet tendu où les avis sont très opposés. Que fais-tu ?", "J'écoute un moment sans prendre parti, selon l'ambiance de la table.", "Je reste silencieux le reste du repas en attendant que ça passe.", "Je donne mon avis sans forcer, puis je change de sujet.", "Je rentre dans le débat et je monte le ton pour défendre mon idée."],
+            ["En couple ou en colocation, tu as l'impression de faire plus de tâches ménagères que les autres. Comment gères-tu cela ?", "Je laisse la vaisselle s'empiler pour voir si les autres finissent par réagir.", "J'en parle à un moment calme pour revoir le partage.", "Je fais des remarques piquantes quand je range pour faire passer le message.", "Je propose un planning écrit pour qu'on n'ait plus à y penser."],
+            ["Tu repères une erreur qui revient souvent dans le travail d'un collègue ou d'un camarade. Comment lui en parles-tu ?", "J'envoie juste un lien ou un rappel neutre sans nommer directement son erreur.", "Je lui en parle en aparté et de façon factuelle.", "Je le corrige en silence à chaque fois sans rien lui dire.", "Je le lui fais remarquer devant le groupe pour que ça reste en mémoire."],
+            ["Tu es invité à une sortie qui ne te dit rien parce que tu as besoin de calme ce soir-là. Comment réponds-tu ?", "J'invente une excuse compliquée pour éviter d'avoir à dire que je suis fatigué.", "Je remercie, je dis que je fatigue ce soir et je propose une autre date.", "J'y vais à contrecœur et je passe une soirée sans énergie.", "Je propose simplement de se voir le week-end prochain si ça arrange tout le monde."],
+            ["Tu bloques sur une démarche, un cours ou un dossier et tu aurais besoin d'un coup de main. Que fais-tu ?", "Je prépare une question précise et je demande à la bonne personne.", "Je demande à quelqu'un de s'en occuper à ma place dès que ça coince.", "Je cherche d'abord un exemple similaire avant d'oser écrire à quelqu'un.", "Je cherche seul très longtemps même si je tourne en rond, par peur de déranger."],
+            ["Tu reçois un message très sec de quelqu'un que tu connais bien, sans explication. Comment réagis-tu ?", "Je réponds aussi sèchement pour ne pas avoir l'air faible.", "J'imagine tout de suite qu'il est en colère contre moi et je rumine.", "J'attends un peu en me disant qu'il est peut-être juste pressé.", "Je lui demande simplement si tout va bien, sans supposer."],
+            ["Une consigne de travail ou d'examen te semble floue alors que les autres ont l'air d'avoir compris. Que fais-tu ?", "Je vérifie d'abord avec un camarade ou un collègue après la réunion.", "Je reformule la consigne pour vérifier ce que j'ai compris.", "Je me tais et je fais au hasard pour éviter de poser une question bête.", "Je critique la consigne auprès d'un voisin sans demander de précision."],
+            ["Après un désaccord avec un proche, le silence s'est installé depuis deux jours. Que fais-tu ?", "Je lui envoie un message pour vérifier qu'il va bien, sans rouvrir le débat tout de suite.", "Je fais comme si rien ne s'était passé même si le sujet reste tendu.", "Je reprends contact pour qu'on mette les choses à plat au calme.", "Je laisse traîner le silence en attendant que l'autre fasse le premier pas."],
+            ["Quelqu'un de ton entourage te rend un vrai service ou fait un geste sympa pour toi. Quelle est ta réaction ?", "Je me sens vite gêné et mal à l'aise d'avoir accepté son aide.", "Je le remercie en disant clairement en quoi ça m'a aidé.", "Je note mentalement de lui rendre la pareille assez vite.", "Je dis juste un merci rapide parce que je ne sais pas trop quoi ajouter."],
+            ["Au travail ou dans un groupe d'amis, quelqu'un te rapporte une remarque négative dite dans ton dos. Que fais-tu ?", "Je vais tout de suite confronter la personne devant tout le monde.", "Je rumine et je coupe peu à peu le contact sans jamais vérifier.", "Si ça compte, je vérifie directement et au calme avec lui.", "Je garde mes distances quelque temps le temps d'observer comment elle se comporte."],
+            ["Dans une conversation importante pour toi, l'autre personne regarde souvent son téléphone. Comment réagis-tu ?", "Je demande si c'est le bon moment ou si on reprend plus tard.", "J'abrège un peu mon propos et je vais droit à l'essentiel.", "Je continue à parler mais je suis vexé et je me referme sans rien dire.", "Je lui fais une remarque sèche pour qu'elle lâche son écran."]
+        ]
+    },
+    {
+        id: "v7", icon: "🎯", title: "7. Motivation, sens et objectifs", short: "7. Motivation & Objectifs", description: "Ce thème s'intéresse à ce qui te donne envie d'avancer au quotidien : le sens, les valeurs, la curiosité, la stabilité ou la reconnaissance. Il regarde aussi comment tu choisis tes priorités et comment tu passes à l'action sur tes objectifs personnels, scolaires ou professionnels.", tone: "sand", letters: ["A", "B", "C", "D", "E"], unk: "E", unkText: "Je ne sais pas / Je ne sais pas comment répondre",
+        q: [
+            ["Qu'est-ce qui te donne le plus envie de démarrer une nouvelle semaine ?", "Le fait de pouvoir cocher une longue liste sans m'arrêter.", "L'idée de voir certaines personnes ou de retrouver un rythme connu.", "Le simple fait d'enchaîner les obligations en espérant que ça passe vite.", "Un ou deux objectifs utiles et un temps libre protégé."],
+            ["Dans une mission au travail ou en études, qu'est-ce qui te motive le plus à t'investir ?", "Sentir que mon travail est utile ou apprendre quelque chose.", "Travailler sur un sujet qui m'assure un cadre clair et prévisible.", "Éviter les remarques ou les problèmes si ce n'est pas fait.", "Finir plus vite que les autres pour être tranquille."],
+            ["Tu veux atteindre un objectif important dans six mois (examen, changement pro, épargne, projet perso). Comment t'y prends-tu ?", "Je prévois un planning très strict dès le premier jour sans marge d'erreur.", "Je regarde d'abord comment d'autres personnes ont réussi avant de me décider.", "Je garde l'idée en tête mais je n'écris pas vraiment d'étape précise.", "Je note le cap et je fixe une action simple cette semaine."],
+            ["Après l'enthousiasme du début, ton projet personnel ou ta formation devient plus routinier. Quelle est ta réaction ?", "Je me désintéresse vite et je commence un nouveau projet plus stimulant.", "Je me rappelle pourquoi j'ai commencé et j'ajuste le rythme.", "Je tiens bon mais uniquement par automatisme, sans réfléchir au sens.", "Je fais une pause courte pour voir si j'ai encore envie de continuer."],
+            ["Tu as quatre envies de projets en tête, mais un temps libre limité chaque semaine. Que fais-tu ?", "Je commence les quatre en même temps et je n'avance vraiment sur aucun.", "Je n'en lance aucun parce que je n'arrive pas à me décider.", "J'en choisis un ou deux et je mets les autres en pause.", "Je fais celui qui demande le moins de préparation quand j'ai un créneau."],
+            ["Quand tu finis une tâche difficile, quel type de retour t'aide le plus à continuer ?", "Un retour honnête sur ce qui marche et ce qu'il faut ajuster.", "Je n'ai besoin que de compliments immédiats, sinon j'ai l'impression d'avoir travaillé pour rien.", "Un mot simple qui confirme que ça correspond bien à ce qui était attendu.", "Aucun retour particulier, je passe juste à la tâche suivante sans m'arrêter."],
+            ["Tu as l'impression de passer tes journées à cocher des tâches sans vraiment voir où tu vas. Que fais-tu ?", "Je continue à remplir mon agenda encore plus pour ne pas y penser.", "Je prends une heure pour revoir mes priorités et alléger ma semaine.", "J'en discute avec un ami pour entendre comment lui voit ses propres priorités.", "Je me plains un peu de la routine sans changer grand-chose dans la semaine."],
+            ["En études ou en formation, tu dois valider un module qui ne te passionne pas du tout. Comment gardes-tu l'élan ?", "Je cherche un angle pratique ou un exemple réel pour le rendre moins abstrait.", "Je fais le strict minimum avec beaucoup de frustration à chaque séance.", "Je le vois comme une étape et je fixe un temps raisonnable.", "Je le repousse jusqu'à la veille parce que je n'arrive pas à m'y intéresser."],
+            ["Tu vois des gens de ton entourage réussir très vite des projets qui te tiennent à cœur. Quel effet ça a sur toi ?", "Je prends quelques idées tout en gardant mon propre rythme.", "Ça me décourage et je me dis que j'ai déjà trop de retard.", "Je coupe les réseaux quelque temps parce que la comparaison me tend trop.", "Je me mets à vouloir copier leur parcours même s'il ne me correspond pas."],
+            ["Tu essaies de mettre de l'argent de côté pour un projet futur, mais une envie immédiate te tente. Comment décides-tu ?", "Je compare plusieurs prix pour voir s'il existe une version plus accessible.", "Je me prive de tout plaisir pendant des mois jusqu'à craquer d'un coup.", "J'achète sur le coup et je verrai le mois prochain pour l'épargne.", "J'attends deux jours et je vérifie si ça passe dans mon budget."],
+            ["Tu viens enfin d'atteindre un objectif important après plusieurs semaines d'efforts. Que fais-tu ensuite ?", "J'en parle brièvement à quelques proches avant de réfléchir à la suite.", "Je marque une pause pour apprécier ce que j'ai accompli.", "Je passe tout de suite au suivant sans prendre le temps de savourer.", "Je minimise ce que j'ai fait en me disant que ce n'était pas si compliqué."],
+            ["Tes proches te poussent vers une voie pro ou un projet qui ne te correspond pas vraiment. Que fais-tu ?", "J'écoute leur avis puis j'explique calmement mon choix.", "J'accepte pour faire plaisir même si je sais que ça ne me motive pas.", "Je rejette tout en bloc avec colère sans écouter leurs arguments.", "Je demande à quelqu'un d'extérieur et neutre son avis sur les deux pistes."],
+            ["Tu veux changer une habitude ou lancer un projet perso, mais tu ne sais pas par où commencer. Quelle est ton action ?", "Je teste une action de quinze minutes dès cette semaine.", "Je demande à un ami ce que lui ferait s'il était à ma place.", "Je lis encore des dizaines d'articles pendant des semaines sans rien essayer.", "J'attends le bon moment (début de mois, vacances, moins de travail) pour m'y mettre."],
+            ["Le samedi matin, sans obligation urgente, comment choisis-tu d'occuper ta journée ?", "Je fais au feeling selon mon énergie en me levant.", "Je me remplis de tâches pour ne surtout pas perdre mon temps.", "J'équilibre du repos et une activité qui me plaît.", "Je laisse la journée filer sur mon téléphone et je finis déçu le soir."],
+            ["Au travail, on te propose soit un cadre stable que tu maîtrises, soit un nouveau rôle un peu plus incertain. Qu'est-ce qui guide ton choix ?", "Je regarde le prestige du poste avant de vérifier si le contenu me plaît.", "Je pose quelques questions sur le quotidien du nouveau rôle avant de me prononcer.", "Je pèse mes besoins de stabilité et d'apprentissage.", "Je choisis ce qui demande le moins d'effort sur le moment."],
+            ["À la fin du mois, tu réalises que tu n'as pas tenu l'objectif que tu t'étais fixé. Que fais-tu ?", "J'abandonne l'objectif en me disant que je n'ai aucune volonté.", "Je double la dose le mois suivant pour compenser le retard.", "Je le reporte simplement au mois prochain pour voir si j'ai plus de temps.", "Je regarde ce qui a bloqué et j'ajuste à plus réaliste."],
+            ["Tu découvres un sujet nouveau (histoire, bricolage, informatique, cuisine) qui t'intrigue vraiment. Comment agis-tu ?", "Je garde l'idée dans un coin de ma tête sans jamais vraiment m'y plonger.", "J'achète tout le matériel d'un coup puis je laisse vite tomber.", "Je regarde quelques vidéos ou livres pour voir ce que ça implique.", "Je teste un petit truc concret pour voir si ça me plaît."],
+            ["En fin de semaine, tu veux avancer sur un projet qui te plaît mais tu manques d'élan. Que fais-tu ?", "Je ne fais rien et je culpabilise tout le reste de la soirée.", "Je me force à travailler deux heures même sans aucune concentration.", "J'avance dix minutes et j'arrête si je suis trop fatigué.", "Je prépare juste le matériel pour que ce soit plus simple de reprendre demain."],
+            ["Tu dois choisir entre une option mieux payée mais qui ne te plaît guère, et une option moins payée plus proche de ce que tu aimes. Comment tranches-tu ?", "Je demande leur ressenti à des personnes qui ont déjà testé ce type de poste.", "Je pèse mon budget réel et ce que chaque choix m'apporte.", "J'essaie de retarder la décision jusqu'à ce qu'une option disparaisse.", "Je regarde seulement le montant sans tenir compte de mon bien-être au quotidien."],
+            ["Comment vois-tu concrètement que tu avances sur un objectif personnel sur plusieurs mois ?", "À mon humeur du jour : si je suis fatigué, j'ai l'impression de n'avoir rien fait.", "À quelques repères concrets suivis chaque semaine ou mois.", "Seulement quand tout est terminé, pas avant.", "Aux retours ponctuels des gens autour de moi."]
+        ]
+    },
+    {
+        id: "v8", icon: "🧭", title: "8. Prise de décision, stratégie et adaptation", short: "8. Décision & Adaptation", description: "Ce thème mesure ta lucidité face aux choix importants ou rapides et ta capacité à avancer dans l'incertitude. Il regarde comment tu priorises, anticipes les conséquences et t'adaptes quand le plan prévu change en cours de route.", tone: "sky", letters: ["A", "B", "C", "D", "E"], unk: "E", unkText: "Je ne sais pas / Je ne sais pas comment répondre",
+        q: [
+            ["Tu dois prendre une décision importante (logement, travail, formation) et deux options semblent presque équivalentes. Que fais-tu ?", "Je tourne en boucle dessus pendant des semaines sans réussir à trancher.", "Je compare sur trois critères simples et je fixe une date pour décider.", "Je demande autour de moi quelle option les gens préféreraient à ma place.", "Je joue presque à pile ou face pour ne plus y penser."],
+            ["Un imprévu annule à la dernière minute le programme que tu avais prévu pour le week-end. Comment réagis-tu ?", "Je remplis le créneau avec des corvées ménagères pour ne pas perdre la journée.", "J'encaisse quelques minutes et je fais un plan B simple.", "Je reste agacé une bonne partie de la journée et je n'ai plus envie de rien faire.", "J'essaie d'improviser selon l'heure et la météo sans trop planifier."],
+            ["Deux tâches urgentes tombent en même temps au travail alors que tu ne peux en faire qu'une seule ce matin. Quelle est ta réaction ?", "Je regarde l'échéance et l'impact de chacune, je tranche et je préviens.", "Je passe de l'une à l'autre toutes les dix minutes en espérant finir les deux.", "Je demande à mon responsable de trancher s'il est disponible tout de suite.", "Je commence par la plus facile même si c'est la moins importante."],
+            ["Tu dois donner une réponse assez vite alors que tu n'as pas encore toutes les informations. Comment gères-tu ?", "Je cherche en vitesse ce qui existe déjà de proche pour me rassurer.", "Je ne réponds pas en espérant gagner quelques jours sans rien dire.", "Je demande un délai court, ou je réponds avec mes réserves.", "Je dis oui ou non trop vite à l'instinct sans mesurer ce que ça implique."],
+            ["Un appareil essentiel tombe en panne chez toi et tu dois le remplacer dans la semaine. Comment décides-tu ?", "Je fixe un budget, deux critères et je compare trois modèles.", "Je prends le premier modèle dispo ou le moins cher sans vérifier s'il est durable.", "Je regarde le modèle le plus acheté dans mon entourage pour faire simple.", "Je passe des heures à lire cent avis jusqu'à être complètement perdu."],
+            ["Un train annulé ou la météo complique un déplacement prévu depuis longtemps. Que fais-tu en premier ?", "Je regarde vite d'autres trajets, je préviens et je choisis le plus fiable.", "Je change tout sur un coup de tête sans vérifier les horaires ni le budget.", "Je demande à un proche de regarder les alternatives pendant que je gère mes affaires.", "Je reste bloqué sur la frustration et j'attends qu'on me propose une solution."],
+            ["Tu te rends compte à mi-parcours que ta méthode de révision ou d'organisation ne donne pas les résultats attendus. Que fais-tu ?", "Je garde la même méthode en travaillant juste plus longtemps.", "J'ajuste un ou deux points et je teste sur la semaine.", "J'arrête tout en me disant que j'ai mal commencé.", "Je compare avec la méthode d'un camarade ou d'un collègue avant de modifier la mienne."],
+            ["Face à trop d'options du quotidien (restaurant, film, achat, itinéraire), comment réagis-tu le plus souvent ?", "Je réduis à deux ou trois choix valables et je tranche.", "J'hésite très longtemps et je finis souvent par regretter mon choix.", "Je laisse systématiquement les autres choisir pour éviter de me tromper.", "Je prends ce que je connais déjà par habitude."],
+            ["Tu sais que ta semaine prochaine va être très dense entre travail, rendez-vous et vie de famille. Comment l'anticipes-tu ?", "Je remplis chaque minute du planning sans aucune marge de manœuvre.", "Je fais juste la liste de mes rendez-vous principaux sur mon téléphone.", "Je verrai jour après jour en espérant que tout s'enchaîne bien.", "Je prépare ce qui peut l'être avant et je garde une petite marge."],
+            ["En plein milieu d'un dossier, ton responsable ou ton client modifie les attentes du projet. Quelle est ta réaction ?", "Je reste bloqué sur ce que j'avais prévu au début et je râle longtemps.", "Je note les changements et j'attends le prochain point pour vérifier.", "J'efface tout et je repars de zéro dans la précipitation.", "Je garde ce qui sert et je valide la nouvelle priorité."],
+            ["Tu demandes leur avis à trois proches sur un choix important et ils te donnent trois réponses opposées. Que fais-tu ?", "Je suis l'avis de celui qui parle le plus fort ou avec le plus d'assurance.", "Je trie selon ma situation réelle et j'assume mon choix.", "Je suis encore plus perdu et je remets la décision à beaucoup plus tard.", "Je cherche un quatrième avis pour voir si une majorité se dégage."],
+            ["Tu dois trancher vite dans une situation tendue (retard, oubli, souci logistique). Comment procèdes-tu ?", "Je fais ce qui a déjà marché une fois dans une situation proche.", "Je fige un instant et j'attends que quelqu'un d'autre prenne les commandes.", "Je souffle un coup, je simplifie et je limite les dégâts.", "Je réagis dans la précipitation sans vérifier la suite immédiate."],
+            ["Avant d'accepter un engagement qui va te prendre du temps pendant plusieurs mois, que vérifies-tu en priorité ?", "Je demande d'abord à mes proches si eux pensent que c'est une bonne idée.", "Je dis non par prudence dès que ça change un peu ma routine.", "Je vérifie le temps réel demandé et ce que j'y gagne.", "Je regarde surtout l'enthousiasme du moment sans penser à l'agenda réel."],
+            ["Il y a trop de choses à gérer avant un événement (fête de famille, déménagement, rendu commun). Que fais-tu ?", "Je prends en charge ce que je maîtrise et je laisse les autres gérer le reste.", "Je garde tout pour moi parce que j'ai peur que ce soit mal fait sinon.", "Je fais confiance au hasard en me disant que tout finira bien par s'organiser.", "Je garde l'essentiel, je simplifie le reste et je répartis les tâches."],
+            ["Un projet sur lequel tu as déjà passé beaucoup de temps ne mène clairement nulle part. Comment réagis-tu ?", "Je le mets en pause un mois avant de décider de la suite.", "Je le supprime brusquement par dépit sans garder ce qui pourrait resservir.", "Je regarde si ça vaut le coup de continuer, réduire ou arrêter.", "Je continue à y passer du temps juste parce que j'en ai déjà beaucoup mis dedans."],
+            ["Tu arrives dans un nouvel environnement (nouveau poste, nouveau groupe, nouveau quartier). Comment t'adaptes-tu ?", "Je compare sans cesse avec mon ancien quotidien et j'ai du mal à changer mes habitudes.", "J'essaie d'aller vite et de tout maîtriser dès les deux premiers jours.", "J'observe, je pose quelques questions et je prends mes repères.", "Je reste en retrait pendant des semaines en attendant que tout vienne à moi."],
+            ["Une opportunité intéressante se présente, mais avec une part d'inconnu et un petit risque d'échec. Comment décides-tu ?", "Je refuse d'emblée parce que l'incertitude me met mal à l'aise.", "Je cherche si je peux tester une petite version avant de m'engager à fond.", "Je fonce tête baissée sans regarder le coût ou le temps demandé.", "Je mesure le risque réel et ce que j'ai à y gagner avant de décider."],
+            ["Quelques semaines après un choix important, le résultat est moins bon que ce que tu espérais. Quelle est ton attitude ?", "Je me reproche longtemps d'avoir mal choisi comme si tout était figé.", "Je note les points à surveiller pour faire un bilan plus complet dans un mois.", "J'évite de regarder la situation et je fais comme si le choix marchait bien.", "Je garde ce qui marche et je corrige ce qui a coincé."],
+            ["Une réunion ou un rendez-vous est déplacé et te laisse un créneau vide d'une heure au milieu de la journée. Que fais-tu ?", "Je m'agace du changement et je perds l'heure à rafraîchir mes mails.", "Je règle une petite tâche ou je prends une vraie pause.", "J'ouvre cinq dossiers à la fois et je n'en termine aucun avant la suite.", "Je passe un coup de fil ou je fais une course rapide dans le quartier."],
+            ["Quand tu planifies un trajet, un rendu ou un déménagement, comment gères-tu les délais ?", "Je prévois une marge réaliste selon les imprévus probables.", "Je prévois beaucoup trop tôt par inquiétude et j'attends longtemps sur place.", "Je regarde ce que dit l'application de trajet et je pars sans trop y réfléchir.", "Je compte toujours le temps minimal idéal, et le moindre imprévu me met en retard."]
         ]
     }
 ];
@@ -4553,48 +4768,64 @@ function renderWelcome() {
   const count = prof.themes.length;
   const isAsso = prof.id === "asso_team";
   const isFitness = prof.id === "fitness_wellbeing";
+  const isVieGen = prof.id === "vie_generale";
   $("welcome-title").textContent = isAsso
     ? "Dojo Mental — Équipe & Gouvernance"
     : isFitness
       ? "Dojo Mental — Remise en forme & Bien-être"
-      : prof.id === "sport_general"
-        ? "Dojo Mental — Hub Sport"
-        : prof.id === "judo_loisir"
-          ? "Dojo Mental — Hub Judo Loisir"
-          : "Dojo Mental — Hub Judo";
+      : isVieGen
+        ? "Dojo Mental — Vie Générale"
+        : prof.id === "sport_general"
+          ? "Dojo Mental — Hub Sport"
+          : prof.id === "judo_loisir"
+            ? "Dojo Mental — Hub Judo Loisir"
+            : "Dojo Mental — Hub Judo";
   if ($("welcome-bubble")) {
     $("welcome-bubble").innerHTML = isAsso
       ? `« Bienvenue dans ton espace <b>Équipe &amp; Gouvernance</b>. Cet outil bienveillant aide à fluidifier notre coopération, respecter ton rythme et prévenir tout essoufflement dans l'association. Tes réponses sont sauvegardées automatiquement. »`
       : isFitness
         ? `« Bienvenue dans ton espace <b>Remise en forme &amp; Vie quotidienne</b>. Ici, aucun jugement ni perfection exigée : réponds spontanément selon ton quotidien, ton énergie et ton rapport à l'effort. Tes réponses sont sauvegardées automatiquement. »`
-        : `« Bienvenue dans ton espace <b>Dojo Mental</b>. Ici, personne ne te juge : dépose ce que tu ressens, à ton rythme. Tes réponses sont sauvegardées automatiquement à chaque clic. »`;
+        : isVieGen
+          ? `« Bienvenue dans ton espace <b>Vie Générale</b>. Ici, aucun jugement : réponds spontanément selon ton quotidien (travail, études, maison, proches et relations). Tes réponses sont sauvegardées automatiquement à chaque clic. »`
+          : `« Bienvenue dans ton espace <b>Dojo Mental</b>. Ici, personne ne te juge : dépose ce que tu ressens, à ton rythme. Tes réponses sont sauvegardées automatiquement à chaque clic. »`;
   }
   if ($("welcome-subtitle")) {
     $("welcome-subtitle").textContent = isAsso
       ? "Un espace bienveillant dédié à la coopération d'équipe et à l'équilibre de ton engagement associatif."
       : isFitness
         ? "Un espace calme pour construire un accompagnement sur-mesure autour de ta forme, ton équilibre et ta vitalité."
-        : "Un espace calme pour te confier, sans bonne ni mauvaise réponse.";
+        : isVieGen
+          ? "Un espace calme pour mieux te connaître au quotidien : travail, études, famille, relations et décisions."
+          : "Un espace calme pour te confier, sans bonne ni mauvaise réponse.";
   }
-  $("welcome-guide-count").innerHTML = `<b>${count} quiz de 20 questions</b> à choix unique : il n'y a <b>ni bonne ni mauvaise réponse</b>, réponds spontanément.`;
+  $("welcome-guide-count").innerHTML = isVieGen
+    ? `<b>${count} thèmes de 20 questions</b> (choix double sur le thème 1 — méthode VAKSA créée par Joey Padra, choix unique ensuite) : il n'y a <b>ni bonne ni mauvaise réponse</b>, réponds spontanément.`
+    : `<b>${count} quiz de 20 questions</b> à choix unique : il n'y a <b>ni bonne ni mauvaise réponse</b>, réponds spontanément.`;
   $("welcome-guide-vocab").innerHTML = isAsso
     ? `<b>Cadre Associatif :</b> réponds selon ton rôle (bénévole terrain, salarié ou membre du bureau) et tes besoins réels au quotidien dans la structure.`
     : isFitness
       ? `<b>Vie quotidienne &amp; Forme :</b> réponds librement selon tes habitudes, ton rythme de semaine, ton sommeil, ton alimentation et tes sensations à l'effort.`
-      : prof.id === "sport_general"
-        ? `<b>Repères Sportifs :</b> réponds selon ta discipline et tes sensations en entraînement ou en compétition.`
-        : `<b>Vocabulaire Judo :</b> renseigne-toi sur les mots que tu ne connais pas (<i>Kumikata, Hajime, Matte, Golden Score, Shido, Uchi-komi, Ne-waza...</i>).`;
+      : isVieGen
+        ? `<b>Vie Générale :</b> réponds selon ton quotidien concret (travail, études, maison, proches et relations) — aucune référence sportive n'est nécessaire.`
+        : prof.id === "sport_general"
+          ? `<b>Repères Sportifs :</b> réponds selon ta discipline et tes sensations en entraînement ou en compétition.`
+          : `<b>Vocabulaire Judo :</b> renseigne-toi sur les mots que tu ne connais pas (<i>Kumikata, Hajime, Matte, Golden Score, Shido, Uchi-komi, Ne-waza...</i>).`;
   if ($("welcome-guide-save")) {
     $("welcome-guide-save").innerHTML = isAsso
       ? `<b>Sauvegarde &amp; Partage :</b> tout est enregistré automatiquement sur ton profil et ton appareil pour faciliter les échanges avec la direction et le bureau.`
-      : `<b>Sauvegarde &amp; Capture :</b> tout est enregistré sur ton profil et ton appareil. À la fin, tu peux aussi prendre un screen de la page récapitulative pour ton coach !`;
+      : isVieGen
+        ? `<b>Sauvegarde &amp; Capture :</b> tout est enregistré sur ton profil et ton appareil. À la fin, tu peux aussi prendre une capture de la page récapitulative pour l'échanger avec ton accompagnant.`
+        : `<b>Sauvegarde &amp; Capture :</b> tout est enregistré sur ton profil et ton appareil. À la fin, tu peux aussi prendre un screen de la page récapitulative pour ton coach !`;
   }
   if ($("welcome-demo-summary")) {
     const fullNameBadge = state.nom ? `<span class="demo-pill">🪪 ${esc(formatFullName({ prenom: state.name, nom: state.nom }))}</span>` : "";
     $("welcome-demo-summary").innerHTML = fullNameBadge + renderDemoPillsHtml(state, false);
   }
+  if ($("welcome-docs-card")) {
+    $("welcome-docs-card").style.display = isVieGen ? "none" : "block";
+  }
   if ($("welcome-judo-card")) {
-    const hideJudo = isAsso || isFitness;
+    const hideJudo = isAsso || isFitness || isVieGen;
     $("welcome-judo-card").style.display = hideJudo ? "none" : "block";
     if (!hideJudo && $("welcome-judo-summary")) {
       $("welcome-judo-summary").innerHTML = renderJudoProfileSummaryHtml(state.judoProfile, true, "adherent");
@@ -5947,7 +6178,7 @@ function renderBureauStats(athletesRaw) {
       medals[r.medal || "none"] = (medals[r.medal || "none"] || 0) + 1;
       coachStatus[r.coachingStatus || "none"] = (coachStatus[r.coachingStatus || "none"] || 0) + 1;
     });
-    const q1Id = pt === "fitness_wellbeing" ? "f1" : "q1";
+    const q1Id = pt === "fitness_wellbeing" ? "f1" : pt === "vie_generale" ? "v1" : "q1";
     const t1 = normalizeTheme(d.themes?.[q1Id], q1Id);
     const lat = getLatestActivePass(t1);
     const q1 = QUIZZES.find(x => x.id === q1Id);
@@ -5981,7 +6212,7 @@ function renderBureauStats(athletesRaw) {
       </div>
     </div>
     <div class="card" style="padding:12px">
-      <b style="font-size:13px">🌤️ Météo collective anonyme (VAKOG)</b>
+      <b style="font-size:13px">🌤️ Météo collective anonyme (VAKSA)</b>
       <div style="margin-top:8px">${weatherHtml}</div>
     </div>`;
 }
@@ -6718,13 +6949,13 @@ async function updateAdminCode(e) {
 const CAMPAIGNS = {
   midseason: {
     title: "Débloquer Passage 2 — Mi-Saison",
-    themes: ["q2", "q3", "q4", "q5", "q7", "f2", "f3", "f4", "f5", "f7"],
+    themes: ["q2", "q3", "q4", "q5", "q7", "f2", "f3", "f4", "f5", "f7", "v2", "v3", "v4", "v5", "v7"],
     targetPass: 2,
     desc: "Passe le déblocage au Passage 2 (minimum) sur les 5 thèmes évolutifs (2, 3, 4, 5, 7) pour tous les profils enregistrés."
   },
   precomp: {
     title: "Débloquer Passage 3 — Pré-Compétition / Bilan",
-    themes: ["q3", "q7", "f3", "f7"],
+    themes: ["q3", "q7", "f3", "f7", "v3", "v7"],
     targetPass: 3,
     desc: "Passe le déblocage au Passage 3 sur les thèmes 3 (Équilibre / Quotidien) et 7 (Motivation & Objectifs) pour tous les profils enregistrés."
   }
@@ -7214,7 +7445,7 @@ function renderVakogChartHtml(quiz, passObj) {
     : "En attente de réponses";
   return `<div class="vakog-card">
     <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
-      <b style="font-size:12px;color:var(--ink)">🧠 Profil VAKOG pondéré (1 pt principal · 0,5 pt secondaire)</b>
+      <b style="font-size:12px;color:var(--ink)">🧠 Profil VAKSA pondéré — méthode créée par Joey Padra (1 pt principal · 0,5 pt secondaire)</b>
       <span style="font-size:11px;font-weight:900;color:var(--sage-d)">Dominant : ${esc(domStr)}</span>
     </div>
     ${rows}
@@ -7323,7 +7554,13 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   renderAdminAssignedProfs(ath);
   if ($("ad-judo-content")) $("ad-judo-content").innerHTML = renderJudoProfileSummaryHtml(ath.judoProfile, true, currentStaffRole);
   renderAdminAthleteCompetitions(ath);
+  const isVieGen = prof.id === "vie_generale";
   if ($("ad-btn-fitness-report")) $("ad-btn-fitness-report").style.display = prof.id === "fitness_wellbeing" ? "inline-flex" : "none";
+  if ($("ad-sub-tabs")) $("ad-sub-tabs").style.display = isVieGen ? "none" : "";
+  if ($("ad-sub-comp")) $("ad-sub-comp").style.display = isVieGen ? "none" : "";
+  if ($("ad-sub-judo")) $("ad-sub-judo").style.display = isVieGen ? "none" : "";
+  if ($("ad-sub-notes")) $("ad-sub-notes").style.display = isVieGen ? "none" : "";
+  if (isVieGen && adminAthleteSubTab !== "quiz") switchAdminAthleteTab("quiz");
   renderAdminDocsSection(ath);
   const canViewQuizDetail = currentStaffRole === "admin";
   if ($("ad-quiz-locked-banner")) $("ad-quiz-locked-banner").style.display = canViewQuizDetail ? "none" : "block";
@@ -7468,8 +7705,13 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   if (activePass.updatedAt) metaParts.push("MàJ " + formatShortDate(activePass.updatedAt));
   else if (activePass.date) metaParts.push(activePass.date);
   $("ad-theme-meta").textContent = metaParts.join(" · ");
+  if ($("ad-theme-desc")) {
+    const desc = quiz.description ? String(quiz.description).trim() : "";
+    $("ad-theme-desc").textContent = desc;
+    $("ad-theme-desc").style.display = desc ? "block" : "none";
+  }
 
-  // Compteurs par lettre (+ graphique VAKOG pondéré sur le Thème 1)
+  // Compteurs par lettre (+ graphique VAKSA pondéré sur le Thème 1)
   const cBar = $("ad-counters");
   cBar.style.gridTemplateColumns = `repeat(${quiz.letters.length},1fr)`;
   if (isDual) {
@@ -8165,9 +8407,11 @@ function buildAthleteReportText(ath) {
 
   const lines = [
     sep,
-    "DOJO MENTAL — BILAN DE PROFILAGE MENTAL COMPLET",
+    prof.id === "vie_generale"
+      ? "DOJO MENTAL — BILAN DE PROFILAGE PERSONNEL COMPLET"
+      : "DOJO MENTAL — BILAN DE PROFILAGE MENTAL COMPLET",
     sep,
-    `Pratiquant          : ${formatFullName(ath)}`,
+    `${prof.id === "vie_generale" ? "Participant" : "Pratiquant"}          : ${formatFullName(ath)}`,
     `Profil              : ${prof.label} (${st.visibleCount} thèmes · ${st.maxQuestions} questions)`,
     ...(athSex ? [`Sexe                : ${formatSexLabel(athSex)}`] : []),
     ...(athBirth ? [`Date de naissance   : ${formatBirthDateFr(athBirth)}${athAge !== null ? " (" + athAge + " ans)" : ""}`] : []),
@@ -8180,9 +8424,9 @@ function buildAthleteReportText(ath) {
     ""
   ];
 
-  // 0. Profil technique Judo, Immobilisations & Palmarès (si renseignés)
+  // 0. Profil technique Judo, Immobilisations & Palmarès (si renseignés, masqué pour Vie Générale)
   const jp = normalizeJudoProfile(ath.judoProfile);
-  if (hasJudoProfileContent(jp)) {
+  if (prof.id !== "vie_generale" && hasJudoProfileContent(jp)) {
     lines.push(sep);
     lines.push("CONSIGNES CHAISE — PROFIL TECHNIQUE JUDO & PALMARÈS");
     lines.push(subSep);
@@ -8207,11 +8451,13 @@ function buildAthleteReportText(ath) {
   const notes = normalizeCoachNotes(ath.coachNotes);
   if (hasCoachNotesContent(notes)) {
     lines.push(sep);
-    lines.push("PROTOCOLE & NOTES PRIVÉES ENSEIGNANT (CONFIDENTIEL)");
+    lines.push(prof.id === "vie_generale"
+      ? "NOTES D'ACCOMPAGNEMENT (CONFIDENTIEL)"
+      : "PROTOCOLE & NOTES PRIVÉES ENSEIGNANT (CONFIDENTIEL)");
     lines.push(subSep);
-    if (notes.teacherPrivateNotes) lines.push(`Notes privées enseignant     :\n${notes.teacherPrivateNotes}`);
+    if (notes.teacherPrivateNotes) lines.push(`${prof.id === "vie_generale" ? "Notes privées accompagnant   " : "Notes privées enseignant     "}:\n${notes.teacherPrivateNotes}`);
     if (notes.archetype) lines.push(`Archétype & Canaux dominants : ${notes.archetype}`);
-    if (notes.keywords)  lines.push(`Mots-clés de chaise / Matte  : ${notes.keywords}`);
+    if (notes.keywords)  lines.push(`${prof.id === "vie_generale" ? "Mots-clés & repères          " : "Mots-clés de chaise / Matte  "}: ${notes.keywords}`);
     if (notes.vigilance) lines.push(`Points de vigilance          :\n${notes.vigilance}`);
     if (notes.script)    lines.push(`Script de visualisation      :\n${notes.script}`);
     if (notes.updatedAt) lines.push(`Dernière mise à jour notes   : ${formatShortDate(notes.updatedAt)}`);
@@ -8234,6 +8480,7 @@ function buildAthleteReportText(ath) {
 
     lines.push(sep);
     lines.push(`THÈME : ${quiz.title}`);
+    if (quiz.description) lines.push(`Description : ${quiz.description}`);
     lines.push(`Type : ${typeLbl} · Passages complétés : ${compCount} / ${themeObj.unlockedPass} débloqué(s)`);
 
     // Tableau comparatif d'évolution si >= 2 passages avec réponses
@@ -8278,7 +8525,7 @@ function buildAthleteReportText(ath) {
           if (l === quiz.unk) return `${l}: ${ws.primary[l]} (Je ne sais pas)`;
           return `${l}: ${formatPtsFr(ws.weighted[l])} pts (${ws.primary[l]}P + ${ws.secondary[l]}S)`;
         }).join(" | ");
-        lines.push(`Répartition VAKOG pondérée (1 pt principal, 0,5 pt secondaire) : ${scoreSummary}`);
+        lines.push(`Répartition VAKSA pondérée — méthode créée par Joey Padra (1 pt principal, 0,5 pt secondaire) : ${scoreSummary}`);
       } else {
         const scoreSummary = allLetters.map(l => {
           if (!quiz.letters.includes(l)) return `${l}: -`;
@@ -8443,7 +8690,7 @@ function parseImportInput(raw, mode, selectedQuizId, profileType = "judo_comp") 
     if (themeHeaderSplit.length > 1) {
       // Format bilan .txt exporté
       const sections = themeHeaderSplit.slice(1);
-      const idPrefix = normalizeProfileType(profileType) === "fitness_wellbeing" ? "f" : "q";
+      const idPrefix = normalizeProfileType(profileType) === "fitness_wellbeing" ? "f" : normalizeProfileType(profileType) === "vie_generale" ? "v" : "q";
       sections.forEach((sec, idx) => {
         const numM = sec.match(/^\s*([1-9])\./);
         const targetId = numM ? idPrefix + numM[1] : (visible[startIdx + idx]?.id || "");
@@ -8459,7 +8706,7 @@ function parseImportInput(raw, mode, selectedQuizId, profileType = "judo_comp") 
     } else {
       const lines = txt.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const hasQuizLines = lines.some(l => /\bQuiz\s+[1-9]\b/i.test(l) || /\bQ0?1\s*[:=\-\[]/i.test(l));
-      const idPrefix = normalizeProfileType(profileType) === "fitness_wellbeing" ? "f" : "q";
+      const idPrefix = normalizeProfileType(profileType) === "fitness_wellbeing" ? "f" : normalizeProfileType(profileType) === "vie_generale" ? "v" : "q";
 
       if (hasQuizLines) {
         // Format 1 ou plusieurs lignes de résumés copiés (Q1:A | Q2:B...)
@@ -8718,8 +8965,10 @@ function renderHub() {
   const prof = getProfileMeta(state.profileType);
   const visible = getVisibleQuizzes(state.profileType);
   if ($("hub-profile-icon")) $("hub-profile-icon").textContent = prof.icon;
-  if ($("hub-btn-judo")) $("hub-btn-judo").style.display = (prof.id === "asso_team" || prof.id === "fitness_wellbeing") ? "none" : "inline-flex";
-  if ($("hub-btn-strip")) $("hub-btn-strip").style.display = hasAllThreeDocs(state.documentsMeta) ? "inline-flex" : "none";
+  const isVieGen = prof.id === "vie_generale";
+  if ($("hub-btn-judo")) $("hub-btn-judo").style.display = (prof.id === "asso_team" || prof.id === "fitness_wellbeing" || isVieGen) ? "none" : "inline-flex";
+  if ($("hub-btn-info")) $("hub-btn-info").title = isVieGen ? "Mes informations (prénom, naissance, sexe)" : "Mes informations (âge, sexe, poids)";
+  if ($("hub-btn-strip")) $("hub-btn-strip").style.display = (!isVieGen && hasAllThreeDocs(state.documentsMeta)) ? "inline-flex" : "none";
   let doneTotal = 0, sentTotal = 0;
   $("hub-list").innerHTML = visible.map(rawQuiz => {
     const quiz = getAdaptedQuiz(rawQuiz, state.profileType);
@@ -8778,6 +9027,7 @@ function renderHub() {
         <div class="ico">${quiz.icon}</div>
         <div style="min-width:0;flex:1">
           <div style="font-weight:900;font-size:14.5px;line-height:1.25">${quiz.title}</div>
+          ${quiz.description ? `<div style="font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35;margin:3px 0 2px">${esc(quiz.description)}</div>` : ""}
           <div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0 5px">${passBadge}${sparkHtml}</div>
           <div style="font-size:12px;font-weight:800;color:var(--muted);margin:0 0 6px">${sub}</div>
           <div class="bar" style="height:8px"><i style="width:${barPct}%"></i></div>
@@ -8853,12 +9103,18 @@ function openQuiz(id, passNum = null) {
   const firstEmpty = slot.answers.findIndex(a => !a);
   qIdx = firstEmpty === -1 ? 0 : firstEmpty;
   $("q-quiz-title").textContent = `${activeQuiz.short} · Passage ${activePassNum}`;
-  $("q-mood").textContent = firstEmpty > 0 ? "Content de te revoir" : activePassNum > 1 ? `Passage ${activePassNum}` : "Sensei Kumi";
+  if ($("q-quiz-desc")) {
+    const desc = activeQuiz.description ? String(activeQuiz.description).trim() : "";
+    $("q-quiz-desc").textContent = desc;
+    $("q-quiz-desc").style.display = desc ? "block" : "none";
+  }
+  const isVieGenQuiz = state.profileType === "vie_generale";
+  $("q-mood").textContent = firstEmpty > 0 ? "Content de te revoir" : activePassNum > 1 ? `Passage ${activePassNum}` : (isVieGenQuiz ? "Guide du questionnaire" : "Sensei Kumi");
   $("q-speech").textContent = firstEmpty > 0
     ? `On reprend doucement le passage ${activePassNum} à la question ${qIdx + 1}.`
     : activePassNum > 1
       ? `Bienvenue dans ton passage ${activePassNum} ! Réponds selon ce que tu ressens aujourd'hui.`
-      : "Le Tanuki réfléchit avec toi… réponds spontanément !";
+      : (isVieGenQuiz ? "Prends ton temps et réponds spontanément selon ton quotidien." : "Le Tanuki réfléchit avec toi… réponds spontanément !");
   setMascot("thinking", "m-think");
   nav("quiz");
   renderQ();
@@ -9016,7 +9272,7 @@ function renderResultsView() {
     syncThemeRoot(qs, activeQuiz.id);
     saveState(activeQuiz.id);
   }
-  $("r-name").textContent = state.name || "Judoka";
+  $("r-name").textContent = state.name || (state.profileType === "vie_generale" ? "Participant" : "Judoka");
   $("r-date").textContent = slot.date || "—";
   $("r-title").textContent = `${activeQuiz.short} · Passage ${resultsPassNum}`;
 
@@ -9139,7 +9395,7 @@ function toggleSentResult() {
 function copySummary() {
   const isDual = isTheme1Dual(activeQuiz.id);
   const slot = ensurePassSlot(ensureQuizState(activeQuiz.id), resultsPassNum, activeQuiz.id);
-  const txt = `Quiz ${activeQuiz.title} (Passage ${resultsPassNum}) - ${state.name || "Judoka"} (${slot.date}) : ` + slot.answers.map((a, i) => {
+  const txt = `Quiz ${activeQuiz.title} (Passage ${resultsPassNum}) - ${state.name || (state.profileType === "vie_generale" ? "Participant" : "Judoka")} (${slot.date}) : ` + slot.answers.map((a, i) => {
     const s = isDual ? slot.secondaryAnswers?.[i] : null;
     return `Q${i + 1}:${a ? (s ? `${a}+${s}` : a) : "-"}`;
   }).join(" | ");
@@ -10459,7 +10715,7 @@ const FITNESS_VAKOG = {
 };
 
 const FITNESS_THEME_HINTS = {
-  f1: { title: "1. Canaux Cognitifs (VAKOG)", labels: { A: "Visuel", B: "Auditif", C: "Kinesthésique", D: "Sensoriel / Interoceptif", E: "Analytique" } },
+  f1: { title: "1. Canaux Cognitifs (VAKSA)", labels: { A: "Visuel", B: "Auditif", C: "Kinesthésique", D: "Sensoriel / Interoceptif", E: "Analytique" } },
   f2: { title: "2. Croyances, Image de Soi & Rapport au Corps", labels: { A: "Approche progressive & bienveillante", B: "Exigence / Pression résultat rapide", C: "Complexe / Auto-jugement corporel", D: "Pragmatisme / Quête de repères réalistes" } },
   f3: { title: "3. Organisation Quotidienne, Sommeil & Habitudes", labels: { A: "Routine structurée & anticipation", B: "Rythme irrégulier / Imprévus", C: "Fatigue / Charge mentale élevée", D: "Adaptation flexible au quotidien" } },
   f4: { title: "4. Gestion du Stress, Émotions & Compulsions", labels: { A: "Régulation active / Recul rapide", B: "Tendance à l'alimentation émotionnelle", C: "Sensibilité au regard & culpabilité", D: "Besoin de sas et de décompression douce" } },
@@ -10502,7 +10758,7 @@ function computeFitnessAnalysis(ath) {
     };
   });
 
-  // Canal VAKOG dominant (f1 pondéré 1 pt principal + 0,5 pt secondaire)
+  // Canal VAKSA dominant (f1 pondéré 1 pt principal + 0,5 pt secondaire)
   const f1Obj = normalizeTheme(ath.themes && ath.themes.f1, "f1");
   const f1Pass = getLatestActivePass(f1Obj);
   const f1Quiz = QUIZZES.find(q => q.id === "f1");
@@ -10661,7 +10917,7 @@ function openFitnessReportModal() {
     </div>
 
     <div class="fit-sec card">
-      <h4>${rep.vakog.icon} Canal cognitif dominant (VAKOG) : ${esc(rep.vakog.name)} (${rep.vakog.code})${rep.vakogSecondary ? ` · Secondaire : ${esc(rep.vakogSecondary.name)}` : ""}</h4>
+      <h4>${rep.vakog.icon} Canal cognitif dominant (VAKSA — méthode créée par Joey Padra) : ${esc(rep.vakog.name)} (${rep.vakog.code})${rep.vakogSecondary ? ` · Secondaire : ${esc(rep.vakogSecondary.name)}` : ""}</h4>
       <div style="font-size:12.5px;line-height:1.45">${esc(rep.vakog.summary)}</div>
       <div style="font-size:12px;color:var(--muted);margin-top:6px;line-height:1.4"><b>Repères coach :</b> ${esc(rep.vakog.cues)}</div>
     </div>
@@ -10721,7 +10977,7 @@ function buildFitnessReportText(ath) {
     sep,
     `Archétype dominant        : ${rep.arch.name}`,
     `Synthèse                  : ${rep.arch.desc}`,
-    `Canal VAKOG dominant (T1) : ${rep.vakog.name} (${rep.vakog.code})${rep.vakogSecondary ? " / Secondaire : " + rep.vakogSecondary.name : ""}`,
+    `Canal VAKSA dominant (T1) : ${rep.vakog.name} (${rep.vakog.code})${rep.vakogSecondary ? " / Secondaire : " + rep.vakogSecondary.name : ""}`,
     `  -> ${rep.vakog.summary}`,
     `Taux global « Je ne sais pas » : ${rep.totalUnk}/${rep.totalAnswered} (${rep.unkGlobalPct}%)`,
     "",
@@ -10742,7 +10998,7 @@ function buildFitnessReportText(ath) {
     sub,
     "COMMUNICATION & SUIVI HORS SÉANCE :",
     `  Ton & Feedback   : ${rep.arch.comm}`,
-    `  Repère VAKOG     : ${rep.vakog.cues}`,
+    `  Repère VAKSA     : ${rep.vakog.cues}`,
     `  Hors séance      : ${rep.arch.offSession}`,
     "",
     sub,
@@ -11042,7 +11298,7 @@ function backToProfList() {
 }
 
 function buildProfCoachingHint(ath) {
-  const q1Id = ath.profileType === "fitness_wellbeing" ? "f1" : "q1";
+  const q1Id = ath.profileType === "fitness_wellbeing" ? "f1" : ath.profileType === "vie_generale" ? "v1" : "q1";
   const q1Quiz = QUIZZES.find(q => q.id === q1Id);
   if (!q1Quiz) return "";
   const t1 = normalizeTheme(ath.themes && ath.themes[q1Id], q1Id);
@@ -11851,7 +12107,8 @@ function askResetAllAdminQuizzes() {
   };
   $("mar-icon").textContent = "⚠️";
   $("mar-title").textContent = "Réinitialiser TOUS les quiz ?";
-  $("mar-desc").innerHTML = `Toutes les réponses des 8 thèmes de <b>${esc(formatFullName(ath))}</b> seront effacées.<br>Le compte utilisateur, le code d'accès, la fiche d'identité, les documents et les notes coach seront <b>conservés intacts</b>.`;
+  const _nbThemes = getVisibleQuizzes(ath.profileType).length;
+  $("mar-desc").innerHTML = `Toutes les réponses des ${_nbThemes} thèmes de <b>${esc(formatFullName(ath))}</b> seront effacées.<br>Le compte utilisateur, le code d'accès, la fiche d'identité, les documents et les notes coach seront <b>conservés intacts</b>.`;
   $("mar-archive-chk").checked = true;
   $("mar-reset-input-wrap").style.display = "block";
   $("mar-reset-input").value = "";
@@ -12116,6 +12373,7 @@ async function exportFullDatabaseJson() {
         id: q.id,
         title: q.title,
         short: q.short,
+        description: q.description || null,
         letters: q.letters,
         unknown_letter: q.unk,
         dual_choice_enabled: isTheme1Dual(q.id),
@@ -12824,7 +13082,14 @@ const THEME_DIAG_MATRICES = {
   f5: ["GGRG","GRGG","GRAG","RGRG","GAGR","AGRG","GGGG","GGNN","GGRN","GRAG","AGGG","RGRG","NGGN","AGRG","GARG","GGGG","GGAG","GGAG","NNAR","GGGG"],
   f6: ["NNNN","NNNN","GNNA","NNNN","NNNN","GANG","NNNN","NNNN","GNAN","GGAG","NNNN","GGNG","GNAG","NNNN","GANN","NNNN","GNGA","NNNN","NNNN","NNNN"],
   f7: ["GGGR","GGGG","NGGG","GGAG","GRGG","NGGG","GGAG","GGGA","GRGG","AAAA","RAGA","NNNN","GGAG","GGRG","GGAG","GGGG","NNNN","AGGG","GGGG","NGGG"],
-  f8: ["GGNG","GARG","GRGG","GRGG","GRRG","GGAG","GGRG","GGRG","GRGG","GAGG","GRGG","GGGG","GARG","GGAG","GGGG","GRRG","GGRG","GGRA","NGGG","GGAG"]
+  f8: ["GGNG","GARG","GRGG","GRGG","GRRG","GGAG","GGRG","GGRG","GRGG","GAGG","GRGG","GGGG","GARG","GGAG","GGGG","GRRG","GGRG","GGRA","NGGG","GGAG"],
+  v2: ["GARN", "ARNG", "RNGA", "NGAR", "GNRA", "AGNR", "RAGN", "NRAG", "GRAN", "ANGR", "RGNA", "NARG", "GANR", "ARGN", "RNAG", "NGRA", "GNAR", "AGRN", "RANG", "NRGA"],
+  v3: ["GARN", "ARNG", "RNGA", "NGAR", "GNRA", "AGNR", "RAGN", "NRAG", "GRAN", "ANGR", "RGNA", "NARG", "GANR", "ARGN", "RNAG", "NGRA", "GNAR", "AGRN", "RANG", "NRGA"],
+  v4: ["GARN", "ARNG", "RNGA", "NGAR", "GNRA", "AGNR", "RAGN", "NRAG", "GRAN", "ANGR", "RGNA", "NARG", "GANR", "ARGN", "RNAG", "NGRA", "GNAR", "AGRN", "RANG", "NRGA"],
+  v5: ["ANRG", "GNRA", "GRNA", "NARG", "GNAR", "GNRA", "NGAR", "GRAN", "NGRA", "ANGR", "RGNA", "RANG", "ARGN", "NAGR", "RGAN", "ARNG", "RAGN", "RAGN", "NGAR", "ARNG"],
+  v6: ["ARNG", "ARGN", "GRNA", "GANR", "ANRG", "NRGA", "GNRA", "RNAG", "ANRG", "NAGR", "RGAN", "NGAR", "AGRN", "GRNA", "RANG", "NGRA", "NAGR", "RGAN", "RAGN", "GNAR"],
+  v7: ["ANRG", "GNRA", "ANRG", "RGAN", "ARGN", "GRNA", "RGNA", "NAGR", "GRNA", "NARG", "NGAR", "GRAN", "GNAR", "NAGR", "ANGR", "RANG", "ARNG", "RAGN", "NGRA", "RGAN"],
+  v8: ["RGNA", "AGRN", "GRNA", "NRGA", "GANR", "GANR", "AGRN", "GRAN", "RNAG", "RNAG", "AGRN", "NRGA", "NAGR", "NARG", "NRGA", "ANGR", "ANRG", "RNAG", "RGAN", "GANR"]
 };
 
 const THEME_DIAG_COPY = {
@@ -12842,7 +13107,14 @@ const THEME_DIAG_COPY = {
   f5: { green: "Reprise progressive & écoute corporelle", amber: "Allure ou tolérance à l'effort à ajuster", red: "Risque sur-effort ou peur de la douleur" },
   f6: { green: "Relation coach & dynamique de groupe fluides", amber: "Besoin d'écoute discrète & réassurance", red: "Gêne ou retrait dans le groupe à clarifier" },
   f7: { green: "Motivation santé & persévérance solides", amber: "Sensibilité aux plateaux de poids", red: "Risque de décrochage ou impatience forte" },
-  f8: { green: "Passage à l'action & plans B efficaces", amber: "Adaptation fragile face aux imprévus", red: "Blocage ou abandon dès un contretemps" }
+  f8: { green: "Passage à l'action & plans B efficaces", amber: "Adaptation fragile face aux imprévus", red: "Blocage ou abandon dès un contretemps" },
+  v2: {"green": "Ta confiance et ton regard sur toi semblent solides dans l'ensemble. Tu arrives à voir tes erreurs comme des points à ajuster plutôt que comme un jugement sur ta valeur. Garde ces repères dans les périodes plus chargées.", "amber": "Ta confiance tient bien dans les moments calmes, mais elle fragilise vite face à la critique, à la comparaison ou à l'imprévu. Il serait utile de repérer les deux ou trois situations qui réveillent le plus souvent le doute.", "red": "Ton regard sur toi paraît actuellement très sévère, avec une peur marquée de l'échec ou du jugement. Avant de te demander davantage, il est important de remettre de la mesure et, si besoin, d'en parler avec quelqu'un de confiance."},
+  v3: {"green": "Ton rythme quotidien semble assez équilibré. Tu gardes de la place pour le sommeil, les pauses et les moments calmes, ce qui t'aide à tenir dans la durée sans t'épuiser.", "amber": "Quelques réglages manquent sur la durée : pauses sautées, charge mentale qui déborde ou coupures trop courtes. Un ajustement simple et réaliste sur un seul point de ta semaine peut déjà te donner de l'air.", "red": "Le rythme actuel paraît lourd et use ton énergie en continu. Fatigue accumulée, manque de récupération ou surcharge demandent de lever le pied rapidement et de mettre à plat ce qui peut être allégé."},
+  v4: {"green": "Tu arrives généralement à garder du recul quand la pression monte ou qu'un imprévu tombe. Tu sais laisser redescendre la tension avant de décider ou de répondre, ce qui te protège sur la durée.", "amber": "Tu tiens globalement le coup, mais certaines situations (retards, remarques, attentes ou accumulation) font vite monter la tension ou les ruminations. Repérer tes premiers signes physiques d'agacement peut t'aider à couper plus tôt.", "red": "La pression et les émotions semblent actuellement difficiles à contenir, avec des pics de tension, de blocage ou de fatigue nerveuse qui durent. Il est prioritaire de retrouver des appuis simples pour souffler et ne pas rester seul face à cette charge."},
+  v5: {"green": "Tu tiens bien dans la durée face aux tâches longues, à la fatigue et aux imprévus. Tu sais découper l'effort, faire une pause utile quand il le faut et repartir après une erreur sans tout abandonner. Continue à garder ces repères simples dans les semaines chargées.", "amber": "Tu arrives souvent à avancer quand les choses se compliquent, mais la fatigue, l'ennui ou la frustration peuvent parfois te faire décrocher ou forcer trop d'un coup. Repérer tes moments de saturation et découper plus tôt les tâches pénibles t'aidera à être plus régulier.", "red": "Les tâches longues, la fatigue ou les retours négatifs te coupent vite l'élan et te poussent soit à repousser, soit à tout lâcher, soit à forcer jusqu'à l'épuisement. Commence par des étapes très courtes et une seule habitude réaliste à la fois pour retrouver du souffle et de la constance."},
+  v6: {"green": "Tu communiques de façon claire et posée dans ton quotidien. Tu sais écouter, poser tes limites sans brutalité et aborder les désaccords pour mettre les choses à plat. Garde cette simplicité dans tes échanges, y compris quand la fatigue s'invite.", "amber": "Tu as de bons réflexes relationnels, mais tu peux parfois hésiter à dire non, garder un malaise pour toi ou réagir un peu vite sous tension. Nommer tôt ce qui te gêne de manière factuelle t'évitera bien des non-dits et des tensions inutiles.", "red": "Les désaccords, les limites à poser ou les retours difficiles te mettent vite en retrait ou dans la réaction vive. Essaie de dire une chose simple et factuelle à la fois dans des situations peu tendues : c'est souvent la façon la plus directe d'apaiser tes relations."},
+  v7: {"green": "Tu sais assez bien ce qui te donne envie d'avancer et tu transformes tes idées en actions concrètes. Tu arrives à choisir tes priorités, à garder le cap malgré la routine et à ajuster tes objectifs sans te décourager. Pense juste à savourer aussi ce qui est déjà accompli.", "amber": "Tu as de l'élan et des envies claires, mais il t'arrive de te disperser, de perdre le fil quand la routine s'installe ou d'attendre le moment idéal pour agir. Revenir à un ou deux objectifs prioritaires avec un petit pas hebdomadaire t'aidera à rester engagé.", "red": "Aujourd'hui, tu sembles manquer de repères clairs sur ce qui compte pour toi, ou tu peines à passer de l'idée à l'action sans te décourager. Choisis un seul petit objectif qui a du sens pour toi ce mois-ci et mets une première action de quinze minutes dans ta semaine."},
+  v8: {"green": "Tu fais preuve de lucidité quand il faut trancher, prioriser et t'adapter aux imprévus. Tu sais distinguer l'essentiel du secondaire, anticiper une marge réaliste et corriger ta méthode quand un plan ne marche plus. C'est un vrai atout pour rester serein au quotidien.", "amber": "Tu prends globalement de bonnes décisions au calme, mais le doute, la pression du temps ou les changements de dernière minute peuvent parfois te faire hésiter longtemps ou réagir trop vite. T'appuyer sur deux ou trois critères simples t'aidera à décider plus vite et plus sereinement.", "red": "L'incertitude, les urgences ou les changements de plan ont tendance à te bloquer ou à t'amener à décider dans la précipitation. Avant un choix ou un imprévu, prends deux minutes pour poser ce qui est urgent, ce qui peut attendre et un plan B simple."}
 };
 
 function getQuestionValence(themeId, qIndex, letter) {
