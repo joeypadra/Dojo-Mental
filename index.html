@@ -483,6 +483,9 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <div id="login-unified-err" class="err-msg" role="alert"></div>
 
         <button id="btn-login-unified" type="submit" class="btn btn-main" style="width:100%;margin-top:14px">Entrer dans mon espace</button>
+        <div style="text-align:center;margin-top:10px">
+          <a href="#" onclick="openForgotPwdModal(event)" style="font-size:12px;font-weight:800;color:var(--sky-d);text-decoration:underline">Mot de passe oublié ?</a>
+        </div>
       </form>
       <p style="text-align:center;font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.4">
         Ton prénom et ton code t'orientent automatiquement vers ton espace dédié (même hors ligne pour les bilans enregistrés).
@@ -714,7 +717,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 
         <label class="field-lbl" for="new-ath-role">Rôle d'accès</label>
         <select id="new-ath-role" class="select-in">
-          <option value="adherent">🥋 Adhérent / Judoka</option>
+          <option value="adherent">🥋 Membre / Judoka</option>
           <option value="professeur">👨‍🏫 Professeur (Chaise &amp; Licences)</option>
           <option value="admin">🛡️ Coach Mental (Admin)</option>
           <option value="super_admin">👑 Super-Admin</option>
@@ -944,7 +947,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
           <option value="vie_generale">🧭 Vie Générale (8)</option>
         </select>
         <select id="ad-role-select" class="prof-select-sm" aria-label="Rôle d'accès" onchange="changeAdminAthleteRole(this.value)">
-          <option value="adherent">🥋 Adhérent</option>
+          <option value="adherent">🥋 Membre</option>
           <option value="professeur">👨‍🏫 Professeur</option>
           <option value="admin">🛡️ Coach Mental</option>
           <option value="super_admin">👑 Super-Admin</option>
@@ -971,7 +974,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   <!-- Catégories assignées (Principale + cumulées) -->
   <div id="ad-profile-types-wrap" class="prof-assign-bar">
     <div class="row" style="justify-content:space-between;gap:6px">
-      <b style="font-size:11.5px;color:var(--sage-d)">🗂️ Catégories assignées (l'adhérent voit chaque section à la suite)</b>
+      <b style="font-size:11.5px;color:var(--sage-d)">🗂️ Catégories assignées (le membre voit chaque section à la suite)</b>
     </div>
     <div id="ad-profile-types-bar" class="prof-multi-row"></div>
   </div>
@@ -1413,6 +1416,56 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <button type="button" class="btn btn-ghost" style="flex:1" onclick="closeModal('modal-merge-profiles')">Annuler</button>
       <button id="merge-btn-confirm" type="button" class="btn btn-main" style="flex:1" onclick="executeAdminProfileMerge()">🔀 Fusionner dans A</button>
     </div>
+  </div>
+</div>
+
+<div id="modal-member-security" class="modal" onclick="skipMemberSecuritySetup()">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <h3 id="ms-title" style="margin:0 0 6px;font-size:18px;font-weight:900">🔐 Configure ton accès Membre</h3>
+    <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.45">
+      Renseigne ton adresse e-mail et crée un mot de passe personnel pour sécuriser ton espace et pouvoir le réinitialiser si besoin.
+    </p>
+    <form onsubmit="submitMemberSecuritySetup(event)" autocomplete="off">
+      <label class="field-lbl" for="ms-email" style="margin-top:0">Adresse e-mail</label>
+      <input id="ms-email" class="input input-left" type="email" maxlength="120" placeholder="prenom@exemple.fr" required>
+
+      <label class="field-lbl" for="ms-password">Nouveau mot de passe</label>
+      <div class="input-row">
+        <input id="ms-password" class="input input-left" type="password" maxlength="80" placeholder="8 caractères min., lettres et chiffres" required>
+        <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('ms-password', this)" aria-label="Afficher">👁️</button>
+      </div>
+
+      <label class="field-lbl" for="ms-password-confirm">Confirme le mot de passe</label>
+      <input id="ms-password-confirm" class="input input-left" type="password" maxlength="80" placeholder="Répète ton mot de passe" required>
+
+      <div style="font-size:11.5px;color:var(--muted);margin-top:6px;line-height:1.35">
+        Règle : <b>8 caractères minimum</b>, avec au moins <b>une lettre</b> et <b>un chiffre</b>.
+      </div>
+      <div id="ms-err" class="err-msg" role="alert"></div>
+      <div class="row" style="gap:8px;margin-top:14px">
+        <button type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="skipMemberSecuritySetup()">Plus tard</button>
+        <button id="btn-ms-save" type="submit" class="btn btn-main btn-sm" style="flex:2">Enregistrer mon accès</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div id="modal-forgot-pwd" class="modal" onclick="closeModal('modal-forgot-pwd')">
+  <div class="sheet" onclick="event.stopPropagation()">
+    <h3 id="fp-title" style="margin:0 0 6px;font-size:18px;font-weight:900">🔑 Mot de passe oublié ?</h3>
+    <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.45">
+      Renseigne ton adresse e-mail pour recevoir un lien de réinitialisation. Si la réinitialisation automatique n'est pas disponible, contacte <b>Joey</b> pour qu'il te renvoie ton mot de passe.
+    </p>
+    <form onsubmit="submitForgotPwd(event)" autocomplete="off">
+      <label class="field-lbl" for="fp-email" style="margin-top:0">Adresse e-mail</label>
+      <input id="fp-email" class="input input-left" type="email" maxlength="120" placeholder="prenom@exemple.fr" required>
+      <div id="fp-err" class="err-msg" role="alert"></div>
+      <div id="fp-ok" style="display:none;margin-top:8px;padding:9px 11px;border-radius:12px;background:var(--sage-l);border:1.5px solid var(--sage);color:var(--sage-d);font-size:12.5px;font-weight:800"></div>
+      <div class="row" style="gap:8px;margin-top:14px">
+        <button type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="closeModal('modal-forgot-pwd')">Fermer</button>
+        <button id="btn-fp-send" type="submit" class="btn btn-main btn-sm" style="flex:2">Réinitialiser</button>
+      </div>
+    </form>
   </div>
 </div>
 
@@ -1859,7 +1912,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <h4>2. Nature non médicale</h4>
       <p>Les questionnaires, indicateurs VAKSA (méthode créée par Joey Padra), diagnostics automatiques et repères de coaching fournis par l'application ont une vocation exclusivement sportive et éducative. Ils ne constituent en aucun cas un diagnostic médical, psychologique ou thérapeutique et ne remplacent pas l'avis d'un professionnel de santé.</p>
       <h4>3. Accès, comptes et rôles</h4>
-      <p>L'accès s'effectue par code personnel ou rôle dédié (<b>Adhérent</b>, <b>Professeur</b>, <b>Administrateur</b>). Chaque utilisateur s'engage à préserver la confidentialité de son code d'accès. Les Professeurs n'accèdent qu'aux élèves qui leur sont explicitement assignés par l'Administrateur.</p>
+      <p>L'accès s'effectue par code personnel ou rôle dédié (<b>Membre</b>, <b>Professeur</b>, <b>Administrateur</b>). Chaque utilisateur s'engage à préserver la confidentialité de son accès. Les Professeurs n'accèdent qu'aux élèves qui leur sont explicitement assignés par l'Administrateur.</p>
       <h4>4. Données personnelles, pièces justificatives &amp; RGPD</h4>
       <p>Les données saisies (identité, parcours, réponses aux questionnaires, attestations de licence, badges LCVSS et retours d'amélioration) sont hébergées sur Firebase Firestore exclusivement pour le suivi sportif au sein du club. La <b>pièce d'identité</b> déposée par l'adhérent est strictement protégée en consultation filigranée seule et exclue de tout export PDF ou JSON.</p>
       <p>Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, de réinitialisation et de suppression de vos données sur simple demande auprès de l'administrateur du club.</p>
@@ -1922,7 +1975,7 @@ const CACHE_PERMISSIONS_KEY = "dojo_mental_v6_permissions";
 const CACHE_MASCOT_VISIBLE_KEY = "dojo_show_mascot_v2";
 
 const USER_ROLES = {
-  adherent: { id: "adherent", icon: "🥋", label: "Adhérent / Judoka", short: "Adhérent" },
+  adherent: { id: "adherent", icon: "🥋", label: "Membre / Judoka", short: "Membre" },
   professeur: { id: "professeur", icon: "👨‍🏫", label: "Professeur (Enseignant)", short: "Professeur" },
   admin: { id: "admin", icon: "🛡️", label: "Coach Mental (Admin)", short: "Coach Mental" },
   super_admin: { id: "super_admin", icon: "👑", label: "Super-Admin", short: "Super-Admin" },
@@ -5719,11 +5772,13 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
           ? ((Date.parse(lJp.updatedAt || "") || 0) > (Date.parse(rJp.updatedAt || "") || 0) ? lJp : (hasJudoProfileContent(rJp) ? rJp : lJp))
           : rJp;
         const loadedProfileTypes = normalizeProfileTypes(d.profileType, d.profileTypes);
+        const effEmail = String(d.email || localRec?.email || localStorage.getItem(`dojo_member_email_${athleteId}`) || "").trim();
         state = {
           id: athleteId,
           name: displayName,
           nom: normalizeNom(d.nom || localRec?.nom),
           code: normalizeCode(d.code),
+          authEmail: effEmail,
           profileType: loadedProfileTypes[0],
           profileTypes: loadedProfileTypes,
           birthDate: effBirthDate,
@@ -5757,6 +5812,8 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
         toast(`Bienvenue ${state.name} ! ${getProfileMeta(state.profileType).icon}`);
         if (isProfileInfoMissing(state)) {
           setTimeout(() => openAthleteProfileInfoModal(true), 250);
+        } else {
+          setTimeout(() => openMemberSecuritySetupIfNeeded(), 300);
         }
         return;
       }
@@ -9316,7 +9373,13 @@ function renderHub() {
     const pItems = pMeta.themes
       .map(tid => ({ tid, rawQuiz: quizById.get(tid), entry: entryByThemeId.get(tid) }))
       .filter(x => x.rawQuiz && x.entry);
-    const specificCount = pItems.filter(x => x.entry.sourceProfileIds[0] === profileId && !x.entry.coveredByThemeId).length;
+    const visibleCards = pItems.filter(({ entry }) => {
+      const firstOwnerId = entry.sourceProfileIds[0] || assignedProfiles[0];
+      const isDuplicateFromEarlier = profileIdx > 0 && firstOwnerId !== profileId;
+      const isCoveredByVaksa = Boolean(entry.coveredByThemeId);
+      return !isDuplicateFromEarlier && !isCoveredByVaksa;
+    });
+    const specificCount = visibleCards.length;
     const coveredCount = pItems.length - specificCount;
     const counterTxt = coveredCount > 0
       ? `${specificCount} thème${specificCount > 1 ? "s" : ""} à faire · ${coveredCount} déjà couvert${coveredCount > 1 ? "s" : ""}`
@@ -9325,7 +9388,9 @@ function renderHub() {
       ? `<span class="prof-badge T-sage">Principal</span>`
       : `<span class="prof-badge T-${pMeta.tone}">Profil cumulé</span>`;
 
-    const cardsHtml = pItems.map(({ rawQuiz, entry }) => {
+    const cardsHtml = visibleCards.length === 0
+      ? `<div class="card hub-item" style="padding:12px;color:var(--muted);font-size:12.5px;font-weight:700">Tous les thèmes de cette catégorie sont déjà couverts dans ta catégorie principale.</div>`
+      : visibleCards.map(({ rawQuiz, entry }) => {
       const quiz = getAdaptedQuiz(rawQuiz, profileId);
       const qs = ensureQuizState(quiz.id);
       const unlocked = qs.unlockedPass;
@@ -13640,8 +13705,120 @@ function toggleLegacyOled(forceVal) {
   if ($("bureau-mascot")) mountTanuki3D($("bureau-mascot"), "focused");
 }
 
+/* ---------- Compte Membre : configuration e-mail/mot de passe & réinitialisation ---------- */
+function validateMemberPassword(pwd) {
+  const s = String(pwd || "");
+  if (s.length < 8) return "Le mot de passe doit contenir au moins 8 caractères.";
+  if (!/[a-zA-Z]/.test(s) || !/\d/.test(s)) return "Le mot de passe doit contenir au moins une lettre et un chiffre.";
+  return "";
+}
+function openMemberSecuritySetupIfNeeded() {
+  if (!state.id || state.authEmail) return;
+  const savedEmail = localStorage.getItem(`dojo_member_email_${state.id}`) || "";
+  if (savedEmail) { state.authEmail = savedEmail; return; }
+  if ($("ms-email")) $("ms-email").value = "";
+  if ($("ms-password")) $("ms-password").value = "";
+  if ($("ms-password-confirm")) $("ms-password-confirm").value = "";
+  showErr("ms-err", "");
+  openModal("modal-member-security");
+}
+function skipMemberSecuritySetup() {
+  closeModal("modal-member-security");
+}
+async function submitMemberSecuritySetup(e) {
+  e.preventDefault();
+  showErr("ms-err", "");
+  const email = String($("ms-email")?.value || "").trim().toLowerCase();
+  const pwd = String($("ms-password")?.value || "");
+  const pwd2 = String($("ms-password-confirm")?.value || "");
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showErr("ms-err", "Saisis une adresse e-mail valide.");
+    return;
+  }
+  const pwdErr = validateMemberPassword(pwd);
+  if (pwdErr) { showErr("ms-err", pwdErr); return; }
+  if (pwd !== pwd2) {
+    showErr("ms-err", "Les deux mots de passe ne correspondent pas.");
+    return;
+  }
+  const btn = $("btn-ms-save");
+  if (btn) { btn.disabled = true; btn.textContent = "Enregistrement…"; }
+  try {
+    const authMod = await withTimeout(
+      import("https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js"),
+      4000
+    );
+    if (!fbAuth) throw new Error("AUTH_UNAVAILABLE");
+    await withTimeout(authMod.createUserWithEmailAndPassword(fbAuth, email, pwd), 6000);
+    state.authEmail = email;
+    try { localStorage.setItem(`dojo_member_email_${state.id}`, email); } catch (_) {}
+    if (firestoreAvailable && db && fsApi && state.id) {
+      fsApi.setDoc(fsApi.doc(db, "athletes", state.id), { email, hasAuthAccount: true, updatedAt: nowISO() }, { merge: true }).catch(() => {});
+    }
+    closeModal("modal-member-security");
+    toast("✅ E-mail et mot de passe enregistrés.");
+  } catch (err) {
+    const code = String(err?.code || err?.message || "");
+    if (code.includes("email-already-in-use")) {
+      showErr("ms-err", "Cette adresse e-mail est déjà utilisée. Utilise « Mot de passe oublié ? » ou contacte Joey.");
+    } else if (code.includes("operation-not-allowed") || code.includes("AUTH_UNAVAILABLE") || code.includes("configuration-not-found")) {
+      state.authEmail = email;
+      try { localStorage.setItem(`dojo_member_email_${state.id}`, email); } catch (_) {}
+      if (firestoreAvailable && db && fsApi && state.id) {
+        fsApi.setDoc(fsApi.doc(db, "athletes", state.id), { email, updatedAt: nowISO() }, { merge: true }).catch(() => {});
+      }
+      closeModal("modal-member-security");
+      toast("ℹ️ E-mail enregistré. La connexion par mot de passe sera activée prochainement par Joey.");
+    } else {
+      showErr("ms-err", "Impossible de créer l'accès pour le moment. Contacte Joey.");
+    }
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Enregistrer mon accès"; }
+  }
+}
+function openForgotPwdModal(ev) {
+  if (ev) ev.preventDefault();
+  if ($("fp-email")) $("fp-email").value = "";
+  showErr("fp-err", "");
+  if ($("fp-ok")) { $("fp-ok").style.display = "none"; $("fp-ok").textContent = ""; }
+  openModal("modal-forgot-pwd");
+}
+async function submitForgotPwd(e) {
+  e.preventDefault();
+  showErr("fp-err", "");
+  if ($("fp-ok")) $("fp-ok").style.display = "none";
+  const email = String($("fp-email")?.value || "").trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    showErr("fp-err", "Saisis une adresse e-mail valide.");
+    return;
+  }
+  const btn = $("btn-fp-send");
+  if (btn) { btn.disabled = true; btn.textContent = "Envoi…"; }
+  try {
+    if (!firestoreAvailable) {
+      await withTimeout(loadFirebase(), 3500).catch(() => {});
+    }
+    const authMod = await withTimeout(
+      import("https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js"),
+      4000
+    );
+    if (!fbAuth) throw new Error("AUTH_UNAVAILABLE");
+    await withTimeout(authMod.sendPasswordResetEmail(fbAuth, email), 6000);
+    if ($("fp-ok")) {
+      $("fp-ok").textContent = "Si un compte existe pour cette adresse, un e-mail de réinitialisation a été envoyé. Sinon, contacte Joey pour qu'il te renvoie ton mot de passe.";
+      $("fp-ok").style.display = "block";
+    }
+  } catch (err) {
+    showErr("fp-err", "La réinitialisation automatique n'est pas disponible pour le moment. Contacte Joey pour qu'il te renvoie ton mot de passe.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Réinitialiser"; }
+  }
+}
+
 /* Exposition des handlers utilisés par les attributs HTML (type="module") */
 Object.assign(window, {
+  openMemberSecuritySetupIfNeeded, skipMemberSecuritySetup, submitMemberSecuritySetup,
+  openForgotPwdModal, submitForgotPwd,
   toggleLegacyOled, toggleMascotVisibility, tapMascot, triggerTanukiTap, mountTanuki, mountTanuki3D,
   nav, setName, switchPortalTab, togglePwd, resumeSavedSession,
   loginUnified, loginAthlete, logoutAthlete, loginAdmin, logoutAdmin,
