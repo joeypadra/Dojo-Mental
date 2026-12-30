@@ -255,6 +255,39 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .t-pill .st{width:8px;height:8px;border-radius:50%;background:#DDD6C6;flex-shrink:0}
 .t-pill .st.part{background:var(--sand-d)}
 .t-pill .st.done{background:var(--sage-d)}
+/* Lecture des réponses (Coach Mental) */
+.rr-bar{position:sticky;top:-4px;z-index:6;background:var(--bg);border-bottom:1px solid var(--line);margin:0 -2px;padding:4px 2px 0}
+.rr-row{display:flex;gap:7px;overflow-x:auto;scrollbar-width:none}
+.rr-row::-webkit-scrollbar{display:none}
+.rr-row button{flex:0 0 auto;font-family:inherit;color:var(--ink);white-space:nowrap}
+.rr-cat{display:grid;gap:1px;text-align:left;padding:7px 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-size:13px;font-weight:800}
+.rr-cat small{font-size:12px;font-weight:600;color:var(--muted);font-variant-numeric:tabular-nums}
+.rr-cat[aria-pressed="true"]{background:var(--sage-l);border-color:var(--sage-d)}
+.rr-rail{gap:0;margin-top:2px}
+.rr-rail button{display:flex;align-items:center;gap:7px;min-height:44px;padding:0 10px;border:none;border-bottom:3px solid transparent;background:none;font-size:13px;font-weight:600}
+.rr-rail button[aria-current="true"]{border-bottom-color:var(--sage-d);font-weight:800}
+.rr-dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex-shrink:0}
+.rr-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
+.rr-filters button{min-height:36px;padding:0 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
+.rr-filters button[aria-pressed="true"]{background:var(--sage-l);border-color:var(--sage-d)}
+.rr-note{margin:0;padding:8px 0;font-size:13px;line-height:1.45;color:var(--muted)}
+.rr-theme{padding-top:20px}
+.rr-theme h4{margin:0;font-size:16px;line-height:1.3}
+.rr-theme h4+small{font-size:12.5px;color:var(--muted)}
+.rr-jumps{display:flex;flex-wrap:wrap;gap:5px;padding:9px 0 3px}
+.rr-jumps button{width:40px;height:40px;padding:0;border-radius:9px;border:1px solid var(--c);background:var(--cl);color:var(--ink);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
+.rr-list ol{list-style:none;margin:0;padding:0}
+.rr-q{display:grid;grid-template-columns:34px minmax(0,1fr);gap:6px;padding:12px 0;border-bottom:1px solid var(--line);outline:none}
+.rr-num{font-size:13px;font-weight:900;color:var(--cd);font-variant-numeric:tabular-nums}
+.rr-q p{margin:0;font-size:13.5px;line-height:1.45}
+.rr-ans{display:flex;gap:9px;margin-top:7px;font-size:14.5px;font-weight:800;line-height:1.4}
+.rr-ans>b{flex:0 0 26px;height:26px;border-radius:9px;background:var(--cd);color:#fff;font-size:13px;display:flex;align-items:center;justify-content:center}
+.rr-ans>span{padding-top:3px;min-width:0}
+.rr-ans.sec{font-size:13.5px;font-weight:700}
+.rr-lvl{display:flex;align-items:center;gap:6px;margin-top:6px;font-size:12.5px;font-weight:800;color:var(--cd)}
+.rr-q .rr-old{margin-top:5px;font-size:12.5px;color:var(--muted)}
+.rr-bar button:focus-visible,.rr-filters button:focus-visible,.rr-jumps button:focus-visible{outline:2px solid var(--sage-d);outline-offset:-2px}
+body.oled-tapis .rr-ans>b{color:#07100E}
 .admin-grid-wrap{display:flex;flex-direction:column;gap:8px}
 #ad-grid{flex:none;grid-template-rows:none;grid-auto-rows:42px;min-height:0}
 .banner-complete{padding:10px 12px;border-radius:16px;background:var(--sage-l);border:2px solid var(--sage);display:flex;flex-direction:column;gap:8px}
@@ -981,7 +1014,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   </div>
 
   <!-- Corps unifié scrollable sur mobile & desktop (évite tout écrasement du bilan questions) -->
-  <div id="ad-main-scroll" class="scroll" style="display:flex;flex-direction:column;gap:8px;padding-bottom:64px">
+  <div id="ad-main-scroll" class="scroll" onscroll="trackResponsesTheme()" style="display:flex;flex-direction:column;gap:8px;padding-bottom:64px">
 
   <!-- Bandeau Identité / Âge / Sexe / Catégorie & Poids -->
   <div id="ad-demo-bar" class="demo-bar">
@@ -1044,6 +1077,22 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       </div>
     </div>
     <div id="ad-quiz-unlocked-content" style="display:flex;flex-direction:column;gap:7px">
+    <!-- Lecture continue des réponses, ou ancienne grille avec la gestion des passages -->
+    <div class="seg" role="group" aria-label="Affichage des réponses">
+      <button type="button" id="ad-view-read" class="on" aria-pressed="true" onclick="switchAdminQuizView('read')">Lire les réponses</button>
+      <button type="button" id="ad-view-grid" aria-pressed="false" onclick="switchAdminQuizView('grid')">Passages et grille</button>
+    </div>
+    <div id="rr-root">
+      <div id="rr-bar" class="rr-bar">
+        <div id="rr-cats" class="rr-row" role="group" aria-label="Catégories du membre"></div>
+        <div id="rr-rail" class="rr-row rr-rail" role="group" aria-label="Thèmes de la catégorie"></div>
+      </div>
+      <p id="rr-out-note" class="rr-note" style="display:none">Le membre a répondu à ces thèmes, mais ils ne font pas partie de ses catégories actuelles.</p>
+      <div id="rr-filters" class="rr-filters" role="group" aria-label="Filtrer les réponses"></div>
+      <input id="rr-search" class="input input-left" type="search" autocomplete="off" placeholder="Chercher un mot" aria-label="Chercher un mot dans les questions et les réponses" oninput="searchResponses(this.value)">
+      <div id="rr-list" class="rr-list"></div>
+    </div>
+    <div id="ad-grid-view" style="display:none;flex-direction:column;gap:7px">
     <!-- Sélecteur des 8 thèmes (grille 4 colonnes, tous visibles d'un seul regard) -->
     <div id="ad-theme-strip" class="theme-strip" role="tablist" aria-label="Choisir un thème"></div>
 
@@ -1081,6 +1130,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div id="ad-grid" class="grid"></div>
       <div id="ad-dual-list" style="display:none"></div>
     </div>
+    </div><!-- /#ad-grid-view -->
     </div><!-- /#ad-quiz-unlocked-content -->
   </div>
 
@@ -2233,6 +2283,62 @@ function getEffectiveVisibleQuizzes(profileTypeOrList, completedThemeIds = []) {
     eff,
     requiredQuizzes: eff.requiredThemeIds.map(id => quizById.get(id)).filter(Boolean)
   };
+}
+/* Thèmes d'un membre, toutes catégories réunies, avec la catégorie dans laquelle il a répondu.
+   Un thème VAKSA déjà couvert par une autre catégorie reste listé s'il contient des réponses. */
+function getAthleteQuizEntries(ath) {
+  const types = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  const completedIds = QUIZZES
+    .filter(q => getCompletedPassesCount(normalizeTheme(ath.themes && ath.themes[q.id], q.id)) >= 1)
+    .map(q => q.id);
+  const quizById = new Map(QUIZZES.map(q => [q.id, q]));
+  return resolveEffectiveThemesForProfiles(types, completedIds).themes
+    .filter(e => quizById.has(e.themeId))
+    .map(e => {
+      const ownerId = e.sourceProfileIds[0];
+      const themeObj = normalizeTheme(ath.themes && ath.themes[e.themeId], e.themeId);
+      return {
+        quiz: getAdaptedQuiz(quizById.get(e.themeId), ownerId),
+        ownerId,
+        ownerLabel: getProfileMeta(ownerId).label,
+        required: e.required,
+        hasAnswers: themeObj.passes.some(p => p.answers.some(Boolean))
+      };
+    });
+}
+const OUT_OF_CATEGORY_ID = "__hors_categorie";
+const OUT_OF_CATEGORY_LABEL = "Hors catégorie";
+/* Thèmes remplis par le membre mais absents de ses catégories actuelles.
+   La catégorie d'origine n'est pas conservée : les textes sont ceux du premier univers du thème. */
+function getOutOfCategoryEntries(ath) {
+  const known = new Set(normalizeProfileTypes(ath.profileType, ath.profileTypes).flatMap(id => getProfileMeta(id).themes));
+  return QUIZZES
+    .filter(q => !known.has(q.id) && getAnsweredPasses(ath.themes && ath.themes[q.id]).length > 0)
+    .map(q => ({
+      quiz: getAdaptedQuiz(q, Object.keys(PROFILES).find(id => PROFILES[id].themes.includes(q.id)) || "judo_comp"),
+      ownerId: OUT_OF_CATEGORY_ID,
+      ownerLabel: OUT_OF_CATEGORY_LABEL,
+      required: false,
+      hasAnswers: true
+    }));
+}
+/* Thèmes à exporter ; les réponses hors catégorie sont regroupées à la fin. */
+function getAthleteExportEntries(ath) {
+  return [
+    ...getAthleteQuizEntries(ath).filter(e => e.required || e.hasAnswers),
+    ...getOutOfCategoryEntries(ath)
+  ];
+}
+/* Vrai si un export doit nommer les catégories pour distinguer les thèmes de même numéro. */
+function exportNeedsCategories(ath) {
+  return normalizeProfileTypes(ath.profileType, ath.profileTypes).length > 1 || getOutOfCategoryEntries(ath).length > 0;
+}
+function getAdaptedQuizForAthlete(rawQuiz, ath) {
+  const entry = getAthleteQuizEntries(ath).find(e => e.quiz.id === rawQuiz.id);
+  return entry ? entry.quiz : getAdaptedQuiz(rawQuiz, ath.profileType);
+}
+function getAthleteProfilesLabel(ath) {
+  return normalizeProfileTypes(ath.profileType, ath.profileTypes).map(id => getProfileMeta(id).label).join(" + ");
 }
 function hasJudoProfileInList(profileTypes) {
   const list = normalizeProfileTypes(Array.isArray(profileTypes) ? profileTypes[0] : profileTypes, Array.isArray(profileTypes) ? profileTypes : null);
@@ -7682,11 +7788,16 @@ function openAdminAthlete(id) {
   adminSelectedThemeId = firstId;
   adminAthleteSubTab = "quiz";
   adminFilterUnk = false;
+  responsesView.athleteId = null;
   const t = normalizeTheme(adminAthletes[id].themes?.[firstId], firstId);
   adminSelectedPassNum = getLatestActivePass(t).pass || 1;
   switchAdminAthleteTab("quiz");
   renderAdminAthleteDetail(true);
   nav("admin-athlete");
+  // La fiche s'ouvre sur les onglets : les cartes de gestion restent juste au-dessus.
+  const scroller = $("ad-main-scroll");
+  const start = $("ad-sub-tabs").offsetParent ? $("ad-sub-tabs") : $("ad-pane-quiz");
+  scroller.scrollTop += start.getBoundingClientRect().top - scroller.getBoundingClientRect().top - 4;
 }
 function backToAdminList() {
   adminCurrentAthleteId = null;
@@ -8060,6 +8171,7 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   if (onlyVieGen && adminAthleteSubTab !== "quiz") switchAdminAthleteTab("quiz");
   renderAdminDocsSection(ath);
   const canViewQuizDetail = currentStaffRole === "admin";
+  renderResponsesReader(ath, canViewQuizDetail);
   if ($("ad-quiz-locked-banner")) $("ad-quiz-locked-banner").style.display = canViewQuizDetail ? "none" : "block";
   if ($("ad-quiz-unlocked-content")) $("ad-quiz-unlocked-content").style.display = canViewQuizDetail ? "flex" : "none";
   $("ad-progress-txt").textContent = `${st.completedThemes} / ${st.visibleCount} thèmes complétés`;
@@ -8097,7 +8209,7 @@ function renderAdminAthleteDetail(refreshNotes = false) {
 
   // Thème actif (adapté au profil)
   const rawQuiz = visibleQuizzes.find(q => q.id === adminSelectedThemeId) || visibleQuizzes[0];
-  const quiz = getAdaptedQuiz(rawQuiz, ath.profileType);
+  const quiz = getAdaptedQuizForAthlete(rawQuiz, ath);
   const isDual = isTheme1Dual(quiz.id);
   const themeObj = normalizeTheme(ath.themes && ath.themes[quiz.id], quiz.id);
   const completedPasses = getCompletedPassesCount(themeObj);
@@ -8266,6 +8378,208 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   if (refreshNotes) loadCoachNotesForm();
 }
 
+/* ---------- Admin : lecture continue des réponses, catégorie par catégorie ---------- */
+const RESPONSE_FILTERS = [
+  { id: "all", label: "Toutes", test: () => true },
+  { id: "red", label: "Alertes", test: q => q.valence === "R" },
+  { id: "amber", label: "Vigilance", test: q => q.valence === "A" },
+  { id: "unk", label: "Je ne sais pas", test: q => q.isUnknown },
+  { id: "changed", label: "Modifiées", test: q => q.isChanged }
+];
+const responsesView = { athleteId: null, mode: "read", categoryId: null, filter: "all", search: "" };
+
+function normalizeResponseSearch(str) {
+  return String(str || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/œ/g, "oe").replace(/’/g, "'").trim();
+}
+function buildResponseTheme(ath, entry) {
+  const { quiz } = entry;
+  const isDual = isTheme1Dual(quiz.id);
+  const themeObj = normalizeTheme(ath.themes && ath.themes[quiz.id], quiz.id);
+  const passes = getAnsweredPasses(themeObj);
+  const latest = passes[passes.length - 1];
+  if (!latest) return { ...entry, answered: 0, lastPass: 0, level: "", questions: [] };
+  const changed = computeEvolution(quiz, themeObj, latest.pass)?.changedIndices || new Set();
+  const questions = quiz.q.slice(0, 20).map((row, i) => {
+    const texts = new Map(getChoicesFor(quiz, i).map(c => [c.code, c.text]));
+    const viewOf = p => {
+      const code = p.answers[i] || null;
+      const sec = isDual && code && code !== quiz.unk ? (p.secondaryAnswers?.[i] || null) : null;
+      return {
+        pass: p.pass, code, sec,
+        text: code ? (texts.get(code) || code) : "Aucune réponse enregistrée",
+        secText: sec ? (texts.get(sec) || sec) : ""
+      };
+    };
+    const current = viewOf(latest);
+    const previous = passes.slice(0, -1).map(viewOf);
+    const isUnknown = current.code === quiz.unk;
+    return {
+      index: i, prompt: row[0], current, previous, isUnknown,
+      isChanged: changed.has(i),
+      valence: isDual || isUnknown || !current.code ? "" : getQuestionValence(quiz.id, i, current.code),
+      searchText: normalizeResponseSearch([row[0], ...[current, ...previous].filter(a => a.code).map(a => `${a.text} ${a.secText}`)].join(" "))
+    };
+  });
+  const answered = latest.answers.filter(Boolean).length;
+  const diag = computeThemeDiagnostic(quiz, latest);
+  const level = isDual ? (answered === 20 ? "G" : "") : ({ green: "G", amber: "A", red: "R" }[diag?.level] || "");
+  return { ...entry, answered, lastPass: latest.pass, level, questions };
+}
+/* Un thème partagé apparaît dans chacune de ses catégories, pour que chaque catégorie se lise en entier. */
+function buildResponseCategories(ath) {
+  const types = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  const themes = new Map(getAthleteQuizEntries(ath).map(e => [e.quiz.id, buildResponseTheme(ath, e)]));
+  const vaksaOwner = [...themes.values()].find(t => t.required && isTheme1Dual(t.quiz.id))?.ownerLabel || OUT_OF_CATEGORY_LABEL;
+  const categories = types.map(id => ({
+    id,
+    label: getProfileMeta(id).label,
+    themes: getProfileMeta(id).themes.filter(tid => themes.has(tid)).map(tid => ({
+      ...themes.get(tid),
+      coveredBy: themes.get(tid).required ? "" : vaksaOwner,
+      sharedWith: types.filter(o => o !== id && getProfileMeta(o).themes.includes(tid)).map(o => getProfileMeta(o).label)
+    }))
+  }));
+  const others = getOutOfCategoryEntries(ath);
+  if (others.length) {
+    categories.push({
+      id: OUT_OF_CATEGORY_ID,
+      label: OUT_OF_CATEGORY_LABEL,
+      themes: others.map(e => ({ ...buildResponseTheme(ath, e), coveredBy: "", sharedWith: [] }))
+    });
+  }
+  return categories.map(c => ({
+    ...c,
+    answered: c.themes.reduce((sum, t) => sum + t.answered, 0),
+    total: c.themes.filter(t => t.required || t.answered > 0).length * 20
+  }));
+}
+/* Couleur du niveau de diagnostic, ou de la lettre pour un thème VAKSA et une réponse neutre. */
+function responseColorClass(q) {
+  if (!q.current.code || q.isUnknown) return "L-F";
+  return { G: "T-sage", A: "T-sand", R: "T-rose" }[q.valence] || `L-${q.current.code}`;
+}
+function renderResponseQuestionHtml(themeId, q) {
+  const { current: a } = q;
+  const level = q.isUnknown ? "Je ne sais pas"
+    : { G: "Ressource / Optimal", A: "Vigilance modérée", R: "Signal d'alerte / Risque" }[q.valence] || "";
+  const history = q.previous.map(p => {
+    const same = p.code === a.code && p.sec === a.sec;
+    const txt = same ? "même réponse" : `${p.code ? `${p.code}, ` : ""}${p.text}${p.sec ? ` (secondaire : ${p.sec}, ${p.secText})` : ""}`;
+    return `<p class="rr-old">Passage ${p.pass} : ${esc(txt)}</p>`;
+  }).join("");
+  return `<li id="rr-${themeId}-${q.index}" class="rr-q ${responseColorClass(q)}" tabindex="-1">
+    <span class="rr-num">Q${q.index + 1}</span>
+    <div><p>${esc(q.prompt)}</p>
+      <div class="rr-ans">${a.code ? `<b>${a.code}</b>` : ""}<span>${esc(a.text)}</span></div>
+      ${a.sec ? `<div class="rr-ans sec L-${a.sec}"><b>${a.sec}</b><span>${esc(a.secText)} (réponse secondaire)</span></div>` : ""}
+      ${level ? `<div class="rr-lvl"><i class="rr-dot"></i>${level}</div>` : ""}${history}
+    </div></li>`;
+}
+function renderResponseThemeHtml(t, questions) {
+  const id = t.quiz.id;
+  const head = `<h4 tabindex="-1" style="outline:none">${esc(t.quiz.title)}</h4>
+    ${t.answered ? `<small>${t.answered} / 20, passage ${t.lastPass}</small>` : ""}
+    ${t.sharedWith.length ? `<p class="rr-note">Thème partagé avec : ${esc(t.sharedWith.join(", "))}.</p>` : ""}`;
+  const body = !t.answered
+    ? `<p class="rr-note">${t.coveredBy
+        ? `Le membre n'a pas à remplir ce thème : le profil VAKSA est déjà prévu dans « ${esc(t.coveredBy)} ».`
+        : "Ce thème n'est pas encore commencé."}</p>`
+    : `<div class="rr-jumps" role="group" aria-label="Aller à une question">${questions.map(q =>
+        `<button type="button" class="${responseColorClass(q)}" aria-label="Aller à la question ${q.index + 1}" onclick="jumpToResponse('rr-${id}-${q.index}')">${q.index + 1}</button>`).join("")}</div>
+      <ol>${questions.map(q => renderResponseQuestionHtml(id, q)).join("")}</ol>`;
+  return `<section id="rr-${id}" class="rr-theme" data-theme-id="${id}">${head}${body}</section>`;
+}
+/* N'écrit que ce qui change : une synchronisation ne fait perdre ni la position ni le bouton actif. */
+function setResponsesHtml(id, html) {
+  const el = $(id);
+  if (el._rrHtml === html) return;
+  const focusKey = el.contains(document.activeElement) ? document.activeElement.dataset.key : "";
+  el.innerHTML = html;
+  el._rrHtml = html;
+  if (focusKey) [...el.querySelectorAll("[data-key]")].find(b => b.dataset.key === focusKey)?.focus({ preventScroll: true });
+}
+function renderResponsesReader(ath = adminAthletes[adminCurrentAthleteId], allowed = currentStaffRole === "admin") {
+  if (!ath || !allowed) {
+    ["rr-cats", "rr-rail", "rr-filters", "rr-list"].forEach(id => setResponsesHtml(id, ""));
+    return;
+  }
+  const view = responsesView;
+  if (view.athleteId !== ath.id) {
+    Object.assign(view, { athleteId: ath.id, mode: "read", categoryId: null, filter: "all", search: "" });
+    $("rr-search").value = "";
+  }
+  const reading = view.mode === "read";
+  $("rr-root").style.display = reading ? "" : "none";
+  $("ad-grid-view").style.display = reading ? "none" : "flex";
+  [["ad-view-read", reading], ["ad-view-grid", !reading]].forEach(([id, on]) => {
+    $(id).classList.toggle("on", on);
+    $(id).setAttribute("aria-pressed", String(on));
+  });
+  if (!reading) return;
+
+  const categories = buildResponseCategories(ath);
+  const category = categories.find(c => c.id === view.categoryId) || categories[0];
+  const needle = normalizeResponseSearch(view.search);
+  const found = category.themes.map(t => ({ t, questions: t.questions.filter(q => !needle || q.searchText.includes(needle)) }));
+  const all = found.flatMap(s => s.questions);
+  const filter = RESPONSE_FILTERS.find(f => f.id === view.filter) || RESPONSE_FILTERS[0];
+  const narrowed = needle !== "" || filter.id !== "all";
+  const sections = found
+    .map(s => ({ t: s.t, questions: s.questions.filter(filter.test) }))
+    .filter(s => !narrowed || s.questions.length > 0);
+
+  setResponsesHtml("rr-cats", categories.map(c =>
+    `<button type="button" class="rr-cat" data-key="${esc(c.id)}" aria-pressed="${c.id === category.id}" onclick="selectResponsesCategory(this.dataset.key)">${esc(c.label)}<small>${c.answered} / ${c.total} réponses</small></button>`).join(""));
+  setResponsesHtml("rr-rail", sections.map(({ t }) =>
+    `<button type="button" data-key="${t.quiz.id}" onclick="jumpToResponse('rr-${t.quiz.id}')"><i class="rr-dot ${{ G: "T-sage", A: "T-sand", R: "T-rose" }[t.level] || "L-F"}"></i>${esc(t.quiz.short)}</button>`).join(""));
+  $("rr-out-note").style.display = category.id === OUT_OF_CATEGORY_ID ? "" : "none";
+  setResponsesHtml("rr-filters", RESPONSE_FILTERS.map(f =>
+    `<button type="button" data-key="${f.id}" aria-pressed="${f.id === filter.id}" onclick="filterResponses('${f.id}')">${f.label} (${all.filter(q => f.id === "all" ? q.current.code : f.test(q)).length})</button>`).join(""));
+  setResponsesHtml("rr-list", sections.length
+    ? sections.map(s => renderResponseThemeHtml(s.t, s.questions)).join("")
+    : `<p class="rr-note">Aucune réponse de cette catégorie ne correspond à ce choix.</p>`);
+  trackResponsesTheme();
+}
+function switchAdminQuizView(mode) {
+  responsesView.mode = mode === "grid" ? "grid" : "read";
+  renderResponsesReader();
+}
+function selectResponsesCategory(id) {
+  responsesView.categoryId = id;
+  renderResponsesReader();
+  $("rr-cats").querySelector('[aria-pressed="true"]')?.scrollIntoView({ block: "nearest", inline: "nearest" });
+  // En cours de lecture, repart du premier thème de la catégorie choisie.
+  const first = $("rr-list").querySelector(".rr-theme");
+  if (first && first.getBoundingClientRect().top < $("rr-bar").getBoundingClientRect().bottom) jumpToResponse(first.id, false);
+}
+function filterResponses(id) {
+  responsesView.filter = id;
+  renderResponsesReader();
+}
+function searchResponses(value) {
+  responsesView.search = value;
+  renderResponsesReader();
+}
+function jumpToResponse(id, moveFocus = true) {
+  const el = $(id), scroller = $("ad-main-scroll");
+  if (!el) return;
+  scroller.scrollTop += el.getBoundingClientRect().top - scroller.getBoundingClientRect().top - $("rr-bar").offsetHeight + 4;
+  trackResponsesTheme();
+  if (moveFocus) (el.matches(".rr-q") ? el : el.querySelector("h4"))?.focus({ preventScroll: true });
+}
+/* Signale dans la barre du haut le thème en cours de lecture. */
+function trackResponsesTheme() {
+  const rail = $("rr-rail");
+  if (!rail.offsetParent) return;
+  const limit = $("ad-main-scroll").getBoundingClientRect().top + $("rr-bar").offsetHeight + 80;
+  const themes = [...$("rr-list").querySelectorAll(".rr-theme")];
+  const active = (themes.filter(el => el.getBoundingClientRect().top <= limit).pop() || themes[0])?.dataset.themeId;
+  const btn = [...rail.children].find(b => b.dataset.key === active);
+  if (!btn || btn.getAttribute("aria-current") === "true") return;
+  [...rail.children].forEach(b => b.setAttribute("aria-current", String(b === btn)));
+  rail.scrollLeft = btn.offsetLeft - rail.offsetLeft - 40;
+}
+
 function showAdminDetail(quizId, idx) {
   if (currentStaffRole !== "admin") {
     toast("🔒 Détail des réponses réservé exclusivement au Coach Mental.");
@@ -8274,7 +8588,7 @@ function showAdminDetail(quizId, idx) {
   const ath = adminAthletes[adminCurrentAthleteId];
   const rawQuiz = QUIZZES.find(q => q.id === quizId);
   if (!ath || !rawQuiz) return;
-  const quiz = getAdaptedQuiz(rawQuiz, ath.profileType);
+  const quiz = getAdaptedQuizForAthlete(rawQuiz, ath);
   const isDual = isTheme1Dual(quizId);
   const themeObj = normalizeTheme(ath.themes && ath.themes[quizId], quizId);
   const activePass = themeObj.passes[adminSelectedPassNum - 1] || emptyPass(adminSelectedPassNum, quizId);
@@ -8885,8 +9199,11 @@ function renderBinomeComparison() {
 
 /* ---------- Export Téléchargement Global (.txt) enrichi (profil-dépendant) ---------- */
 function buildAthleteReportText(ath) {
-  const prof = getProfileMeta(ath.profileType);
-  const visibleQuizzes = getVisibleQuizzes(ath.profileType);
+  const athTypes = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  const onlyVieGen = athTypes.length === 1 && athTypes[0] === "vie_generale";
+  const isJudoComp = athTypes.includes("judo_comp");
+  const entries = getAthleteExportEntries(ath);
+  const showCategories = exportNeedsCategories(ath);
   const st = getAthleteStats(ath);
   const now = new Date();
   const dateFr = now.toLocaleDateString("fr-FR");
@@ -8901,20 +9218,20 @@ function buildAthleteReportText(ath) {
   const athWeight = normalizeWeight(ath.weight);
   const athAge = computeAgeFromBirthDate(athBirth);
   const athAgeCat = computeAgeCategory(athBirth, athSex);
-  const athWtCat = prof.id === "judo_comp" ? computeWeightCategory(athBirth, athSex, athWeight) : "";
+  const athWtCat = isJudoComp ? computeWeightCategory(athBirth, athSex, athWeight) : "";
 
   const lines = [
     sep,
-    prof.id === "vie_generale"
+    onlyVieGen
       ? "DOJO MENTAL — BILAN DE PROFILAGE PERSONNEL COMPLET"
       : "DOJO MENTAL — BILAN DE PROFILAGE MENTAL COMPLET",
     sep,
-    `${prof.id === "vie_generale" ? "Participant" : "Pratiquant"}          : ${formatFullName(ath)}`,
-    `Profil              : ${prof.label} (${st.visibleCount} thèmes · ${st.maxQuestions} questions)`,
+    `${onlyVieGen ? "Participant" : "Pratiquant"}          : ${formatFullName(ath)}`,
+    `Profil              : ${getAthleteProfilesLabel(ath)} (${st.visibleCount} thèmes · ${st.maxQuestions} questions)`,
     ...(athSex ? [`Sexe                : ${formatSexLabel(athSex)}`] : []),
     ...(athBirth ? [`Date de naissance   : ${formatBirthDateFr(athBirth)}${athAge !== null ? " (" + athAge + " ans)" : ""}`] : []),
-    ...(prof.id === "judo_comp" && athAgeCat ? [`Catégorie d'âge     : ${athAgeCat.label} (Saison ${athAgeCat.seasonLabel})`] : []),
-    ...(prof.id === "judo_comp" && athWeight !== null ? [`Poids               : ${formatWeightKg(athWeight)}${athWtCat ? " (Cat. " + athWtCat + ")" : ""}`] : []),
+    ...(isJudoComp && athAgeCat ? [`Catégorie d'âge     : ${athAgeCat.label} (Saison ${athAgeCat.seasonLabel})`] : []),
+    ...(isJudoComp && athWeight !== null ? [`Poids               : ${formatWeightKg(athWeight)}${athWtCat ? " (Cat. " + athWtCat + ")" : ""}`] : []),
     `Date d'export       : ${dateFr} à ${timeFr}`,
     `Avancement          : ${st.completedThemes} / ${st.visibleCount} thèmes complétés (${st.totalAnswered} / ${st.maxQuestions} questions sur dernier passage)`,
     `Passages complétés  : ${st.totalPassesCompleted} passage(s) au total`,
@@ -8924,7 +9241,7 @@ function buildAthleteReportText(ath) {
 
   // 0. Profil technique Judo, Immobilisations & Palmarès (si renseignés, masqué pour Vie Générale)
   const jp = normalizeJudoProfile(ath.judoProfile);
-  if (prof.id !== "vie_generale" && hasJudoProfileContent(jp)) {
+  if (!onlyVieGen && hasJudoProfileContent(jp)) {
     lines.push(sep);
     lines.push("CONSIGNES CHAISE — PROFIL TECHNIQUE JUDO & PALMARÈS");
     lines.push(subSep);
@@ -8949,13 +9266,13 @@ function buildAthleteReportText(ath) {
   const notes = normalizeCoachNotes(ath.coachNotes);
   if (hasCoachNotesContent(notes)) {
     lines.push(sep);
-    lines.push(prof.id === "vie_generale"
+    lines.push(onlyVieGen
       ? "NOTES D'ACCOMPAGNEMENT (CONFIDENTIEL)"
       : "PROTOCOLE & NOTES PRIVÉES ENSEIGNANT (CONFIDENTIEL)");
     lines.push(subSep);
-    if (notes.teacherPrivateNotes) lines.push(`${prof.id === "vie_generale" ? "Notes privées accompagnant   " : "Notes privées enseignant     "}:\n${notes.teacherPrivateNotes}`);
+    if (notes.teacherPrivateNotes) lines.push(`${onlyVieGen ? "Notes privées accompagnant   " : "Notes privées enseignant     "}:\n${notes.teacherPrivateNotes}`);
     if (notes.archetype) lines.push(`Archétype & Canaux dominants : ${notes.archetype}`);
-    if (notes.keywords)  lines.push(`${prof.id === "vie_generale" ? "Mots-clés & repères          " : "Mots-clés de chaise / Matte  "}: ${notes.keywords}`);
+    if (notes.keywords)  lines.push(`${onlyVieGen ? "Mots-clés & repères          " : "Mots-clés de chaise / Matte  "}: ${notes.keywords}`);
     if (notes.vigilance) lines.push(`Points de vigilance          :\n${notes.vigilance}`);
     if (notes.script)    lines.push(`Script de visualisation      :\n${notes.script}`);
     if (notes.updatedAt) lines.push(`Dernière mise à jour notes   : ${formatShortDate(notes.updatedAt)}`);
@@ -8963,14 +9280,20 @@ function buildAthleteReportText(ath) {
   }
 
   // 1b. Guide d'accompagnement dédié « Remise en forme, Perte de poids & Vie quotidienne »
-  if (prof.id === "fitness_wellbeing") {
+  if (athTypes.includes("fitness_wellbeing")) {
     lines.push(buildFitnessReportText(ath));
     lines.push("");
   }
 
   // 2. Détail complet des thèmes actifs du profil + historique de tous les passages + évolution
-  visibleQuizzes.forEach(rawQuiz => {
-    const quiz = getAdaptedQuiz(rawQuiz, ath.profileType);
+  let currentOwnerId = "";
+  entries.forEach(({ quiz, ownerId, ownerLabel }) => {
+    if (showCategories && ownerId !== currentOwnerId) {
+      currentOwnerId = ownerId;
+      lines.push(sep);
+      lines.push(`CATÉGORIE : ${ownerLabel.toUpperCase()}`);
+      if (ownerId === OUT_OF_CATEGORY_ID) lines.push("Thèmes remplis qui ne font pas partie des catégories actuelles.");
+    }
     const themeObj = normalizeTheme(ath.themes && ath.themes[quiz.id], quiz.id);
     const compCount = getCompletedPassesCount(themeObj);
     const typeLbl = isEvolutiveTheme(quiz.id) ? "Évolutif / Baromètre (max 3)" : "Socle (1 par défaut)";
@@ -8978,6 +9301,8 @@ function buildAthleteReportText(ath) {
 
     lines.push(sep);
     lines.push(`THÈME : ${quiz.title}`);
+    // Les numéros 1 à 8 se répètent d'une catégorie à l'autre : l'import s'appuie sur cette référence.
+    if (showCategories) lines.push(`Réf. thème : ${quiz.id}`);
     if (quiz.description) lines.push(`Description : ${quiz.description}`);
     lines.push(`Type : ${typeLbl} · Passages complétés : ${compCount} / ${themeObj.unlockedPass} débloqué(s)`);
 
@@ -9060,7 +9385,7 @@ function buildAthleteReportText(ath) {
       }
     }
     if (themeUnks.length) {
-      unkSummary.push({ title: quiz.title, pass: latestP.pass, items: themeUnks });
+      unkSummary.push({ title: showCategories ? `${ownerLabel} · ${quiz.title}` : quiz.title, pass: latestP.pass, items: themeUnks });
     }
     lines.push("");
   });
@@ -9124,27 +9449,43 @@ function extractLetterTokens(str) {
   return tokens;
 }
 
+const SEQUENCE_DUAL_RE = /(?:^|[\s,;|\/])[A-Za-z]\s*\+\s*[A-Za-z](?=$|[\s,;|\/])/;
+const SEQUENCE_DUAL_ERR = "Une double réponse se saisit avec son numéro de question, par exemple « Q1:A+E ».";
+
 function parseSingleThemeText(raw, quiz) {
   const answers = Array(20).fill(null);
+  const secondaryAnswers = Array(20).fill(null);
   const warnings = [];
   const errors = [];
   const txt = String(raw || "").trim();
   if (!txt) return { answers, count: 0, touched: false, warnings, errors };
 
-  // 1. Format explicite Q1:A / Q01 [A] / Q1=A / Q1-A (compatible résumé & bilan .txt)
-  const qMatches = [...txt.matchAll(/\bQ0?([1-9]|1[0-9]|20)\s*(?:\[\s*([A-Za-z\-_])\s*\]|[:=\-]\s*([A-Za-z\-_]))/gi)];
+  // 1. Format explicite Q1:A / Q01 [A] / Q1=A / Q1-A, et double réponse Q1:A+E / Q01 [A + E]
+  const qMatches = [...txt.matchAll(/\bQ0?([1-9]|1[0-9]|20)\s*(?:\[\s*([A-Za-z\-_])(?:\s*\+\s*([A-Za-z]))?\s*\]|[:=\-]\s*([A-Za-z\-_])(?:\s*\+\s*([A-Za-z])(?![A-Za-z]))?)/gi)];
   if (qMatches.length > 0) {
+    const isDual = isTheme1Dual(quiz.id);
+    const invalid = (idx, ch) => errors.push(`${quiz.short} · Q${idx + 1} : lettre « ${ch} » invalide (attendu ${quiz.letters[0]}–${quiz.unk}).`);
     qMatches.forEach(m => {
       const idx = parseInt(m[1], 10) - 1;
-      const ch = (m[2] || m[3] || "").toUpperCase();
+      const ch = (m[2] || m[4] || "").toUpperCase();
+      const sec = (m[3] || m[5] || "").toUpperCase();
+      secondaryAnswers[idx] = null;
       if (ch === "-" || ch === "_") { answers[idx] = null; return; }
-      if (quiz.letters.includes(ch)) answers[idx] = ch;
-      else errors.push(`${quiz.short} · Q${idx + 1} : lettre « ${ch} » invalide (attendu ${quiz.letters[0]}–${quiz.unk}).`);
+      if (!quiz.letters.includes(ch)) { invalid(idx, ch); return; }
+      answers[idx] = ch;
+      if (!sec) return;
+      if (!isDual) warnings.push(`${quiz.short} · Q${idx + 1} : ce thème accepte une seule réponse, « ${sec} » est ignorée.`);
+      else if (!quiz.letters.includes(sec)) invalid(idx, sec);
+      else if (sec !== ch && ch !== quiz.unk && sec !== quiz.unk) secondaryAnswers[idx] = sec;
     });
-    return { answers, count: answers.filter(Boolean).length, touched: true, warnings, errors };
+    return { answers, secondaryAnswers, count: answers.filter(Boolean).length, touched: true, warnings, errors };
   }
 
   // 2. Séquence de lettres dans l'ordre Q1 → Q20
+  if (SEQUENCE_DUAL_RE.test(txt)) {
+    errors.push(`${quiz.short} : ${SEQUENCE_DUAL_ERR}`);
+    return { answers, count: 0, touched: true, warnings, errors };
+  }
   const cleaned = txt
     .replace(/^(?:th[eè]me\s*\d+|quiz\s*\d+|\d+[\.\)\-])\s*[:\-]?\s*/i, "")
     .replace(/(?:^|[\s,;|\/]+)\d{1,2}[\.\)\:\-]\s*(?=[A-Za-z\-_](?:$|[\s,;|\/]))/g, " ");
@@ -9166,13 +9507,32 @@ function parseSingleThemeText(raw, quiz) {
   return { answers, count: answers.filter(Boolean).length, touched: true, warnings, errors };
 }
 
-function parseImportInput(raw, mode, selectedQuizId, profileType = "judo_comp") {
-  const txt = String(raw || "").trim();
+/* Un bilan peut contenir plusieurs passages : seul celui choisi est gardé, pour ne pas les mélanger.
+   S'il n'en contient qu'un, il peut être importé dans n'importe quel passage. */
+function selectReportPass(txt, targetPass) {
+  const blockRe = /^--- PASSAGE (\d) \((\d+)\/20[^]*?(?=^--- PASSAGE |^={10,}|(?![^]))/gm;
+  const found = [...new Set([...txt.matchAll(blockRe)].filter(m => Number(m[2]) > 0).map(m => Number(m[1])))].sort();
+  if (found.length < 2) return { txt, filtered: false, missing: false, warning: "" };
+  const missing = !found.includes(targetPass);
+  return {
+    txt: txt.replace(blockRe, (block, n) => Number(n) === targetPass ? block : ""),
+    filtered: true,
+    missing,
+    warning: `Ce bilan contient les passages ${found.join(" et ")} : ${missing ? `il n'y a pas de passage ${targetPass} à importer.` : `seul le passage ${targetPass} est importé.`}`
+  };
+}
+
+function parseImportInput(raw, mode, selectedQuizId, profileType = "judo_comp", targetPass = 1) {
+  const selection = selectReportPass(String(raw || "").trim(), targetPass);
+  const txt = selection.txt;
   const parsedThemes = {}; // { q1: { answers, count, errors, warnings } }
   const errors = [];
   const warnings = [];
-  if (!txt) return { parsedThemes, totalAnswers: 0, themeCount: 0, errors, warnings };
+  if (selection.warning) warnings.push(selection.warning);
+  if (!txt || selection.missing) return { parsedThemes, totalAnswers: 0, themeCount: 0, errors, warnings };
 
+  // La synthèse finale d'un bilan répète des lignes « Q05 [E] » : elle ne doit pas être lue comme des réponses.
+  const themesTxt = txt.split(/^SYNTHÈSE « JE NE SAIS PAS »/m)[0];
   const visible = getVisibleQuizzes(profileType);
   const startIdx = Math.max(0, visible.findIndex(q => q.id === selectedQuizId));
 
@@ -9184,15 +9544,18 @@ function parseImportInput(raw, mode, selectedQuizId, profileType = "judo_comp") 
     warnings.push(...res.warnings);
   } else {
     // Mode multi-thèmes dans l'ordre établi du profil actif
-    const themeHeaderSplit = txt.split(/^TH[ÈE]ME\s*:/gim);
+    const themeHeaderSplit = themesTxt.split(/^TH[ÈE]ME\s*:/gim);
     if (themeHeaderSplit.length > 1) {
       // Format bilan .txt exporté
       const sections = themeHeaderSplit.slice(1);
       const idPrefix = normalizeProfileType(profileType) === "fitness_wellbeing" ? "f" : normalizeProfileType(profileType) === "vie_generale" ? "v" : "q";
       sections.forEach((sec, idx) => {
+        if (selection.filtered && !/^--- PASSAGE /m.test(sec)) return; // Thème sans le passage choisi
         const numM = sec.match(/^\s*([1-9])\./);
-        const targetId = numM ? idPrefix + numM[1] : (visible[startIdx + idx]?.id || "");
+        const refM = sec.match(/^Réf\. thème : ([a-z]\d+)/m);
+        const targetId = refM ? refM[1] : numM ? idPrefix + numM[1] : (visible[startIdx + idx]?.id || "");
         const quiz = visible.find(q => q.id === targetId);
+        if (!quiz && refM) warnings.push(`Le thème ${sec.split("\n")[0].trim()} appartient à une autre catégorie : il n'est pas importé.`);
         if (!quiz) return; // Ignore silencieusement les thèmes masqués par ce profil
         const res = parseSingleThemeText(sec, quiz);
         if (res.touched) {
@@ -9261,7 +9624,9 @@ function parseImportInput(raw, mode, selectedQuizId, profileType = "judo_comp") 
             .replace(/^(?:th[eè]me\s*\d+|quiz\s*\d+)\s*[:\-]?\s*/gim, "")
             .replace(/(?:^|[\s,;|\/]+)\d{1,3}[\.\)\:\-]\s*(?=[A-Za-z\-_](?:$|[\s,;|\/]))/g, " ");
           const allTokens = extractLetterTokens(cleaned);
-          if (allTokens.length === 0) {
+          if (SEQUENCE_DUAL_RE.test(txt)) {
+            errors.push(SEQUENCE_DUAL_ERR);
+          } else if (allTokens.length === 0) {
             errors.push("Aucune réponse reconnue. Saisis des lettres (A–F pour le thème 1, A–E pour les autres).");
           } else {
             const maxSlots = (visible.length - startIdx) * 20;
@@ -9288,6 +9653,11 @@ function parseImportInput(raw, mode, selectedQuizId, profileType = "judo_comp") 
       }
     }
   }
+
+  // Un thème sans aucune réponse ne doit pas effacer celles qui sont déjà enregistrées.
+  Object.keys(parsedThemes).forEach(id => {
+    if (parsedThemes[id].count === 0 && !parsedThemes[id].errors.length) delete parsedThemes[id];
+  });
 
   const themeIds = Object.keys(parsedThemes);
   const totalAnswers = themeIds.reduce((s, id) => s + parsedThemes[id].count, 0);
@@ -9362,7 +9732,8 @@ function previewImport() {
   const visible = getVisibleQuizzes(profType);
   const raw = $("imp-text").value;
   const selId = $("imp-theme-select").value || visible[0]?.id || "q1";
-  const parsed = parseImportInput(raw, importMode, selId, profType);
+  const targetPass = parseInt($("imp-pass-select")?.value || "1", 10) || 1;
+  const parsed = parseImportInput(raw, importMode, selId, profType, targetPass);
   lastParsedImport = parsed;
 
   // Aperçu visuel des thèmes actifs du profil
@@ -9422,6 +9793,8 @@ async function applyImportedAnswers() {
     const prev = normalizeTheme(ath.themes && ath.themes[qId], qId);
     const slot = ensurePassSlot(prev, targetPass, qId);
     slot.answers = res.answers.slice(0, 20);
+    // Les anciennes réponses secondaires ne doivent pas rester à côté des nouvelles réponses principales.
+    slot.secondaryAnswers = (res.secondaryAnswers || Array(20).fill(null)).slice(0, 20);
     slot.done = res.count === 20;
     slot.date = res.count > 0 ? today : slot.date;
     slot.updatedAt = now;
@@ -12044,17 +12417,16 @@ function exportProfChairLicensesPdf() {
    (Option F sur Thème 1, Option E sur Thèmes 2 à 8 — Admin / Préparateur Mental)
    ============================================================================ */
 function extractAthleteUnkData(ath, specificThemeId = null, specificPassNum = null) {
-  const visible = getVisibleQuizzes(ath.profileType);
+  const showCategories = exportNeedsCategories(ath);
   const targetList = specificThemeId
-    ? visible.filter(q => q.id === specificThemeId)
-    : visible;
+    ? [...getAthleteQuizEntries(ath), ...getOutOfCategoryEntries(ath)].filter(e => e.quiz.id === specificThemeId)
+    : getAthleteExportEntries(ath);
   let totalUnk = 0;
   let totalAnswered = 0;
   const maxQuestions = targetList.length * 20;
   const themes = [];
 
-  targetList.forEach(rawQuiz => {
-    const quiz = getAdaptedQuiz(rawQuiz, ath.profileType);
+  targetList.forEach(({ quiz, ownerLabel }) => {
     const themeObj = normalizeTheme(ath.themes && ath.themes[quiz.id]);
     const pObj = specificPassNum
       ? (themeObj.passes[specificPassNum - 1] || emptyPass(specificPassNum))
@@ -12077,7 +12449,7 @@ function extractAthleteUnkData(ath, specificThemeId = null, specificPassNum = nu
     themes.push({
       id: quiz.id,
       num: parseInt(quiz.id.slice(1), 10) || 1,
-      title: quiz.title,
+      title: showCategories ? `${ownerLabel} · ${quiz.title}` : quiz.title,
       short: quiz.short,
       passNum: pObj.pass || 1,
       unkLetter: quiz.unk,
@@ -12095,7 +12467,7 @@ function extractAthleteUnkData(ath, specificThemeId = null, specificPassNum = nu
 }
 
 function buildUnkTextReport(ath, specificThemeId = null, specificPassNum = null) {
-  const prof = getProfileMeta(ath.profileType);
+  const profilesLabel = getAthleteProfilesLabel(ath);
   const data = extractAthleteUnkData(ath, specificThemeId, specificPassNum);
   const dateFr = new Date().toLocaleDateString("fr-FR");
   const sep = "=".repeat(68);
@@ -12110,7 +12482,7 @@ function buildUnkTextReport(ath, specificThemeId = null, specificPassNum = null)
       : "DOJO MENTAL — EXTRACTION GLOBALE « JE NE SAIS PAS »",
     sep,
     `Pratiquant          : ${formatFullName(ath)}`,
-    `Parcours            : ${prof.label}`,
+    `Parcours            : ${profilesLabel}`,
     `Date du bilan       : ${dateFr}`,
     isTheme
       ? `Thème concerné      : ${t0.title} (Passage ${t0.passNum})`
@@ -12154,7 +12526,7 @@ function copyAdminUnkTheme() {
 
 async function generateAdminUnkPdf(ath, specificThemeId = null, specificPassNum = null) {
   if (!ath) return;
-  const prof = getProfileMeta(ath.profileType);
+  const profilesLabel = getAthleteProfilesLabel(ath);
   const data = extractAthleteUnkData(ath, specificThemeId, specificPassNum);
   const isTheme = !!(specificThemeId && data.themes.length === 1);
   const t0 = isTheme ? data.themes[0] : null;
@@ -12171,6 +12543,7 @@ async function generateAdminUnkPdf(ath, specificThemeId = null, specificPassNum 
     const contentW = W - 2 * M;
     const dateFr = new Date().toLocaleDateString("fr-FR");
     const displayName = formatFullName(ath);
+    const fitSize = (font, text, size, maxW) => Math.min(size, size * maxW / font.widthOfTextAtSize(text, size));
 
     const C_INK = rgb(0.14, 0.19, 0.23);
     const C_MUTED = rgb(0.42, 0.48, 0.52);
@@ -12197,11 +12570,13 @@ async function generateAdminUnkPdf(ath, specificThemeId = null, specificPassNum 
       ? `EXTRACTION "JE NE SAIS PAS" — THEME ${t0.num}`
       : `EXTRACTION GLOBALE "JE NE SAIS PAS"`;
     page.drawText(pdfSafeAscii(titleStr), { x: M + 12, y: y - 18, size: 11.5, font: fontBold, color: C_LAV });
-    page.drawText(pdfSafeAscii(`${displayName}  |  Parcours : ${prof.label}  |  Bilan du ${dateFr}`), { x: M + 12, y: y - 36, size: 9.5, font: fontBold, color: C_INK });
+    const idLine = pdfSafeAscii(`${displayName}  |  Parcours : ${profilesLabel}  |  Bilan du ${dateFr}`);
+    page.drawText(idLine, { x: M + 12, y: y - 36, size: fitSize(fontBold, idLine, 9.5, contentW - 24), font: fontBold, color: C_INK });
     const statLine = isTheme
       ? `Theme : ${t0.title} (Passage ${t0.passNum})  |  Reponses "Je ne sais pas" : ${t0.count} / 20 (${t0.pct20}%)`
       : `Total "Je ne sais pas" : ${data.totalUnk} / ${data.maxQuestions}  |  Taux d'indecision : ${data.pctTotal}%${data.totalAnswered > 0 && data.totalAnswered < data.maxQuestions ? ` (${data.pctAnswered}% sur ${data.totalAnswered} rep.)` : ""}`;
-    page.drawText(pdfSafeAscii(statLine), { x: M + 12, y: y - 54, size: 9.5, font: fontReg, color: C_INK });
+    const statTxt = pdfSafeAscii(statLine);
+    page.drawText(statTxt, { x: M + 12, y: y - 54, size: fitSize(fontReg, statTxt, 9.5, contentW - 24), font: fontReg, color: C_INK });
     if (isTheme) {
       page.drawText(pdfSafeAscii(`Option relevee : [${t0.unkLetter}] ${t0.unkText}`), { x: M + 12, y: y - 68, size: 8.5, font: fontReg, color: C_MUTED });
     }
@@ -12212,10 +12587,10 @@ async function generateAdminUnkPdf(ath, specificThemeId = null, specificPassNum 
       ensureSpace(54);
       // Barre de titre du thème
       page.drawRectangle({ x: M, y: y - 22, width: contentW, height: 22, color: C_INK });
-      const tHdr = `THEME ${t.num} — ${t.title} (Passage ${t.passNum})`;
-      page.drawText(pdfSafeAscii(tHdr), { x: M + 10, y: y - 15, size: 9.5, font: fontBold, color: rgb(1, 1, 1) });
       const badgeTxt = `${t.count} / 20 (${t.pct20}%)`;
       const btw = fontBold.widthOfTextAtSize(badgeTxt, 9);
+      const tHdr = pdfSafeAscii(`THEME ${t.num} — ${t.title} (Passage ${t.passNum})`);
+      page.drawText(tHdr, { x: M + 10, y: y - 15, size: fitSize(fontBold, tHdr, 9.5, contentW - btw - 32), font: fontBold, color: rgb(1, 1, 1) });
       page.drawText(badgeTxt, { x: W - M - btw - 10, y: y - 15, size: 9, font: fontBold, color: rgb(0.84, 0.94, 0.89) });
       y -= 30;
 
@@ -12250,7 +12625,8 @@ async function generateAdminUnkPdf(ath, specificThemeId = null, specificPassNum 
       pg.drawRectangle({ x: 0, y: H - 52, width: W, height: 52, color: rgb(0.95, 0.94, 0.91) });
       pg.drawLine({ start: { x: 0, y: H - 52 }, end: { x: W, y: H - 52 }, thickness: 1, color: C_LINE });
       pg.drawText(pdfSafeAscii(`DOJO MENTAL  |  ${displayName}`), { x: M, y: H - 24, size: 10.5, font: fontBold, color: C_INK });
-      pg.drawText(pdfSafeAscii(`Synthese "Je ne sais pas"  |  ${prof.label}  |  ${dateFr}`), { x: M, y: H - 40, size: 8.5, font: fontReg, color: C_MUTED });
+      const subTxt = pdfSafeAscii(`Synthese "Je ne sais pas"  |  ${profilesLabel}  |  ${dateFr}`);
+      pg.drawText(subTxt, { x: M, y: H - 40, size: fitSize(fontReg, subTxt, 8.5, contentW - 80), font: fontReg, color: C_MUTED });
       const pTxt = `Page ${idx + 1} / ${totalPages}`;
       const tw = fontBold.widthOfTextAtSize(pTxt, 9.5);
       pg.drawText(pTxt, { x: W - M - tw, y: H - 30, size: 9.5, font: fontBold, color: C_LAV });
@@ -12259,8 +12635,9 @@ async function generateAdminUnkPdf(ath, specificThemeId = null, specificPassNum 
     const outBytes = await pdfDoc.save();
     const nomPart = sanitizePdfFilePart(ath.nom || ath.prenom);
     const prenomPart = sanitizePdfFilePart(ath.prenom);
+    const themePart = isTheme ? `Theme${t0.num}${exportNeedsCategories(ath) ? `-${t0.id}` : ""}` : "";
     const fileName = isTheme
-      ? `${nomPart}_${prenomPart}_JeNeSaisPas_Theme${t0.num}.pdf`
+      ? `${nomPart}_${prenomPart}_JeNeSaisPas_${themePart}.pdf`
       : `${nomPart}_${prenomPart}_JeNeSaisPas_Complet.pdf`;
     triggerBytesDownload(outBytes, "application/pdf", fileName);
     toast(`📄 PDF généré : ${fileName}`);
@@ -12705,10 +13082,9 @@ let pendingAdminReset = null; // { mode: "theme" | "global", athleteId, themeId?
 function askResetAdminTheme() {
   const ath = adminAthletes[adminCurrentAthleteId];
   if (!ath) return;
-  const visible = getVisibleQuizzes(ath.profileType);
-  const rawQuiz = visible.find(q => q.id === adminSelectedThemeId) || visible[0];
-  if (!rawQuiz) return;
-  const quiz = getAdaptedQuiz(rawQuiz, ath.profileType);
+  // Aucun repli sur un autre thème : l'effacement ne doit viser que le thème affiché.
+  const quiz = getAthleteQuizEntries(ath).find(e => e.quiz.id === adminSelectedThemeId)?.quiz;
+  if (!quiz) return;
   pendingAdminReset = {
     mode: "theme",
     athleteId: ath.id,
@@ -12736,7 +13112,7 @@ function askResetAllAdminQuizzes() {
   };
   $("mar-icon").textContent = "⚠️";
   $("mar-title").textContent = "Réinitialiser TOUS les quiz ?";
-  const _nbThemes = getVisibleQuizzes(ath.profileType).length;
+  const _nbThemes = getAthleteQuizEntries(ath).length + getOutOfCategoryEntries(ath).length;
   $("mar-desc").innerHTML = `Toutes les réponses des ${_nbThemes} thèmes de <b>${esc(formatFullName(ath))}</b> seront effacées.<br>Le compte utilisateur, le code d'accès, la fiche d'identité, les documents et les notes coach seront <b>conservés intacts</b>.`;
   $("mar-archive-chk").checked = true;
   $("mar-reset-input-wrap").style.display = "block";
@@ -14015,6 +14391,7 @@ Object.assign(window, {
   exportAdminFeedbacksPdf, exportAdminFeedbacksJson, copyAdminFeedbacksText,
   onPortalCguChange, openCguDrawer, closeCguDrawer, acceptCguFromDrawer,
   selectAdminTheme, selectAdminPass, toggleAdminUnkFilter, setAthleteThemeUnlock,
+  switchAdminQuizView, selectResponsesCategory, filterResponses, searchResponses, jumpToResponse, trackResponsesTheme,
   showAdminDetail, saveCoachNotes, openBinomeScreen, switchBinomeMode, setBinomeAutoFilter, setBinomeAutoStrategy, openBinomeWithPair, renderBinomeComparison,
   downloadAthleteReport, downloadAthleteReportById,
   openImportModal, setImportMode, clearImportText, handleImportFile, previewImport, applyImportedAnswers,
