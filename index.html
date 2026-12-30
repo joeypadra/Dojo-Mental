@@ -306,9 +306,27 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .prof-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:900;border:1.5px solid var(--c);background:var(--cl);color:var(--cd)}
 .prof-select-sm{padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:800 11.5px 'Nunito',sans-serif;color:var(--ink);outline:none;max-width:100%}
 .dedup-summary-banner{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 12px;border-radius:14px;background:var(--sage-l);border:1.5px solid var(--sage);color:var(--sage-d);font-size:12px;font-weight:800;margin-bottom:12px}
-.profile-themes-section{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
-.profile-themes-header{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:15px;background:var(--card);border:1.5px solid var(--line);border-bottom-width:3px}
+.profile-themes-section{display:flex;flex-direction:column;gap:12px;margin-bottom:18px;padding:14px;border-radius:20px;background:var(--card);border:1.5px solid var(--line);box-shadow:var(--shadow-sm)}
+.profile-themes-header{display:flex;align-items:center;gap:10px;padding:2px 2px 10px;border-bottom:1px solid var(--line);background:transparent;border-radius:0}
 .profile-themes-header .ico-chip{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--cl,var(--bg-2));border:1.5px solid var(--c,var(--line));flex-shrink:0}
+.hub-kpi-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.hub-kpi-card{padding:12px;border-radius:16px;background:var(--card);border:1.5px solid var(--line);display:flex;flex-direction:column;gap:3px;min-width:0}
+.hub-kpi-lbl{font-size:11px;font-weight:800;color:var(--muted)}
+.hub-kpi-val{font-size:21px;font-weight:900;color:var(--ink);font-variant-numeric:tabular-nums;line-height:1.15}
+.hub-kpi-sub{font-size:11px;font-weight:700;color:var(--muted)}
+.hub-cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
+.hub-cards-grid .hub-item{margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between;gap:8px;padding:12px;border-width:1.5px;border-bottom-width:3px;border-radius:15px}
+.hub-explain-details summary{list-style:none;cursor:pointer;display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:9px;background:var(--bg-2);border:1px solid var(--line);font-size:11px;font-weight:800;color:var(--ink)}
+.hub-explain-details summary::-webkit-details-marker{display:none}
+.hub-explain-details p{margin:6px 0 0;font-size:11.5px;font-weight:600;color:var(--muted);line-height:1.4;background:var(--card-2);border:1px solid var(--line);border-radius:10px;padding:7px 9px}
+@media (min-width:900px){
+  #app:has(#screen-hub.on){max-width:1120px}
+  .hub-cards-grid{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@media (max-width:640px){
+  .hub-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hub-cards-grid{grid-template-columns:1fr}
+}
 .quiz-card-covered{opacity:.82;border-style:dashed}
 .prof-multi-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .prof-multi-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font:800 11.5px 'Nunito',sans-serif;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
@@ -9351,17 +9369,38 @@ function renderHub() {
   if ($("hub-btn-info")) $("hub-btn-info").title = onlyVieGen ? "Mes informations (prénom, naissance, sexe)" : "Mes informations (âge, sexe, poids)";
   if ($("hub-btn-strip")) $("hub-btn-strip").style.display = (!onlyVieGen && hasAllThreeDocs(state.documentsMeta)) ? "inline-flex" : "none";
 
-  let doneTotal = 0, sentTotal = 0;
+  let doneTotal = 0, sentTotal = 0, totalAnswered = 0;
   eff.requiredThemeIds.forEach(tid => {
     const qs = ensureQuizState(tid);
     const completedCount = getCompletedPassesCount(qs);
     const latestP = getLatestActivePass(qs);
+    totalAnswered += latestP.answers.filter(Boolean).length;
     if (completedCount >= 1 || latestP.done) doneTotal++;
     if (latestP.sent) sentTotal++;
   });
 
   const totalRequired = eff.requiredThemeIds.length;
+  const totalQuestions = totalRequired * 20;
+  const globalPct = totalQuestions > 0 ? Math.round((totalAnswered / totalQuestions) * 100) : 0;
   const totalAvoided = eff.skippedDuplicatesCount + eff.vaksaCoveredCount;
+  const resultsCount = normalizeJudoProfile(state.judoProfile).results.length;
+  const kpiHtml = `<div class="hub-kpi-grid">
+    <div class="hub-kpi-card">
+      <span class="hub-kpi-lbl">Progression bilans</span>
+      <span class="hub-kpi-val">${globalPct}%</span>
+      <span class="hub-kpi-sub">${totalAnswered} / ${totalQuestions} réponses</span>
+    </div>
+    <div class="hub-kpi-card">
+      <span class="hub-kpi-lbl">Thèmes finalisés</span>
+      <span class="hub-kpi-val">${doneTotal} / ${totalRequired}</span>
+      <span class="hub-kpi-sub">${assignedProfiles.length > 1 ? `${assignedProfiles.length} profils cumulés` : esc(primaryProf.short)}</span>
+    </div>
+    <div class="hub-kpi-card">
+      <span class="hub-kpi-lbl">${hasSport ? "Résultats sportifs" : "Bilans envoyés"}</span>
+      <span class="hub-kpi-val">${hasSport ? resultsCount : sentTotal}</span>
+      <span class="hub-kpi-sub">${hasSport ? "Épreuves suivies" : `${sentTotal} / ${totalRequired} transmis`}</span>
+    </div>
+  </div>`;
   const bannerHtml = assignedProfiles.length > 1
     ? `<div class="dedup-summary-banner">
         <span>🗂️ ${totalRequired} thème${totalRequired > 1 ? "s" : ""} unique${totalRequired > 1 ? "s" : ""} à compléter${totalAvoided > 0 ? ` · ${totalAvoided} thème${totalAvoided > 1 ? "s" : ""} commun${totalAvoided > 1 ? "s" : ""} ou VAKSA déjà couvert${totalAvoided > 1 ? "s" : ""}` : ""}</span>
@@ -9461,24 +9500,22 @@ function renderHub() {
         act = `<button class="btn ${isAlreadyHandled ? "btn-ghost" : "btn-main"} btn-sm" onclick="openResults('${quiz.id}',${completedCount})">Voir mes réponses</button>`;
       }
 
-      return `<div class="card hub-item T-${quiz.tone} ${isAlreadyHandled ? "quiz-card-covered" : ""}">
-        <div class="row" style="gap:12px;align-items:flex-start">
-          <div class="ico">${quiz.icon}</div>
-          <div style="min-width:0;flex:1">
-            <div style="font-weight:900;font-size:14.5px;line-height:1.25">${quiz.title}</div>
-            ${dedupPills.length ? `<div class="row" style="gap:5px;flex-wrap:wrap;margin:4px 0">${dedupPills.join("")}</div>` : ""}
-            ${quiz.description ? `<div style="font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35;margin:3px 0 2px">${esc(quiz.description)}</div>` : ""}
-            ${!isAlreadyHandled ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0 5px">${passBadge}${sparkHtml}</div>
-            <div style="font-size:12px;font-weight:800;color:var(--muted);margin:0 0 6px">${sub}</div>
-            <div class="bar" style="height:8px"><i style="width:${barPct}%"></i></div>` : ""}
+      return `<div class="card hub-item T-${quiz.tone}">
+        <div style="display:grid;gap:8px">
+          <div class="row" style="gap:9px;align-items:flex-start">
+            <div class="ico" style="width:32px;height:32px;font-size:16px;border-radius:10px;flex-shrink:0">${quiz.icon}</div>
+            <div style="font-weight:900;font-size:13.5px;line-height:1.25;min-width:0;flex:1">${quiz.title}</div>
           </div>
+          ${dedupPills.length ? `<div class="row" style="gap:4px;flex-wrap:wrap">${dedupPills.join("")}</div>` : ""}
+          ${quiz.description ? `<details class="hub-explain-details"><summary>ℹ️ Explication du thème ▾</summary><p>${esc(quiz.description)}</p></details>` : ""}
         </div>
-        <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap">
-          <div class="row" style="gap:6px">
-            <label class="chip ${latestP.done ? "on" : ""}"><input type="checkbox" ${latestP.done ? "checked" : ""} onchange="toggleHubFlag('${quiz.id}','done',this.checked)">Fait</label>
-            <label class="chip sent ${latestP.sent ? "on" : ""}"><input type="checkbox" ${latestP.sent ? "checked" : ""} onchange="toggleHubFlag('${quiz.id}','sent',this.checked)">Envoyé</label>
+        <div style="display:grid;gap:6px;margin-top:auto">
+          <div class="bar" style="height:6px"><i style="width:${barPct}%"></i></div>
+          <div class="row" style="justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--muted)">
+            <span>Passage P${activePNum} · ${activeCnt}/20 réponses</span>
+            ${completedCount >= 1 ? `<span style="color:var(--sage-d)">✓</span>` : ""}
           </div>
-          <div class="row" style="gap:6px;flex-wrap:wrap">${act}</div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">${act.replace(/class="btn btn-main btn-sm"/g, 'class="btn btn-main btn-sm" style="width:100%;text-transform:none;letter-spacing:0"').replace(/class="btn btn-ghost btn-sm"/g, 'class="btn btn-ghost btn-sm" style="flex:1;text-transform:none;letter-spacing:0"')}</div>
         </div>
       </div>`;
     }).join("");
@@ -9494,11 +9531,11 @@ function renderHub() {
           <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px">${esc(counterTxt)}</div>
         </div>
       </div>
-      <div>${cardsHtml}</div>
+      <div class="hub-cards-grid">${cardsHtml}</div>
     </section>`;
   }).join("");
 
-  $("hub-list").innerHTML = bannerHtml + sectionsHtml;
+  $("hub-list").innerHTML = kpiHtml + bannerHtml + sectionsHtml;
   $("hub-done-txt").textContent = `${doneTotal}/${totalRequired} faits`;
   $("hub-sent-txt").textContent = `${sentTotal}/${totalRequired} envoyés`;
   $("hub-progress-bar").style.width = `${totalRequired > 0 ? Math.round((doneTotal / totalRequired) * 100) : 0}%`;
