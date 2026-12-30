@@ -57,6 +57,7 @@ button{font-family:inherit;cursor:pointer}
 .m-think{animation:tanuki-think 2.4s ease-in-out infinite}
 .m-spin-gi{animation:bob 2.8s ease-in-out infinite}
 .tanuki-3d-host{position:relative;display:block;user-select:none;overflow:visible;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.34,1.56,.64,1)}
+.tanuki-3d-host.m-idle,.tanuki-3d-host.m-nod,.tanuki-3d-host.m-breathe,.tanuki-3d-host.m-celebrate,.tanuki-3d-host.m-sleep,.tanuki-3d-host.m-wake,.tanuki-3d-host.m-think,.tanuki-3d-host.m-spin-gi{animation:none}
 .tanuki-3d-host:active{transform:scale(.95)}
 .tanuki-3d-host svg,.tanuki-3d-host canvas{width:100%!important;height:100%!important;display:block;overflow:visible;pointer-events:none}
 .tz1,.tz2,.tz3{animation:tanuki-zzz 2.4s ease-out infinite}
@@ -304,6 +305,19 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .camp-btn{width:100%;text-align:left;text-transform:none;letter-spacing:0;line-height:1.3;padding:11px 13px}
 .prof-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:900;border:1.5px solid var(--c);background:var(--cl);color:var(--cd)}
 .prof-select-sm{padding:4px 8px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font:800 11.5px 'Nunito',sans-serif;color:var(--ink);outline:none;max-width:100%}
+.dedup-summary-banner{display:flex;align-items:center;gap:7px;flex-wrap:wrap;padding:9px 12px;border-radius:14px;background:var(--sage-l);border:1.5px solid var(--sage);color:var(--sage-d);font-size:12px;font-weight:800;margin-bottom:12px}
+.profile-themes-section{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.profile-themes-header{display:flex;align-items:center;gap:10px;padding:8px 12px;border-radius:15px;background:var(--card);border:1.5px solid var(--line);border-bottom-width:3px}
+.profile-themes-header .ico-chip{width:34px;height:34px;border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:18px;background:var(--cl,var(--bg-2));border:1.5px solid var(--c,var(--line));flex-shrink:0}
+.quiz-card-covered{opacity:.82;border-style:dashed}
+.prof-multi-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.prof-multi-chip{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:99px;border:1.5px solid var(--line);background:#fff;color:var(--muted);font:800 11.5px 'Nunito',sans-serif;cursor:pointer;transition:background .12s,border-color .12s,color .12s}
+.prof-multi-chip.on{background:var(--cl,var(--sage-l));border-color:var(--c,var(--sage-d));color:var(--cd,var(--sage-d))}
+.prof-multi-chip.primary{box-shadow:0 0 0 1.5px var(--c,var(--sage-d)) inset}
+body.oled-tapis .prof-multi-chip{background:var(--card-2);color:var(--muted)}
+body.oled-tapis .prof-multi-chip.on{background:var(--card);color:var(--ink)}
+body.oled-tapis .profile-themes-header{background:var(--card);border-color:var(--line)}
+body.oled-tapis .dedup-summary-banner{background:#122620;border-color:var(--sage);color:var(--ink)}
 .demo-pills{display:flex;flex-wrap:wrap;gap:5px;align-items:center}
 .demo-pill{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:800;background:#F3EFE4;border:1.5px solid var(--line);color:var(--ink)}
 .demo-pill.cat{background:var(--lav-l);border-color:var(--lav);color:var(--lav-d)}
@@ -708,8 +722,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
           <option value="parent">👪 Parent (Palmarès enfant)</option>
         </select>
 
-        <label class="field-lbl" for="new-ath-profile">Parcours / Profil</label>
-        <select id="new-ath-profile" class="select-in" onchange="updateCreateDemoPreview()">
+        <label class="field-lbl" for="new-ath-profile">Catégorie principale</label>
+        <select id="new-ath-profile" class="select-in" onchange="onCreatePrimaryProfileChange()">
           <option value="judo_comp">🥋 Compétiteur Judo (8 thèmes · 160 q.)</option>
           <option value="judo_loisir">🌱 Pratiquant Judo Loisir (6 thèmes · 120 q.)</option>
           <option value="sport_general">⚡ Sport Général / Multisport (7 thèmes · 140 q.)</option>
@@ -717,6 +731,10 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
           <option value="fitness_wellbeing">🌿 Remise en forme &amp; Vie quotidienne (8 thèmes · 160 q.)</option>
           <option value="vie_generale">🧭 Vie Générale (8 thèmes · 160 q.)</option>
         </select>
+        <div style="margin-top:8px">
+          <label class="field-lbl" style="margin-top:0">Catégories cumulées (optionnel)</label>
+          <div id="new-ath-extra-profiles" class="prof-multi-row"></div>
+        </div>
 
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:2px">
           <div>
@@ -789,7 +807,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <form onsubmit="updateProfCode(event)" autocomplete="off">
         <label class="field-lbl" for="set-prof-code" style="margin-top:0">Code Professeur actif</label>
         <div class="input-row">
-          <input id="set-prof-code" class="input input-left" type="text" maxlength="40" placeholder="Ex : PROF2026" required>
+          <input id="set-prof-code" class="input input-left" type="text" maxlength="40" placeholder="Code Professeur" required>
           <button type="submit" class="btn btn-sand btn-sm">💾 Enregistrer</button>
         </div>
         <div id="settings-prof-err" class="err-msg" role="alert"></div>
@@ -804,7 +822,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <form onsubmit="updateBureauCode(event)" autocomplete="off">
         <label class="field-lbl" for="set-bureau-code" style="margin-top:0">Code Bureau actif</label>
         <div class="input-row">
-          <input id="set-bureau-code" class="input input-left" type="text" maxlength="40" placeholder="Ex : BUREAU2026" required>
+          <input id="set-bureau-code" class="input input-left" type="text" maxlength="40" placeholder="Code Bureau" required>
           <button type="submit" class="btn btn-sky btn-sm">💾 Enregistrer</button>
         </div>
         <div id="settings-bureau-err" class="err-msg" role="alert"></div>
@@ -834,7 +852,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <form onsubmit="updateSuperAdminCode(event)" autocomplete="off">
         <label class="field-lbl" for="set-superadmin-code" style="margin-top:0">Code Super-Admin (<code>config/super_admin</code>)</label>
         <div class="input-row">
-          <input id="set-superadmin-code" class="input input-left" type="text" maxlength="40" placeholder="Ex : SUPERADMIN2026" required>
+          <input id="set-superadmin-code" class="input input-left" type="text" maxlength="40" placeholder="Code Super-Admin" required>
           <button type="submit" class="btn btn-sand btn-sm">💾 Enregistrer</button>
         </div>
         <div id="settings-superadmin-err" class="err-msg" role="alert"></div>
@@ -948,6 +966,14 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   <div id="ad-demo-bar" class="demo-bar">
     <div id="ad-demo-pills" class="demo-pills" style="flex:1;min-width:0"></div>
     <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px;flex-shrink:0" onclick="openAdminProfileInfoModal()">✏️ Infos</button>
+  </div>
+
+  <!-- Catégories assignées (Principale + cumulées) -->
+  <div id="ad-profile-types-wrap" class="prof-assign-bar">
+    <div class="row" style="justify-content:space-between;gap:6px">
+      <b style="font-size:11.5px;color:var(--sage-d)">🗂️ Catégories assignées (l'adhérent voit chaque section à la suite)</b>
+    </div>
+    <div id="ad-profile-types-bar" class="prof-multi-row"></div>
   </div>
 
   <!-- Assignation Professeur(s) (contrôle strict de la vue Professeur) -->
@@ -1881,10 +1907,10 @@ const VAKOG_CHANNEL_META = {
   E: { label: "Analytique", icon: "📊" }
 };
 function isTheme1Dual(id) { return THEME1_DUAL_IDS.has(id); }
-const DEFAULT_ADMIN_CODE = "COACH2026";
-const DEFAULT_PROF_CODE = "PROF2026";
-const DEFAULT_SUPER_ADMIN_CODE = "SUPERADMIN2026";
-const DEFAULT_BUREAU_CODE = "BUREAU2026";
+const DEFAULT_ADMIN_CODE = "";
+const DEFAULT_PROF_CODE = "";
+const DEFAULT_SUPER_ADMIN_CODE = "";
+const DEFAULT_BUREAU_CODE = "";
 const FIRESTORE_TIMEOUT_MS = 3500;
 const SOCLE_THEMES = new Set(["q1", "q6", "q8", "f1", "f6", "f8", "v1", "v6", "v8"]);
 const EVOLUTIVE_THEMES = new Set(["q2", "q3", "q4", "q5", "q7", "q9", "f2", "f3", "f4", "f5", "f7", "v2", "v3", "v4", "v5", "v7"]);
@@ -2020,15 +2046,130 @@ const PROFILES = {
   }
 };
 
+const VAKSA_EQUIVALENT_THEME_IDS = ["q1", "f1", "v1"];
+const VAKSA_EQUIVALENT_SET = new Set(VAKSA_EQUIVALENT_THEME_IDS);
+const DEFAULT_VAKSA_OWNER_PROFILE = {
+  q1: "judo_comp",
+  f1: "fitness_wellbeing",
+  v1: "vie_generale"
+};
+
 function normalizeProfileType(val) {
   return val && PROFILES[val] ? val : "judo_comp";
+}
+function normalizeProfileTypes(profileType, profileTypes) {
+  const result = [];
+  const seen = new Set();
+  const pushValid = raw => {
+    const id = String(raw || "").trim();
+    if (!id || !PROFILES[id] || seen.has(id)) return;
+    seen.add(id);
+    result.push(id);
+  };
+  if (Array.isArray(profileTypes) && profileTypes.length > 0) {
+    profileTypes.forEach(pushValid);
+  }
+  const primary = String(profileType || "").trim();
+  if (primary && PROFILES[primary] && !seen.has(primary)) {
+    result.unshift(primary);
+    seen.add(primary);
+  }
+  if (result.length === 0) {
+    result.push("judo_comp");
+  }
+  return result;
+}
+function resolveEffectiveThemesForProfiles(profileTypes, completedThemeIds = []) {
+  const normalizedProfiles = normalizeProfileTypes(
+    Array.isArray(profileTypes) ? profileTypes[0] : profileTypes,
+    Array.isArray(profileTypes) ? profileTypes : null
+  );
+  const entryMap = new Map();
+  const orderedIds = [];
+  let skippedDuplicatesCount = 0;
+
+  normalizedProfiles.forEach(profileId => {
+    const meta = getProfileMeta(profileId);
+    meta.themes.forEach(themeId => {
+      const existing = entryMap.get(themeId);
+      if (existing) {
+        if (!existing.sourceProfileIds.includes(profileId)) {
+          existing.sourceProfileIds.push(profileId);
+          existing.isSharedAcrossProfiles = existing.sourceProfileIds.length > 1;
+        }
+        skippedDuplicatesCount += 1;
+      } else {
+        entryMap.set(themeId, {
+          themeId,
+          sourceProfileIds: [profileId],
+          isSharedAcrossProfiles: false,
+          coveredByThemeId: null,
+          coveredByProfileLabel: null,
+          required: true
+        });
+        orderedIds.push(themeId);
+      }
+    });
+  });
+
+  const vaksaEntries = orderedIds.filter(id => VAKSA_EQUIVALENT_SET.has(id));
+  let vaksaCoveredCount = 0;
+  if (vaksaEntries.length > 0) {
+    const completedSet = new Set((completedThemeIds || []).map(id => String(id || "").trim()));
+    const completedInEntries = vaksaEntries.find(id => completedSet.has(id));
+    const completedAnywhere = VAKSA_EQUIVALENT_THEME_IDS.find(id => completedSet.has(id));
+    const primaryVaksa = completedInEntries || completedAnywhere || vaksaEntries[0];
+    const primaryEntry = entryMap.get(primaryVaksa);
+    const primaryProfileId =
+      primaryEntry?.sourceProfileIds[0] ||
+      DEFAULT_VAKSA_OWNER_PROFILE[primaryVaksa] ||
+      "judo_comp";
+    const primaryProfileLabel = getProfileMeta(primaryProfileId).label;
+
+    vaksaEntries.forEach(themeId => {
+      if (themeId === primaryVaksa) return;
+      const entry = entryMap.get(themeId);
+      entry.coveredByThemeId = primaryVaksa;
+      entry.coveredByProfileLabel = primaryProfileLabel;
+      entry.required = false;
+      vaksaCoveredCount += 1;
+    });
+  }
+
+  const themes = orderedIds.map(id => entryMap.get(id));
+  const requiredThemeIds = themes.filter(t => t.required).map(t => t.themeId);
+  return { themes, requiredThemeIds, skippedDuplicatesCount, vaksaCoveredCount };
 }
 function getProfileMeta(profileType) {
   return PROFILES[normalizeProfileType(profileType)];
 }
-function getVisibleQuizzes(profileType) {
-  const allowed = new Set(getProfileMeta(profileType).themes);
+function getVisibleQuizzes(profileTypeOrList) {
+  const profiles = Array.isArray(profileTypeOrList)
+    ? normalizeProfileTypes(profileTypeOrList[0], profileTypeOrList)
+    : [normalizeProfileType(profileTypeOrList)];
+  const allowed = new Set();
+  profiles.forEach(pid => getProfileMeta(pid).themes.forEach(tid => allowed.add(tid)));
   return QUIZZES.filter(q => allowed.has(q.id));
+}
+function getEffectiveVisibleQuizzes(profileTypeOrList, completedThemeIds = []) {
+  const profiles = Array.isArray(profileTypeOrList)
+    ? normalizeProfileTypes(profileTypeOrList[0], profileTypeOrList)
+    : [normalizeProfileType(profileTypeOrList)];
+  const eff = resolveEffectiveThemesForProfiles(profiles, completedThemeIds);
+  const quizById = new Map(QUIZZES.map(q => [q.id, q]));
+  return {
+    profiles,
+    eff,
+    requiredQuizzes: eff.requiredThemeIds.map(id => quizById.get(id)).filter(Boolean)
+  };
+}
+function hasJudoProfileInList(profileTypes) {
+  const list = normalizeProfileTypes(Array.isArray(profileTypes) ? profileTypes[0] : profileTypes, Array.isArray(profileTypes) ? profileTypes : null);
+  return list.some(p => p === "judo_comp" || p === "judo_loisir");
+}
+function hasSportProfileInList(profileTypes) {
+  const list = normalizeProfileTypes(Array.isArray(profileTypes) ? profileTypes[0] : profileTypes, Array.isArray(profileTypes) ? profileTypes : null);
+  return list.some(p => p === "judo_comp" || p === "judo_loisir" || p === "sport_general");
 }
 
 /* Règles ordonnées (expressions longues d'abord) — Profil Judo Loisir / Taïso */
@@ -3610,8 +3751,13 @@ function saveLocalAthlete(id, data) {
   if (!id) return;
   const map = getLocalAthletes();
   const prev = map[id] || {};
+  const mergedProfileTypes = data.profileTypes !== undefined
+    ? normalizeProfileTypes(data.profileType !== undefined ? data.profileType : prev.profileType, data.profileTypes)
+    : normalizeProfileTypes(data.profileType !== undefined ? data.profileType : prev.profileType, prev.profileTypes);
   map[id] = {
     ...data,
+    profileType: mergedProfileTypes[0],
+    profileTypes: mergedProfileTypes,
     role: data.role !== undefined ? normalizeUserRole(data.role) : normalizeUserRole(prev.role),
     nom: data.nom !== undefined ? normalizeNom(data.nom) : normalizeNom(prev.nom),
     birthDate: data.birthDate !== undefined ? normalizeBirthDate(data.birthDate) : normalizeBirthDate(prev.birthDate),
@@ -3755,7 +3901,7 @@ function _buildTanukiSvg(uid) {
         <stop offset="0%" stop-color="#1E4335"/>
         <stop offset="100%" stop-color="#10251E"/>
       </radialGradient>
-      <linearGradient id="tk-hat-${uid}" x1="0%" y1="0%" x2="100%" y2="85%">
+      <linearGradient id="tk-hat-grad-${uid}" x1="0%" y1="0%" x2="100%" y2="85%">
         <stop offset="0%" stop-color="#F4DBA6"/>
         <stop offset="60%" stop-color="#DFBA79"/>
         <stop offset="100%" stop-color="#BA8E4A"/>
@@ -3880,7 +4026,7 @@ function _buildTanukiSvg(uid) {
 
         <!-- Chapeau kasa de paille -->
         <g id="tk-hat-${uid}">
-          <path d="M 29 44 L 70 18 L 111 44 Q 70 50.5 29 44 Z" fill="url(#tk-hat-${uid})" stroke="#1E1D20" stroke-width="2.5" stroke-linejoin="round"/>
+          <path d="M 29 44 L 70 18 L 111 44 Q 70 50.5 29 44 Z" fill="url(#tk-hat-grad-${uid})" stroke="#1E1D20" stroke-width="2.5" stroke-linejoin="round"/>
           <path d="M 41 42.5 L 55 31 M 49 44.2 L 62 29.5 M 99 42.5 L 85 31 M 91 44.2 L 78 29.5" stroke="#A67E42" stroke-width="1.4" stroke-linecap="round"/>
           <path d="M 46 37 Q 70 31.5 94 37" fill="none" stroke="#A67E42" stroke-width="1.3" stroke-linecap="round"/>
         </g>
@@ -3920,7 +4066,7 @@ function _buildTanukiSvg(uid) {
       <circle cx="70" cy="11" r="2.8" fill="#92B877"/>
     </g>
   `;
-  const g = name => svg.getElementById(`tk-${name}-${uid}`);
+  const g = name => svg.querySelector(`#tk-${name}-${uid}`);
   return {
     svg,
     uid,
@@ -3959,8 +4105,8 @@ function _buildTanukiSvg(uid) {
 
 function _renderTanuki2DFrame(inst, nowMs) {
   const nowSec = nowMs * 0.001;
-  const r = inst.rig;
-  if (!r) return;
+  const r = inst?.rig;
+  if (!r || !r.badge || !r.ring || !r.torso || !r.shadow || !r.tail || !r.armL || !r.armR || !r.head || !r.hat || !r.leaf || !r.pupils || !r.eyesOpen || !r.eyesClosed || !r.eyesHappy || !r.eyesWink || !r.browL || !r.browR || !r.mouthSleep || !r.mouthGrin || !r.mouthCalm || !r.zzz || !r.think || !r.judogi || !r.giSpin || !r.fx || !r.zenHalo) return;
 
   const isOled = document.body.classList.contains("oled-tapis");
   r.badge.setAttribute("fill", `url(#tk-bg-${isOled ? "d" : "l"}-${r.uid})`);
@@ -4200,12 +4346,13 @@ function _syncRiveInputs(inst) {
   if (sm.wakeTrigger && inst.expr === "waking") sm.wakeTrigger.fire();
 }
 
-function mountTanuki(el, expr = "normal") {
+function mountTanuki(el, expr = "normal", isTransient = false) {
   if (!el) return;
   _bindGlobalTanukiPointer();
   const existing = _tanukiInstances.get(el);
   if (existing && el.contains(existing.rig?.svg || existing.riveCanvas)) {
     existing.expr = expr || "normal";
+    if (!isTransient) existing.baseExpr = expr || "normal";
     _syncRiveInputs(existing);
     if (!existing.riveInstance && el.offsetParent !== null) {
       _renderTanuki2DFrame(existing, performance.now());
@@ -4247,6 +4394,7 @@ function mountTanuki(el, expr = "normal") {
   const inst = {
     el,
     expr: expr || "normal",
+    baseExpr: expr || "normal",
     rig,
     lookX: 0,
     lookY: 0,
@@ -4315,6 +4463,9 @@ async function waitPortalWake() {
     await new Promise(r => setTimeout(r, 420 - elapsed));
   }
 }
+const _mascotTapTimers = new Map();
+const _mascotBaseExpr = new Map();
+const _mascotBaseClass = new Map();
 const MASCOT_TAP_QUOTES = [
   "Rei ! Salut du tatami : respire profondément avant d'agir.",
   "Super énergie ! Chaque petit pas construit ta progression.",
@@ -4327,19 +4478,35 @@ function tapMascot(scope) {
   const el = $(scope + "-mascot");
   if (el) {
     const isPortal = scope === "portal";
+    const prevTimer = _mascotTapTimers.get(scope);
+    if (prevTimer) clearTimeout(prevTimer);
+    if (!_mascotBaseExpr.has(scope)) {
+      const curInst = _tanukiInstances.get(el);
+      _mascotBaseExpr.set(scope, isPortal ? "sleeping" : (curInst?.baseExpr || curInst?.expr || "normal"));
+      _mascotBaseClass.set(scope, el.className || "tanuki-3d-host m-idle");
+    }
     const expr = isPortal
       ? "waking"
       : (mascotTapCount % 3 === 0 ? "celebrate" : mascotTapCount % 2 === 0 ? "zen" : "happy");
-    mountTanuki(el, expr);
+    el.className = "tanuki-3d-host " + (isPortal ? "m-wake" : (expr === "celebrate" ? "m-celebrate" : "m-idle"));
+    mountTanuki(el, expr, true);
     triggerTanukiTap(el);
-    setTimeout(() => {
-      if (!el) return;
+    const timerId = setTimeout(() => {
+      _mascotTapTimers.delete(scope);
+      const restoreEl = $(scope + "-mascot");
+      const baseExpr = _mascotBaseExpr.get(scope) || (isPortal ? "sleeping" : "normal");
+      const baseClass = _mascotBaseClass.get(scope) || "tanuki-3d-host m-idle";
+      _mascotBaseExpr.delete(scope);
+      _mascotBaseClass.delete(scope);
+      if (!restoreEl) return;
       if (isPortal && $("screen-portal")?.classList.contains("on")) {
         sleepPortalMascot();
       } else {
-        el.className = "tanuki-3d-host " + (expr === "celebrate" ? "m-celebrate" : "m-idle");
+        restoreEl.className = baseClass;
+        mountTanuki(restoreEl, baseExpr);
       }
     }, isPortal ? 1100 : 950);
+    _mascotTapTimers.set(scope, timerId);
   }
   const txtEl = $(scope + "-mascot-txt") || (scope === "welcome" ? $("welcome-bubble") : scope === "q" ? $("q-speech") : null);
   if (txtEl) {
@@ -4384,7 +4551,8 @@ const REACTIONS_UNK = [
 ];
 
 /* ---------- État global ---------- */
-let state = { id: "", name: "", nom: "", code: "", profileType: "judo_comp", birthDate: "", sex: "", weight: null, judoProfile: emptyJudoProfile(), documentsMeta: {}, createdAt: "", quizzes: {} };
+let state = { id: "", name: "", nom: "", code: "", profileType: "judo_comp", profileTypes: ["judo_comp"], birthDate: "", sex: "", weight: null, judoProfile: emptyJudoProfile(), documentsMeta: {}, createdAt: "", quizzes: {} };
+let createDraftExtraProfiles = new Set();
 let profileInfoModalMode = "athlete"; // "athlete" | "admin"
 let profileInfoSelectedSex = "";
 let profileInfoModalRequired = false;
@@ -4667,10 +4835,14 @@ function saveState(changedThemeId = null) {
   } catch (e) {}
 
   if (!state.id) return;
+  const pTypes = normalizeProfileTypes(state.profileType, state.profileTypes);
+  state.profileType = pTypes[0];
+  state.profileTypes = pTypes;
   const localRecord = {
     prenom: state.name,
     code: state.code,
-    profileType: normalizeProfileType(state.profileType),
+    profileType: pTypes[0],
+    profileTypes: pTypes,
     birthDate: normalizeBirthDate(state.birthDate),
     sex: normalizeSex(state.sex),
     weight: normalizeWeight(state.weight),
@@ -4678,7 +4850,7 @@ function saveState(changedThemeId = null) {
     themes: normalizeThemesMap(state.quizzes)
   };
   saveLocalAthlete(state.id, localRecord);
-  saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: localRecord.profileType });
+  saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: pTypes[0], profileTypes: pTypes });
 
   if (changedThemeId) {
     syncThemeToFirestore(state.id, changedThemeId, localRecord.themes[changedThemeId]);
@@ -5297,9 +5469,38 @@ async function submitProfileInfoModal(e) {
   }
 }
 
+function renderCreateExtraProfilesPicker() {
+  const wrap = $("new-ath-extra-profiles");
+  if (!wrap) return;
+  const primary = normalizeProfileType($("new-ath-profile")?.value);
+  wrap.innerHTML = Object.values(PROFILES).map(p => {
+    const isPrimary = p.id === primary;
+    const isOn = isPrimary || createDraftExtraProfiles.has(p.id);
+    return `<button type="button" class="prof-multi-chip T-${p.tone} ${isOn ? "on" : ""} ${isPrimary ? "primary" : ""}" onclick="toggleCreateExtraProfile('${p.id}')" ${isPrimary ? "disabled" : ""}>${p.icon} ${esc(p.short)}${isPrimary ? " (Principal)" : ""}</button>`;
+  }).join("");
+}
+function onCreatePrimaryProfileChange() {
+  const primary = normalizeProfileType($("new-ath-profile")?.value);
+  createDraftExtraProfiles.delete(primary);
+  renderCreateExtraProfilesPicker();
+  updateCreateDemoPreview();
+}
+function toggleCreateExtraProfile(profileId) {
+  const norm = normalizeProfileType(profileId);
+  const primary = normalizeProfileType($("new-ath-profile")?.value);
+  if (norm === primary) return;
+  if (createDraftExtraProfiles.has(norm)) createDraftExtraProfiles.delete(norm);
+  else createDraftExtraProfiles.add(norm);
+  renderCreateExtraProfilesPicker();
+  updateCreateDemoPreview();
+}
+function getCreateDraftProfileTypes() {
+  const primary = normalizeProfileType($("new-ath-profile")?.value);
+  return normalizeProfileTypes(primary, [primary, ...Array.from(createDraftExtraProfiles)]);
+}
 function updateCreateDemoPreview() {
-  const pType = normalizeProfileType($("new-ath-profile")?.value);
-  const isComp = pType === "judo_comp";
+  const pTypes = getCreateDraftProfileTypes();
+  const isComp = pTypes.includes("judo_comp");
   const wWrap = $("new-ath-weight-wrap");
   if (wWrap) wWrap.style.display = isComp ? "block" : "none";
   const preview = $("new-ath-demo-preview");
@@ -5311,6 +5512,7 @@ function updateCreateDemoPreview() {
   const ageCat = computeAgeCategory(b, s);
   const wtCat = isComp ? computeWeightCategory(b, s, w) : "";
   const parts = [];
+  if (pTypes.length > 1) parts.push(`🗂️ Catégories : <b>${pTypes.map(pid => esc(getProfileMeta(pid).short)).join(" + ")}</b>`);
   if (age !== null) parts.push(`🎂 Âge : <b>${age} ans</b>`);
   if (isComp && ageCat) parts.push(`🏅 Catégorie (Saison ${ageCat.seasonLabel}) : <b>${esc(ageCat.label)}</b>`);
   if (isComp && w !== null) parts.push(`⚖️ Poids : <b>${formatWeightKg(w)}</b>${wtCat ? " (" + esc(wtCat) + ")" : ""}`);
@@ -5322,11 +5524,31 @@ function updateCreateDemoPreview() {
   }
 }
 
+function _refreshScreenMascot(screen) {
+  const map = {
+    welcome: { id: "welcome-mascot", expr: "happy" },
+    quiz: { id: "q-mascot", expr: _tanukiInstances.get($("q-mascot"))?.expr || "thinking" },
+    results: { id: "r-mascot", expr: "celebrate" },
+    bureau: { id: "bureau-mascot", expr: "focused" }
+  };
+  const cfg = map[screen];
+  if (!cfg) return;
+  const el = $(cfg.id);
+  if (!el) return;
+  mountTanuki(el, cfg.expr);
+  const inst = _tanukiInstances.get(el);
+  if (inst && !inst.riveInstance) _renderTanuki2DFrame(inst, performance.now());
+  _startTanukiLoop();
+}
+
 function nav(screen) {
   ALL_SCREENS.forEach(s => $("screen-" + s).classList.toggle("on", s === screen));
-  if (screen === "portal") { sleepPortalMascot(); renderPortalResume(); }
-  if (screen === "welcome") renderWelcome();
+  if (screen === "portal") { sleepPortalMascot(); renderPortalResume(); _startTanukiLoop(); }
+  if (screen === "welcome") { renderWelcome(); _refreshScreenMascot("welcome"); }
   if (screen === "hub") { $("hub-name").value = state.name; renderHub(); }
+  if (screen === "quiz") _refreshScreenMascot("quiz");
+  if (screen === "results") _refreshScreenMascot("results");
+  if (screen === "bureau") _refreshScreenMascot("bureau");
 }
 
 function initApp() {
@@ -5335,6 +5557,7 @@ function initApp() {
   mountTanuki3D($("q-mascot"), "thinking");
   mountTanuki3D($("r-mascot"), "celebrate");
   if ($("bureau-mascot")) mountTanuki3D($("bureau-mascot"), "focused");
+  renderCreateExtraProfilesPicker();
   syncMascotVisibilityUI();
   $("input-name").addEventListener("input", e => setName(e.target.value));
   setSyncBadges("", "⚡ Prêt");
@@ -5495,12 +5718,14 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
         const effJudoProfile = matchedUserDoc.fromCloud
           ? ((Date.parse(lJp.updatedAt || "") || 0) > (Date.parse(rJp.updatedAt || "") || 0) ? lJp : (hasJudoProfileContent(rJp) ? rJp : lJp))
           : rJp;
+        const loadedProfileTypes = normalizeProfileTypes(d.profileType, d.profileTypes);
         state = {
           id: athleteId,
           name: displayName,
           nom: normalizeNom(d.nom || localRec?.nom),
           code: normalizeCode(d.code),
-          profileType: normalizeProfileType(d.profileType),
+          profileType: loadedProfileTypes[0],
+          profileTypes: loadedProfileTypes,
           birthDate: effBirthDate,
           sex: effSex,
           weight: effWeight,
@@ -5519,11 +5744,11 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
           toast("Mode hors ligne : tes réponses locales sont chargées.");
         }
         saveLocalAthlete(state.id, {
-          prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType,
+          prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes,
           birthDate: state.birthDate, sex: state.sex, weight: state.weight, judoProfile: state.judoProfile,
           documentsMeta: state.documentsMeta, createdAt: state.createdAt, themes: state.quizzes
         });
-        saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType });
+        saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes });
         try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: state.name, quizzes: state.quizzes })); } catch (e) {}
         if ($("login-secret")) $("login-secret").value = "";
         startAthleteUnlockListener(state.id);
@@ -5636,12 +5861,14 @@ async function performAthleteLogin(rawPrenom, rawCode) {
         const effJudoProfile = (Date.parse(lJp.updatedAt || "") || 0) > (Date.parse(rJp.updatedAt || "") || 0)
           ? lJp
           : (hasJudoProfileContent(rJp) ? rJp : lJp);
+        const remotePTypes = normalizeProfileTypes(remote.profileType, remote.profileTypes);
         profile = {
           id: athleteId,
           prenom: remote.prenom || rawPrenom.trim(),
           nom: normalizeNom(remote.nom || localRec?.nom),
           code: normalizeCode(remote.code),
-          profileType: normalizeProfileType(remote.profileType),
+          profileType: remotePTypes[0],
+          profileTypes: remotePTypes,
           birthDate: effBirthDate,
           sex: effSex,
           weight: effWeight,
@@ -5665,12 +5892,14 @@ async function performAthleteLogin(rawPrenom, rawCode) {
 
     if (usedOffline) {
       if (localRec && normalizeCode(localRec.code) === code) {
+        const localPTypes = normalizeProfileTypes(localRec.profileType, localRec.profileTypes);
         profile = {
           id: athleteId,
           prenom: localRec.prenom || rawPrenom.trim(),
           nom: normalizeNom(localRec.nom),
           code: normalizeCode(localRec.code),
-          profileType: normalizeProfileType(localRec.profileType),
+          profileType: localPTypes[0],
+          profileTypes: localPTypes,
           birthDate: normalizeBirthDate(localRec.birthDate),
           sex: normalizeSex(localRec.sex),
           weight: normalizeWeight(localRec.weight),
@@ -5688,12 +5917,14 @@ async function performAthleteLogin(rawPrenom, rawCode) {
       }
     }
 
+    const profTypes = normalizeProfileTypes(profile.profileType, profile.profileTypes);
     state = {
       id: profile.id,
       name: profile.prenom,
       nom: normalizeNom(profile.nom),
       code: profile.code,
-      profileType: normalizeProfileType(profile.profileType),
+      profileType: profTypes[0],
+      profileTypes: profTypes,
       birthDate: normalizeBirthDate(profile.birthDate),
       sex: normalizeSex(profile.sex),
       weight: normalizeWeight(profile.weight),
@@ -5703,11 +5934,11 @@ async function performAthleteLogin(rawPrenom, rawCode) {
       quizzes: normalizeThemesMap(profile.themes)
     };
     saveLocalAthlete(state.id, {
-      prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType,
+      prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes,
       birthDate: state.birthDate, sex: state.sex, weight: state.weight, judoProfile: state.judoProfile,
       documentsMeta: state.documentsMeta, createdAt: state.createdAt, themes: state.quizzes
     });
-    saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType });
+    saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes });
     try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: state.name, quizzes: state.quizzes })); } catch (e) {}
 
     $("login-code").value = "";
@@ -5736,9 +5967,11 @@ function startAthleteUnlockListener(athleteId) {
       let changed = false;
       let profileChanged = false;
 
-      const remoteProf = normalizeProfileType(data.profileType);
-      if (remoteProf !== state.profileType) {
-        state.profileType = remoteProf;
+      const remoteProfs = normalizeProfileTypes(data.profileType, data.profileTypes);
+      const curProfs = normalizeProfileTypes(state.profileType, state.profileTypes);
+      if (JSON.stringify(remoteProfs) !== JSON.stringify(curProfs)) {
+        state.profileTypes = remoteProfs;
+        state.profileType = remoteProfs[0];
         changed = true;
         profileChanged = true;
       }
@@ -5772,17 +6005,19 @@ function startAthleteUnlockListener(athleteId) {
 
       if (changed) {
         saveLocalAthlete(state.id, {
-          prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType,
+          prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes,
           birthDate: state.birthDate, sex: state.sex, weight: state.weight, judoProfile: state.judoProfile,
           documentsMeta: state.documentsMeta, createdAt: state.createdAt, themes: normalizeThemesMap(state.quizzes)
         });
-        saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType });
+        saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes });
         if ($("screen-welcome").classList.contains("on")) renderWelcome();
         if ($("screen-hub").classList.contains("on")) renderHub();
         if (profileChanged && $("screen-quiz").classList.contains("on") && activeQuiz) {
-          const visibleIds = new Set(getProfileMeta(state.profileType).themes);
+          const effAll = resolveEffectiveThemesForProfiles(state.profileTypes, []);
+          const visibleIds = new Set(effAll.themes.map(t => t.themeId));
           if (visibleIds.has(activeQuiz.id)) {
-            activeQuiz = getAdaptedQuiz(QUIZZES.find(q => q.id === activeQuiz.id), state.profileType);
+            const owner = effAll.themes.find(t => t.themeId === activeQuiz.id)?.sourceProfileIds[0] || state.profileType;
+            activeQuiz = getAdaptedQuiz(QUIZZES.find(q => q.id === activeQuiz.id), owner);
             renderQ();
           } else {
             nav("hub");
@@ -5803,7 +6038,7 @@ function stopAthleteUnlockListener() {
 
 function logoutAthlete() {
   stopAthleteUnlockListener();
-  state = { id: "", name: "", nom: "", code: "", profileType: "judo_comp", birthDate: "", sex: "", weight: null, judoProfile: emptyJudoProfile(), documentsMeta: {}, createdAt: "", quizzes: {} };
+  state = { id: "", name: "", nom: "", code: "", profileType: "judo_comp", profileTypes: ["judo_comp"], birthDate: "", sex: "", weight: null, judoProfile: emptyJudoProfile(), documentsMeta: {}, createdAt: "", quizzes: {} };
   activeQuiz = null;
   nav("portal");
 }
@@ -6296,13 +6531,15 @@ function startAdminRealtime() {
   const local = getLocalAthletes();
   adminAthletes = {};
   Object.keys(local).forEach(id => {
+    const lTypes = normalizeProfileTypes(local[id].profileType, local[id].profileTypes);
     adminAthletes[id] = {
       id,
       prenom: local[id].prenom || id,
       nom: normalizeNom(local[id].nom),
       role: normalizeUserRole(local[id].role),
       code: local[id].code || "",
-      profileType: normalizeProfileType(local[id].profileType),
+      profileType: lTypes[0],
+      profileTypes: lTypes,
       birthDate: normalizeBirthDate(local[id].birthDate),
       sex: normalizeSex(local[id].sex),
       weight: normalizeWeight(local[id].weight),
@@ -6316,6 +6553,7 @@ function startAdminRealtime() {
   });
   renderAdminList();
   renderCreateAthleteProfsPicker();
+  renderCreateExtraProfilesPicker();
 
   if (!firestoreAvailable || !db || !fsApi) {
     setSyncBadges("local", "🟠 Mode local");
@@ -6336,13 +6574,15 @@ function startAdminRealtime() {
         const lT = localNotes.updatedAt ? Date.parse(localNotes.updatedAt) || 0 : 0;
         const mergedNotes = lT > rT ? localNotes : (hasCoachNotesContent(remoteNotes) ? remoteNotes : localNotes);
         saveLocalCoachNotes(docSnap.id, mergedNotes);
+        const rTypes = normalizeProfileTypes(d.profileType, d.profileTypes);
         next[docSnap.id] = {
           id: docSnap.id,
           prenom: d.prenom || docSnap.id,
           nom: normalizeNom(d.nom),
           role: normalizeUserRole(d.role),
           code: d.code || "",
-          profileType: normalizeProfileType(d.profileType),
+          profileType: rTypes[0],
+          profileTypes: rTypes,
           birthDate: normalizeBirthDate(d.birthDate),
           sex: normalizeSex(d.sex),
           weight: normalizeWeight(d.weight),
@@ -6359,7 +6599,7 @@ function startAdminRealtime() {
       const cacheOut = {};
       Object.values(next).forEach(a => {
         cacheOut[a.id] = {
-          prenom: a.prenom, nom: a.nom, role: a.role, code: a.code, profileType: a.profileType,
+          prenom: a.prenom, nom: a.nom, role: a.role, code: a.code, profileType: a.profileType, profileTypes: a.profileTypes,
           birthDate: a.birthDate, sex: a.sex, weight: a.weight, judoProfile: a.judoProfile,
           documentsMeta: a.documentsMeta, assignedProfIds: a.assignedProfIds, createdAt: a.createdAt, themes: a.themes
         };
@@ -6453,17 +6693,19 @@ async function createAthlete(e) {
   const nom = normalizeNom($("new-ath-nom")?.value || "");
   const code = normalizeCode($("new-ath-code").value);
   const role = normalizeUserRole($("new-ath-role")?.value);
-  const profileType = normalizeProfileType($("new-ath-profile")?.value);
+  const profileTypes = getCreateDraftProfileTypes();
+  const profileType = profileTypes[0];
   const birthDate = normalizeBirthDate($("new-ath-birthdate")?.value);
   const sex = normalizeSex($("new-ath-sex")?.value);
   const rawW = ($("new-ath-weight")?.value || "").trim();
-  const weight = profileType === "judo_comp" ? normalizeWeight(rawW) : null;
+  const isComp = profileTypes.includes("judo_comp");
+  const weight = isComp ? normalizeWeight(rawW) : null;
   const profMeta = getProfileMeta(profileType);
   const id = normalizeId(prenom);
 
   if (!id) { showErr("create-ath-err", "Saisis un prénom valide."); return; }
   if (code.length < 3) { showErr("create-ath-err", "Le code d'accès doit contenir au moins 3 caractères."); return; }
-  if (profileType === "judo_comp" && rawW && weight === null) {
+  if (isComp && rawW && weight === null) {
     showErr("create-ath-err", "Le poids doit être compris entre 15 et 250 kg.");
     return;
   }
@@ -6482,6 +6724,7 @@ async function createAthlete(e) {
     role,
     code,
     profileType,
+    profileTypes,
     birthDate,
     sex,
     weight,
@@ -6494,10 +6737,16 @@ async function createAthlete(e) {
   adminAthletes[id] = { id, ...newDoc, judoProfile: emptyJudoProfile(), documentsMeta: {}, themes: normalizeThemesMap({}), coachNotes: emptyCoachNotes() };
   saveLocalAthlete(id, { ...newDoc, judoProfile: emptyJudoProfile(), documentsMeta: {}, themes: normalizeThemesMap({}) });
   createDraftAssignedProfs = new Set();
+  createDraftExtraProfiles = new Set();
   renderCreateAthleteProfsPicker();
+  renderCreateExtraProfilesPicker();
 
   lastCreatedCreds = { prenom, code };
-  $("created-creds-txt").innerHTML = `Pratiquant : <b>${esc(formatFullName({ prenom, nom }))}</b> · <span class="prof-badge T-${profMeta.tone}">${profMeta.icon} ${esc(profMeta.short)}</span><br>Code d'accès : <span class="code-tag">${esc(code)}</span>`;
+  const badgesHtml = profileTypes.map(pid => {
+    const m = getProfileMeta(pid);
+    return `<span class="prof-badge T-${m.tone}">${m.icon} ${esc(m.short)}</span>`;
+  }).join(" ");
+  $("created-creds-txt").innerHTML = `Pratiquant : <b>${esc(formatFullName({ prenom, nom }))}</b> · ${badgesHtml}<br>Code d'accès : <span class="code-tag">${esc(code)}</span>`;
   $("created-creds-card").style.display = "block";
   $("new-ath-prenom").value = "";
   if ($("new-ath-nom")) $("new-ath-nom").value = "";
@@ -6867,13 +7116,19 @@ async function executeAdminProfileMerge() {
       }
     }
 
+    const mergedProfileTypes = normalizeProfileTypes(profileType, [
+      profileType,
+      ...(Array.isArray(target.profileTypes) ? target.profileTypes : [target.profileType]),
+      ...(Array.isArray(source.profileTypes) ? source.profileTypes : [source.profileType])
+    ]);
     const mergedRecord = {
       id: target.id,
       prenom,
       nom: normalizeNom(nom),
       role: normalizeUserRole(role),
       code: normalizeCode(code),
-      profileType: normalizeProfileType(profileType),
+      profileType: mergedProfileTypes[0],
+      profileTypes: mergedProfileTypes,
       birthDate: normalizeBirthDate(birthDate),
       sex: normalizeSex(sex),
       weight: normalizeWeight(weight),
@@ -6984,11 +7239,13 @@ async function confirmCampaign() {
   const tasks = [];
 
   athletes.forEach(ath => {
-    const allowedThemes = new Set(getProfileMeta(ath.profileType).themes);
+    const athTypes = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+    const allowedThemes = new Set();
+    athTypes.forEach(pid => getProfileMeta(pid).themes.forEach(tid => allowedThemes.add(tid)));
     const patchThemes = {};
     let changed = false;
     c.themes.forEach(qId => {
-      if (!allowedThemes.has(qId)) return; // Ne cible que les thèmes actifs du profil de cet athlète
+      if (!allowedThemes.has(qId)) return; // Ne cible que les thèmes actifs des profils de cet athlète
       const t = normalizeTheme(ath.themes && ath.themes[qId], qId);
       if (t.unlockedPass < c.targetPass) {
         t.unlockedPass = c.targetPass;
@@ -6999,7 +7256,7 @@ async function confirmCampaign() {
     });
     if (changed) {
       updatedAthletes++;
-      saveLocalAthlete(ath.id, { prenom: ath.prenom, code: ath.code, profileType: normalizeProfileType(ath.profileType), createdAt: ath.createdAt, themes: ath.themes });
+      saveLocalAthlete(ath.id, { prenom: ath.prenom, code: ath.code, profileType: athTypes[0], profileTypes: athTypes, createdAt: ath.createdAt, themes: ath.themes });
       if (firestoreAvailable && db && fsApi) {
         tasks.push(
           withTimeout(
@@ -7021,9 +7278,15 @@ async function confirmCampaign() {
   );
 }
 
-/* ---------- Admin : Statistiques & Liste des athlètes (profil-dépendant) ---------- */
+/* ---------- Admin : Statistiques & Liste des athlètes (multi-profils dédupliqué) ---------- */
 function getAthleteStats(ath) {
-  const visible = getVisibleQuizzes(ath.profileType);
+  const athTypes = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  const completedIds = QUIZZES
+    .filter(q => getCompletedPassesCount(normalizeTheme(ath.themes && ath.themes[q.id])) >= 1)
+    .map(q => q.id);
+  const eff = resolveEffectiveThemesForProfiles(athTypes, completedIds);
+  const quizById = new Map(QUIZZES.map(q => [q.id, q]));
+  const visible = eff.requiredThemeIds.map(id => quizById.get(id)).filter(Boolean);
   const visibleCount = visible.length;
   const maxQuestions = visibleCount * 20;
   let completedThemes = 0, totalAnswered = 0, totalPassesCompleted = 0, lastUpdated = ath.createdAt || "";
@@ -7085,8 +7348,12 @@ function renderAdminList() {
   }
 
   $("admin-athletes-list").innerHTML = enriched.map(({ a, st }) => {
-    const prof = getProfileMeta(a.profileType);
-    const pct = Math.round((st.totalAnswered / st.maxQuestions) * 100);
+    const athTypes = normalizeProfileTypes(a.profileType, a.profileTypes);
+    const profBadges = athTypes.map((pid, idx) => {
+      const m = getProfileMeta(pid);
+      return `<span class="prof-badge T-${m.tone}">${m.icon} ${esc(m.short)}${idx === 0 && athTypes.length > 1 ? " ★" : ""}</span>`;
+    }).join("");
+    const pct = st.maxQuestions > 0 ? Math.round((st.totalAnswered / st.maxQuestions) * 100) : 0;
     const extraPasses = st.totalPassesCompleted - st.completedThemes;
     const jp = normalizeJudoProfile(a.judoProfile);
     const compCount = jp.results.length;
@@ -7101,7 +7368,7 @@ function renderAdminList() {
         <div style="min-width:0;flex:1">
           <div class="row" style="gap:6px;flex-wrap:wrap">
             <span style="font-weight:900;font-size:15.5px" class="truncate">${esc(formatFullName(a))}</span>
-            <span class="prof-badge T-${prof.tone}">${prof.icon} ${esc(prof.short)}</span>
+            ${profBadges}
             ${normalizeUserRole(a.role) !== "adherent" ? `<span class="prof-badge T-sand">${USER_ROLES[normalizeUserRole(a.role)].icon} ${USER_ROLES[normalizeUserRole(a.role)].short}</span>` : ""}
             ${compBadge}
             <span class="code-tag">${esc(a.code)}</span>
@@ -7125,14 +7392,24 @@ function renderAdminList() {
   }).join("");
 }
 
-/* ---------- Admin : Changement de profil (ZÉRO perte : écrit uniquement { profileType }) ---------- */
-async function changeAdminAthleteProfile(newType) {
-  const ath = adminAthletes[adminCurrentAthleteId];
-  if (!ath) return;
-  const normalized = normalizeProfileType(newType);
-  if (normalized === normalizeProfileType(ath.profileType)) return;
+/* ---------- Admin : Gestion multi-catégories (ZÉRO perte : écrit uniquement { profileType, profileTypes }) ---------- */
+function renderAdminProfileTypesBar(ath) {
+  const bar = $("ad-profile-types-bar");
+  if (!bar || !ath) return;
+  const active = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  const activeSet = new Set(active);
+  bar.innerHTML = Object.values(PROFILES).map(p => {
+    const isPrimary = active[0] === p.id;
+    const isOn = activeSet.has(p.id);
+    const badge = isPrimary ? " (Principal)" : (isOn ? " ✓" : "");
+    return `<button type="button" class="prof-multi-chip T-${p.tone} ${isOn ? "on" : ""} ${isPrimary ? "primary" : ""}" onclick="toggleAdminAthleteProfileType('${p.id}')" title="${isPrimary ? "Catégorie principale" : isOn ? "Retirer cette catégorie" : "Ajouter cette catégorie"}">${p.icon} ${esc(p.short)}${badge}</button>`;
+  }).join("");
+}
 
-  ath.profileType = normalized;
+async function persistAdminAthleteProfileTypes(ath, nextTypes, toastMsg) {
+  const normalized = normalizeProfileTypes(nextTypes[0], nextTypes);
+  ath.profileTypes = normalized;
+  ath.profileType = normalized[0];
   const visible = getVisibleQuizzes(normalized);
   if (!visible.some(q => q.id === adminSelectedThemeId)) {
     adminSelectedThemeId = visible[0]?.id || "q1";
@@ -7140,20 +7417,56 @@ async function changeAdminAthleteProfile(newType) {
     adminSelectedPassNum = getLatestActivePass(t).pass || 1;
   }
 
-  // Conserve l'intégralité de ath.themes (q1..q8) intacte en local
-  saveLocalAthlete(ath.id, { prenom: ath.prenom, code: ath.code, profileType: ath.profileType, createdAt: ath.createdAt, themes: ath.themes });
+  saveLocalAthlete(ath.id, {
+    prenom: ath.prenom, nom: ath.nom, role: ath.role, code: ath.code,
+    profileType: normalized[0], profileTypes: normalized,
+    birthDate: ath.birthDate, sex: ath.sex, weight: ath.weight,
+    judoProfile: ath.judoProfile, documentsMeta: ath.documentsMeta,
+    assignedProfIds: ath.assignedProfIds, createdAt: ath.createdAt, themes: ath.themes
+  });
   renderAdminAthleteDetail(false);
   renderAdminList();
+  toast(toastMsg);
 
-  const prof = getProfileMeta(normalized);
-  toast(`${prof.icon} Profil de ${ath.prenom} → ${prof.label} (réponses conservées)`);
-
-  // Écrit UNIQUEMENT { profileType } avec { merge: true } dans Firestore (zéro touche sur themes)
+  // Écrit UNIQUEMENT { profileType, profileTypes } avec { merge: true } dans Firestore (zéro touche sur themes)
   if (firestoreAvailable && db && fsApi) {
     withTimeout(
-      fsApi.setDoc(fsApi.doc(db, "athletes", ath.id), { profileType: normalized }, { merge: true }),
+      fsApi.setDoc(fsApi.doc(db, "athletes", ath.id), { profileType: normalized[0], profileTypes: normalized }, { merge: true }),
       FIRESTORE_TIMEOUT_MS
-    ).catch(err => console.warn("ProfileType sync error:", err));
+    ).catch(err => console.warn("ProfileTypes sync error:", err));
+  }
+}
+
+async function changeAdminAthleteProfile(newType) {
+  const ath = adminAthletes[adminCurrentAthleteId];
+  if (!ath) return;
+  const normalizedNew = normalizeProfileType(newType);
+  const current = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  if (current[0] === normalizedNew) return;
+  // Place la nouvelle catégorie principale en tête en conservant les éventuelles catégories cumulées
+  const rest = current.filter(id => id !== normalizedNew);
+  const nextTypes = [normalizedNew, ...rest];
+  const prof = getProfileMeta(normalizedNew);
+  await persistAdminAthleteProfileTypes(ath, nextTypes, `${prof.icon} Catégorie principale de ${ath.prenom} → ${prof.label} (réponses conservées)`);
+}
+
+async function toggleAdminAthleteProfileType(profileId) {
+  const ath = adminAthletes[adminCurrentAthleteId];
+  if (!ath) return;
+  const norm = normalizeProfileType(profileId);
+  const current = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  if (current.includes(norm)) {
+    if (current.length <= 1) {
+      toast("⚠️ Au moins une catégorie doit rester assignée.");
+      return;
+    }
+    const nextTypes = current.filter(id => id !== norm);
+    const prof = getProfileMeta(norm);
+    await persistAdminAthleteProfileTypes(ath, nextTypes, `${prof.icon} Catégorie retirée : ${prof.short} (réponses conservées)`);
+  } else {
+    const nextTypes = [...current, norm];
+    const prof = getProfileMeta(norm);
+    await persistAdminAthleteProfileTypes(ath, nextTypes, `${prof.icon} Catégorie ajoutée : ${prof.short}`);
   }
 }
 
@@ -7539,8 +7852,9 @@ function computeEvolution(quiz, themeObj, viewingPassNum) {
 function renderAdminAthleteDetail(refreshNotes = false) {
   const ath = adminAthletes[adminCurrentAthleteId];
   if (!ath) return;
-  const prof = getProfileMeta(ath.profileType);
-  const visibleQuizzes = getVisibleQuizzes(ath.profileType);
+  const athTypes = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  const prof = getProfileMeta(athTypes[0]);
+  const visibleQuizzes = getVisibleQuizzes(athTypes);
   if (!visibleQuizzes.some(q => q.id === adminSelectedThemeId)) {
     adminSelectedThemeId = visibleQuizzes[0]?.id || "q1";
   }
@@ -7549,18 +7863,19 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   $("ad-name").textContent = formatFullName(ath);
   $("ad-code-wrap").innerHTML = `<span class="code-tag">Code : ${esc(ath.code)}</span>`;
   $("ad-profile-select").value = prof.id;
+  renderAdminProfileTypesBar(ath);
   if ($("ad-role-select")) $("ad-role-select").value = normalizeUserRole(ath.role);
   if ($("ad-demo-pills")) $("ad-demo-pills").innerHTML = renderDemoPillsHtml(ath, false);
   renderAdminAssignedProfs(ath);
   if ($("ad-judo-content")) $("ad-judo-content").innerHTML = renderJudoProfileSummaryHtml(ath.judoProfile, true, currentStaffRole);
   renderAdminAthleteCompetitions(ath);
-  const isVieGen = prof.id === "vie_generale";
-  if ($("ad-btn-fitness-report")) $("ad-btn-fitness-report").style.display = prof.id === "fitness_wellbeing" ? "inline-flex" : "none";
-  if ($("ad-sub-tabs")) $("ad-sub-tabs").style.display = isVieGen ? "none" : "";
-  if ($("ad-sub-comp")) $("ad-sub-comp").style.display = isVieGen ? "none" : "";
-  if ($("ad-sub-judo")) $("ad-sub-judo").style.display = isVieGen ? "none" : "";
-  if ($("ad-sub-notes")) $("ad-sub-notes").style.display = isVieGen ? "none" : "";
-  if (isVieGen && adminAthleteSubTab !== "quiz") switchAdminAthleteTab("quiz");
+  const onlyVieGen = athTypes.length === 1 && athTypes[0] === "vie_generale";
+  if ($("ad-btn-fitness-report")) $("ad-btn-fitness-report").style.display = athTypes.includes("fitness_wellbeing") ? "inline-flex" : "none";
+  if ($("ad-sub-tabs")) $("ad-sub-tabs").style.display = onlyVieGen ? "none" : "";
+  if ($("ad-sub-comp")) $("ad-sub-comp").style.display = onlyVieGen ? "none" : "";
+  if ($("ad-sub-judo")) $("ad-sub-judo").style.display = onlyVieGen ? "none" : "";
+  if ($("ad-sub-notes")) $("ad-sub-notes").style.display = onlyVieGen ? "none" : "";
+  if (onlyVieGen && adminAthleteSubTab !== "quiz") switchAdminAthleteTab("quiz");
   renderAdminDocsSection(ath);
   const canViewQuizDetail = currentStaffRole === "admin";
   if ($("ad-quiz-locked-banner")) $("ad-quiz-locked-banner").style.display = canViewQuizDetail ? "none" : "block";
@@ -8961,91 +9276,167 @@ async function applyImportedAnswers() {
   }
 }
 
-/* ---------- Hub Athlète (Multi-passages contrôlés + Multi-profils) ---------- */
+/* ---------- Hub Athlète (Multi-catégories aligné Beta + Multi-passages contrôlés) ---------- */
 function renderHub() {
-  const prof = getProfileMeta(state.profileType);
-  const visible = getVisibleQuizzes(state.profileType);
-  if ($("hub-profile-icon")) $("hub-profile-icon").textContent = prof.icon;
-  const isVieGen = prof.id === "vie_generale";
-  if ($("hub-btn-judo")) $("hub-btn-judo").style.display = (prof.id === "asso_team" || prof.id === "fitness_wellbeing" || isVieGen) ? "none" : "inline-flex";
-  if ($("hub-btn-info")) $("hub-btn-info").title = isVieGen ? "Mes informations (prénom, naissance, sexe)" : "Mes informations (âge, sexe, poids)";
-  if ($("hub-btn-strip")) $("hub-btn-strip").style.display = (!isVieGen && hasAllThreeDocs(state.documentsMeta)) ? "inline-flex" : "none";
-  let doneTotal = 0, sentTotal = 0;
-  $("hub-list").innerHTML = visible.map(rawQuiz => {
-    const quiz = getAdaptedQuiz(rawQuiz, state.profileType);
-    const qs = ensureQuizState(quiz.id);
-    const unlocked = qs.unlockedPass;
-    const completedCount = getCompletedPassesCount(qs);
-    const activePNum = Math.min(unlocked, completedCount + 1);
-    const activePObj = qs.passes[activePNum - 1] || emptyPass(activePNum);
-    const activeCnt = activePObj.answers.filter(Boolean).length;
-    const latestP = getLatestActivePass(qs);
+  const assignedProfiles = normalizeProfileTypes(state.profileType, state.profileTypes);
+  const primaryProf = getProfileMeta(assignedProfiles[0]);
+  const completedThemeIds = QUIZZES
+    .filter(q => getCompletedPassesCount(ensureQuizState(q.id)) >= 1)
+    .map(q => q.id);
+  const eff = resolveEffectiveThemesForProfiles(assignedProfiles, completedThemeIds);
+  const quizById = new Map(QUIZZES.map(q => [q.id, q]));
+  const entryByThemeId = new Map(eff.themes.map(e => [e.themeId, e]));
+  const hasSport = hasSportProfileInList(assignedProfiles);
+  const onlyVieGen = assignedProfiles.length === 1 && assignedProfiles[0] === "vie_generale";
 
+  if ($("hub-profile-icon")) $("hub-profile-icon").textContent = primaryProf.icon;
+  if ($("hub-btn-judo")) $("hub-btn-judo").style.display = hasSport ? "inline-flex" : "none";
+  if ($("hub-btn-info")) $("hub-btn-info").title = onlyVieGen ? "Mes informations (prénom, naissance, sexe)" : "Mes informations (âge, sexe, poids)";
+  if ($("hub-btn-strip")) $("hub-btn-strip").style.display = (!onlyVieGen && hasAllThreeDocs(state.documentsMeta)) ? "inline-flex" : "none";
+
+  let doneTotal = 0, sentTotal = 0;
+  eff.requiredThemeIds.forEach(tid => {
+    const qs = ensureQuizState(tid);
+    const completedCount = getCompletedPassesCount(qs);
+    const latestP = getLatestActivePass(qs);
     if (completedCount >= 1 || latestP.done) doneTotal++;
     if (latestP.sent) sentTotal++;
+  });
 
-    // Pastilles visuelles par passage (1..unlocked)
-    const dotsHtml = Array.from({ length: unlocked }, (_, i) => {
-      const po = qs.passes[i];
-      const c = po ? po.answers.filter(Boolean).length : 0;
-      const cls = c === 20 ? "done" : c > 0 ? "part" : "open";
-      return `<span class="pdot ${cls}" title="Passage ${i + 1} : ${c}/20"></span>`;
-    }).join("");
-    const passBadge = `<span class="pass-badge">🔄 ${completedCount}/${unlocked} passage${unlocked > 1 ? "s" : ""} <span class="pass-dots">${dotsHtml}</span></span>`;
+  const totalRequired = eff.requiredThemeIds.length;
+  const totalAvoided = eff.skippedDuplicatesCount + eff.vaksaCoveredCount;
+  const bannerHtml = assignedProfiles.length > 1
+    ? `<div class="dedup-summary-banner">
+        <span>🗂️ ${totalRequired} thème${totalRequired > 1 ? "s" : ""} unique${totalRequired > 1 ? "s" : ""} à compléter${totalAvoided > 0 ? ` · ${totalAvoided} thème${totalAvoided > 1 ? "s" : ""} commun${totalAvoided > 1 ? "s" : ""} ou VAKSA déjà couvert${totalAvoided > 1 ? "s" : ""}` : ""}</span>
+      </div>`
+    : "";
 
-    // Sous-titre & barre de progression du passage courant
-    let sub, barPct, sparkHtml = "", act = "";
-    if (completedCount < unlocked) {
-      barPct = activeCnt * 5;
-      if (completedCount > 0 && activeCnt === 0) {
-        sparkHtml = `<span class="pass-badge spark">✨ Passage ${activePNum} débloqué</span>`;
-        sub = `<span style="color:var(--sage-d)">P${completedCount} terminé ✓ · Passage ${activePNum} prêt</span>`;
-        act = `<button class="btn btn-ghost btn-sm" onclick="openResults('${quiz.id}',${completedCount})">Voir P${completedCount}</button>
-          <button class="btn btn-main btn-sm" onclick="openQuiz('${quiz.id}',${activePNum})">Commencer le passage ${activePNum}</button>`;
-      } else if (activeCnt === 0) {
-        sub = `<span>20 questions (${quiz.letters[0]}–${quiz.unk})</span>`;
-        act = `<button class="btn btn-main btn-sm" onclick="openQuiz('${quiz.id}',1)">Commencer</button>`;
-      } else {
-        sub = `<span style="color:var(--sand-d)">Passage ${activePNum} en cours : ${activeCnt}/20</span>`;
-        const prevBtn = completedCount > 0
-          ? `<button class="btn btn-ghost btn-sm" onclick="openResults('${quiz.id}',${completedCount})">Voir P${completedCount}</button>`
-          : `<button class="btn btn-ghost btn-sm" onclick="askReset('${quiz.id}',${activePNum})" title="Recommencer ce passage">↺</button>`;
-        act = `${prevBtn}<button class="btn btn-main btn-sm" onclick="openQuiz('${quiz.id}',${activePNum})">Reprendre${activePNum > 1 ? " P" + activePNum : ""} (Q${activePObj.answers.findIndex(a => !a) + 1})</button>`;
+  const sectionsHtml = assignedProfiles.map((profileId, profileIdx) => {
+    const pMeta = getProfileMeta(profileId);
+    const pItems = pMeta.themes
+      .map(tid => ({ tid, rawQuiz: quizById.get(tid), entry: entryByThemeId.get(tid) }))
+      .filter(x => x.rawQuiz && x.entry);
+    const specificCount = pItems.filter(x => x.entry.sourceProfileIds[0] === profileId && !x.entry.coveredByThemeId).length;
+    const coveredCount = pItems.length - specificCount;
+    const counterTxt = coveredCount > 0
+      ? `${specificCount} thème${specificCount > 1 ? "s" : ""} à faire · ${coveredCount} déjà couvert${coveredCount > 1 ? "s" : ""}`
+      : `${pItems.length} thème${pItems.length > 1 ? "s" : ""}`;
+    const roleBadge = profileIdx === 0
+      ? `<span class="prof-badge T-sage">Principal</span>`
+      : `<span class="prof-badge T-${pMeta.tone}">Profil cumulé</span>`;
+
+    const cardsHtml = pItems.map(({ rawQuiz, entry }) => {
+      const quiz = getAdaptedQuiz(rawQuiz, profileId);
+      const qs = ensureQuizState(quiz.id);
+      const unlocked = qs.unlockedPass;
+      const completedCount = getCompletedPassesCount(qs);
+      const activePNum = Math.min(unlocked, completedCount + 1);
+      const activePObj = qs.passes[activePNum - 1] || emptyPass(activePNum);
+      const activeCnt = activePObj.answers.filter(Boolean).length;
+      const latestP = getLatestActivePass(qs);
+
+      const firstOwnerId = entry.sourceProfileIds[0] || assignedProfiles[0];
+      const firstOwnerMeta = getProfileMeta(firstOwnerId);
+      const isDuplicateFromEarlier = profileIdx > 0 && firstOwnerId !== profileId;
+      const isCoveredByVaksa = Boolean(entry.coveredByThemeId);
+      const isAlreadyHandled = isDuplicateFromEarlier || isCoveredByVaksa;
+      const sharedLabels = entry.isSharedAcrossProfiles
+        ? entry.sourceProfileIds.map(pid => getProfileMeta(pid).short).join(" + ")
+        : "";
+
+      const dedupPills = [];
+      if (isDuplicateFromEarlier) {
+        dedupPills.push(`<span class="prof-badge T-sage">✓ Déjà inclus dans ${esc(firstOwnerMeta.short)}</span>`);
+      } else if (sharedLabels) {
+        dedupPills.push(`<span class="demo-pill">Commun : ${esc(sharedLabels)}</span>`);
       }
-    } else {
-      barPct = 100;
-      const lastCompleted = qs.passes[completedCount - 1] || latestP;
-      sub = `<span style="color:var(--sage-d)">20/20 ✓${lastCompleted.date ? " · " + esc(lastCompleted.date) : ""}</span>`;
-      const lockMsg = completedCount >= 3
-        ? `<span class="pass-badge">✓ 3/3 passages terminés</span>`
-        : `<span class="pass-badge lock">🔒 Passage suivant verrouillé (en attente du coach)</span>`;
-      sparkHtml = lockMsg;
-      act = `<button class="btn btn-main btn-sm" onclick="openResults('${quiz.id}',${completedCount})">Voir mes réponses</button>`;
-    }
+      if (isCoveredByVaksa) {
+        dedupPills.push(`<span class="prof-badge T-sage">✓ Déjà couvert via VAKSA${entry.coveredByProfileLabel ? " (" + esc(entry.coveredByProfileLabel) + ")" : ""}</span>`);
+      }
 
-    return `<div class="card hub-item T-${quiz.tone}">
-      <div class="row" style="gap:12px">
-        <div class="ico">${quiz.icon}</div>
+      // Pastilles visuelles par passage (1..unlocked)
+      const dotsHtml = Array.from({ length: unlocked }, (_, i) => {
+        const po = qs.passes[i];
+        const c = po ? po.answers.filter(Boolean).length : 0;
+        const cls = c === 20 ? "done" : c > 0 ? "part" : "open";
+        return `<span class="pdot ${cls}" title="Passage ${i + 1} : ${c}/20"></span>`;
+      }).join("");
+      const passBadge = `<span class="pass-badge">🔄 ${completedCount}/${unlocked} passage${unlocked > 1 ? "s" : ""} <span class="pass-dots">${dotsHtml}</span></span>`;
+
+      let sub, barPct, sparkHtml = "", act = "";
+      if (completedCount < unlocked) {
+        barPct = activeCnt * 5;
+        if (completedCount > 0 && activeCnt === 0) {
+          sparkHtml = `<span class="pass-badge spark">✨ Passage ${activePNum} débloqué</span>`;
+          sub = `<span style="color:var(--sage-d)">P${completedCount} terminé ✓ · Passage ${activePNum} prêt</span>`;
+          act = `<button class="btn btn-ghost btn-sm" onclick="openResults('${quiz.id}',${completedCount})">Voir P${completedCount}</button>
+            <button class="btn ${isAlreadyHandled ? "btn-ghost" : "btn-main"} btn-sm" onclick="openQuiz('${quiz.id}',${activePNum},'${profileId}')">${isCoveredByVaksa ? "Compléter en option" : `Commencer le passage ${activePNum}`}</button>`;
+        } else if (activeCnt === 0) {
+          sub = `<span>20 questions (${quiz.letters[0]}–${quiz.unk})</span>`;
+          const startLabel = isDuplicateFromEarlier
+            ? `Répondre via ${esc(firstOwnerMeta.short)}`
+            : isCoveredByVaksa
+              ? "Compléter en option"
+              : "Commencer";
+          act = `<button class="btn ${isAlreadyHandled ? "btn-ghost" : "btn-main"} btn-sm" onclick="openQuiz('${quiz.id}',1,'${isDuplicateFromEarlier ? firstOwnerId : profileId}')">${startLabel}</button>`;
+        } else {
+          sub = `<span style="color:var(--sand-d)">Passage ${activePNum} en cours : ${activeCnt}/20</span>`;
+          const prevBtn = completedCount > 0
+            ? `<button class="btn btn-ghost btn-sm" onclick="openResults('${quiz.id}',${completedCount})">Voir P${completedCount}</button>`
+            : `<button class="btn btn-ghost btn-sm" onclick="askReset('${quiz.id}',${activePNum})" title="Recommencer ce passage">↺</button>`;
+          act = `${prevBtn}<button class="btn ${isAlreadyHandled ? "btn-ghost" : "btn-main"} btn-sm" onclick="openQuiz('${quiz.id}',${activePNum},'${isDuplicateFromEarlier ? firstOwnerId : profileId}')">Reprendre${activePNum > 1 ? " P" + activePNum : ""} (Q${activePObj.answers.findIndex(a => !a) + 1})</button>`;
+        }
+      } else {
+        barPct = 100;
+        const lastCompleted = qs.passes[completedCount - 1] || latestP;
+        sub = `<span style="color:var(--sage-d)">20/20 ✓${lastCompleted.date ? " · " + esc(lastCompleted.date) : ""}</span>`;
+        sparkHtml = completedCount >= 3
+          ? `<span class="pass-badge">✓ 3/3 passages terminés</span>`
+          : `<span class="pass-badge lock">🔒 Passage suivant verrouillé (en attente du coach)</span>`;
+        act = `<button class="btn ${isAlreadyHandled ? "btn-ghost" : "btn-main"} btn-sm" onclick="openResults('${quiz.id}',${completedCount})">Voir mes réponses</button>`;
+      }
+
+      return `<div class="card hub-item T-${quiz.tone} ${isAlreadyHandled ? "quiz-card-covered" : ""}">
+        <div class="row" style="gap:12px;align-items:flex-start">
+          <div class="ico">${quiz.icon}</div>
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:900;font-size:14.5px;line-height:1.25">${quiz.title}</div>
+            ${dedupPills.length ? `<div class="row" style="gap:5px;flex-wrap:wrap;margin:4px 0">${dedupPills.join("")}</div>` : ""}
+            ${quiz.description ? `<div style="font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35;margin:3px 0 2px">${esc(quiz.description)}</div>` : ""}
+            ${!isAlreadyHandled ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0 5px">${passBadge}${sparkHtml}</div>
+            <div style="font-size:12px;font-weight:800;color:var(--muted);margin:0 0 6px">${sub}</div>
+            <div class="bar" style="height:8px"><i style="width:${barPct}%"></i></div>` : ""}
+          </div>
+        </div>
+        <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap">
+          <div class="row" style="gap:6px">
+            <label class="chip ${latestP.done ? "on" : ""}"><input type="checkbox" ${latestP.done ? "checked" : ""} onchange="toggleHubFlag('${quiz.id}','done',this.checked)">Fait</label>
+            <label class="chip sent ${latestP.sent ? "on" : ""}"><input type="checkbox" ${latestP.sent ? "checked" : ""} onchange="toggleHubFlag('${quiz.id}','sent',this.checked)">Envoyé</label>
+          </div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">${act}</div>
+        </div>
+      </div>`;
+    }).join("");
+
+    return `<section class="profile-themes-section" data-profile-id="${esc(profileId)}">
+      <div class="profile-themes-header T-${pMeta.tone}">
+        <span class="ico-chip">${pMeta.icon}</span>
         <div style="min-width:0;flex:1">
-          <div style="font-weight:900;font-size:14.5px;line-height:1.25">${quiz.title}</div>
-          ${quiz.description ? `<div style="font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35;margin:3px 0 2px">${esc(quiz.description)}</div>` : ""}
-          <div class="row" style="gap:6px;flex-wrap:wrap;margin:4px 0 5px">${passBadge}${sparkHtml}</div>
-          <div style="font-size:12px;font-weight:800;color:var(--muted);margin:0 0 6px">${sub}</div>
-          <div class="bar" style="height:8px"><i style="width:${barPct}%"></i></div>
+          <div class="row" style="gap:7px;flex-wrap:wrap">
+            <h3 style="margin:0;font-size:15.5px;font-weight:900">${esc(pMeta.label)}</h3>
+            ${roleBadge}
+          </div>
+          <div style="font-size:11.5px;font-weight:700;color:var(--muted);margin-top:2px">${esc(counterTxt)}</div>
         </div>
       </div>
-      <div class="row" style="justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap">
-        <div class="row" style="gap:6px">
-          <label class="chip ${latestP.done ? "on" : ""}"><input type="checkbox" ${latestP.done ? "checked" : ""} onchange="toggleHubFlag('${quiz.id}','done',this.checked)">Fait</label>
-          <label class="chip sent ${latestP.sent ? "on" : ""}"><input type="checkbox" ${latestP.sent ? "checked" : ""} onchange="toggleHubFlag('${quiz.id}','sent',this.checked)">Envoyé</label>
-        </div>
-        <div class="row" style="gap:6px;flex-wrap:wrap">${act}</div>
-      </div>
-    </div>`;
+      <div>${cardsHtml}</div>
+    </section>`;
   }).join("");
-  $("hub-done-txt").textContent = `${doneTotal}/${visible.length} faits`;
-  $("hub-sent-txt").textContent = `${sentTotal}/${visible.length} envoyés`;
-  $("hub-progress-bar").style.width = `${Math.round((doneTotal / visible.length) * 100)}%`;
+
+  $("hub-list").innerHTML = bannerHtml + sectionsHtml;
+  $("hub-done-txt").textContent = `${doneTotal}/${totalRequired} faits`;
+  $("hub-sent-txt").textContent = `${sentTotal}/${totalRequired} envoyés`;
+  $("hub-progress-bar").style.width = `${totalRequired > 0 ? Math.round((doneTotal / totalRequired) * 100) : 0}%`;
 }
 function toggleHubFlag(id, key, val) {
   const qs = ensureQuizState(id);
@@ -9088,10 +9479,15 @@ function setMascot(expr, anim) {
   m.className = "tanuki-3d-host " + (anim || "m-idle");
   mountTanuki3D(m, expr);
 }
-function openQuiz(id, passNum = null) {
+function openQuiz(id, passNum = null, sourceProfileId = null) {
   const rawQuiz = QUIZZES.find(x => x.id === id);
   if (!rawQuiz) return;
-  activeQuiz = getAdaptedQuiz(rawQuiz, state.profileType);
+  const assignedProfiles = normalizeProfileTypes(state.profileType, state.profileTypes);
+  const eff = resolveEffectiveThemesForProfiles(assignedProfiles, []);
+  const ownerId = sourceProfileId && PROFILES[sourceProfileId]
+    ? sourceProfileId
+    : (eff.themes.find(t => t.themeId === id)?.sourceProfileIds[0] || assignedProfiles[0]);
+  activeQuiz = getAdaptedQuiz(rawQuiz, ownerId);
   const qs = ensureQuizState(id);
   const completedCount = getCompletedPassesCount(qs);
   const targetP = passNum || Math.min(qs.unlockedPass, completedCount + 1);
@@ -9109,7 +9505,7 @@ function openQuiz(id, passNum = null) {
     $("q-quiz-desc").textContent = desc;
     $("q-quiz-desc").style.display = desc ? "block" : "none";
   }
-  const isVieGenQuiz = state.profileType === "vie_generale";
+  const isVieGenQuiz = ownerId === "vie_generale";
   $("q-mood").textContent = firstEmpty > 0 ? "Content de te revoir" : activePassNum > 1 ? `Passage ${activePassNum}` : (isVieGenQuiz ? "Guide du questionnaire" : "Sensei Kumi");
   $("q-speech").textContent = firstEmpty > 0
     ? `On reprend doucement le passage ${activePassNum} à la question ${qIdx + 1}.`
@@ -11109,7 +11505,7 @@ async function loginProf(e) {
       return;
     }
 
-    // 2. Sinon : vérifie le code Professeur global (config/admin.profCode, défaut PROF2026)
+    // 2. Sinon : vérifie le code Professeur global (config/admin.profCode, configuré)
     const validProfCode = await fetchProfCode();
     if (entered !== validProfCode) {
       showErr("login-prof-err", "Code Professeur incorrect.");
@@ -13266,6 +13662,8 @@ Object.assign(window, {
   askDeleteAthlete, askDeleteCurrentAdminAthlete, confirmDeleteAthlete,
   openMergeProfilesModal, swapMergeProfiles, renderMergeProfilesPreview, executeAdminProfileMerge,
   updateAdminCode, askCampaign, confirmCampaign,
+  toggleCreateExtraProfile, onCreatePrimaryProfileChange, toggleAdminAthleteProfileType,
+  normalizeProfileTypes, resolveEffectiveThemesForProfiles,
   renderAdminList, scheduleAdminListRender, scheduleProfListRender, openAdminAthlete, backToAdminList, switchAdminAthleteTab, changeAdminAthleteProfile,
   setAdminCompFilter, renderAdminCompetitionsFeed, openAdminAthleteCompTab, openAdminCompetitionResultEdit, openAdminCompetitionResultAdd,
   exportAdminUnkPdfGlobal, exportAdminUnkPdfTheme, copyAdminUnkGlobal, copyAdminUnkTheme,
