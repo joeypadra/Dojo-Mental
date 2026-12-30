@@ -489,13 +489,13 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       </div>
 
       <form onsubmit="loginUnified(event)" autocomplete="off">
-        <label class="field-lbl" for="login-identifier" style="margin-top:0">Prénom / Identifiant <span style="font-weight:700;text-transform:none;letter-spacing:0">(facultatif pour accès global)</span></label>
-        <input id="login-identifier" class="input" type="text" maxlength="32" placeholder="Ex : Alex, Camille, Sophie...">
+        <label class="field-lbl" for="login-identifier" style="margin-top:0">Prénom, identifiant ou e-mail <span style="font-weight:700;text-transform:none;letter-spacing:0">(facultatif pour accès global)</span></label>
+        <input id="login-identifier" class="input" type="text" maxlength="120" placeholder="Ex : Alex ou prenom@club.fr">
 
-        <label class="field-lbl" for="login-secret">Code d'accès</label>
+        <label class="field-lbl" for="login-secret">Code d'accès ou mot de passe</label>
         <div class="input-row">
-          <input id="login-secret" class="input" type="password" maxlength="40" placeholder="Saisis ton code" required>
-          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-secret', this)" aria-label="Afficher le code">👁️</button>
+          <input id="login-secret" class="input" type="password" maxlength="80" placeholder="Saisis ton code ou mot de passe" required>
+          <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-secret', this)" aria-label="Afficher">👁️</button>
         </div>
 
         <div id="login-unified-err" class="err-msg" role="alert"></div>
@@ -590,7 +590,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   </div>
   <div style="margin:14px 2px 6px">
     <div class="row" style="justify-content:space-between;flex-wrap:wrap;gap:6px">
-      <h2 style="margin:0;font-size:22px;font-weight:900">Choisis ton quiz</h2>
+      <h2 style="margin:0;font-size:22px;font-weight:900">Choisis ton thème</h2>
       <span style="font-size:12px;font-weight:800;color:var(--muted)"><span id="hub-done-txt" style="color:var(--sage-d)">0/8 faits</span> · <span id="hub-sent-txt" style="color:var(--sky-d)">0/8 envoyés</span></span>
     </div>
     <div class="bar" style="margin-top:10px"><i id="hub-progress-bar" style="width:0%"></i></div>
@@ -4983,9 +4983,10 @@ function setName(val) {
   $("hub-name").value = state.name;
   try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: state.name, quizzes: state.quizzes })); } catch (e) {}
   if (state.id) {
-    const rec = { prenom: state.name, code: state.code, profileType: normalizeProfileType(state.profileType), createdAt: state.createdAt || nowISO(), themes: normalizeThemesMap(state.quizzes) };
+    const pTypes = normalizeProfileTypes(state.profileType, state.profileTypes);
+    const rec = { prenom: state.name, code: state.code, profileType: pTypes[0], profileTypes: pTypes, createdAt: state.createdAt || nowISO(), themes: normalizeThemesMap(state.quizzes) };
     saveLocalAthlete(state.id, rec);
-    saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: rec.profileType });
+    saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: pTypes[0], profileTypes: pTypes });
     clearTimeout(nameSyncTimer);
     nameSyncTimer = setTimeout(() => {
       if (firestoreAvailable && db && fsApi && state.id && state.name) {
@@ -5517,16 +5518,21 @@ async function submitProfileInfoModal(e) {
     }
   } else {
     state.nom = patch.nom;
-    state.profileType = targetProf;
+    const prevTypes = normalizeProfileTypes(state.profileType, state.profileTypes);
+    const nextTypes = [targetProf, ...prevTypes.filter(id => id !== targetProf)];
+    state.profileType = nextTypes[0];
+    state.profileTypes = nextTypes;
+    patch.profileType = nextTypes[0];
+    patch.profileTypes = nextTypes;
     state.birthDate = patch.birthDate;
     state.sex = patch.sex;
     state.weight = patch.weight;
     saveLocalAthlete(state.id, {
-      prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType,
+      prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes,
       birthDate: state.birthDate, sex: state.sex, weight: state.weight, judoProfile: state.judoProfile,
       documentsMeta: state.documentsMeta, createdAt: state.createdAt || nowISO(), themes: normalizeThemesMap(state.quizzes)
     });
-    saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType });
+    saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes });
     if ($("screen-welcome").classList.contains("on")) renderWelcome();
     if ($("screen-hub").classList.contains("on")) renderHub();
     closeModal("modal-profile-info");
@@ -5714,10 +5720,66 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
       await withTimeout(loadFirebase(), hasValidLocal ? 1200 : FIRESTORE_TIMEOUT_MS).catch(() => {});
     }
 
-    // 1. Si un identifiant est saisi : cherche le compte nominatif et déduit son rôle
+    // 1. Si un identifiant est saisi : e-mail Firebase Auth OU compte nominatif par prénom + code
     let matchedUserDoc = null;
     let userCodeMismatch = false;
-    if (athleteId) {
+    const trimmedIdent = String(rawIdentifier || "").trim();
+    const isEmailLogin = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedIdent);
+
+    if (isEmailLogin) {
+      const emailLower = trimmedIdent.toLowerCase();
+      try {
+        const authMod = await withTimeout(
+          import("https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js"),
+          4000
+        );
+        if (!fbAuth) throw new Error("AUTH_UNAVAILABLE");
+        const cred = await withTimeout(
+          authMod.signInWithEmailAndPassword(fbAuth, emailLower, trimmedCode),
+          6000
+        );
+        const signedUid = cred?.user?.uid || "";
+        if (firestoreAvailable && db && fsApi && signedUid) {
+          let matchedByUid = null;
+          if (typeof fsApi.query === "function" && typeof fsApi.where === "function") {
+            const qSnap = await withTimeout(
+              fsApi.getDocs(fsApi.query(fsApi.collection(db, "athletes"), fsApi.where("authUid", "==", signedUid))),
+              6000
+            );
+            qSnap.forEach(docSnap => {
+              if (!matchedByUid) matchedByUid = { id: docSnap.id, data: docSnap.data() || {}, fromCloud: true };
+            });
+          } else {
+            const snapAll = await withTimeout(fsApi.getDocs(fsApi.collection(db, "athletes")), 6000);
+            snapAll.forEach(docSnap => {
+              const d = docSnap.data() || {};
+              if (d.authUid && String(d.authUid) === signedUid) {
+                matchedByUid = { id: docSnap.id, data: d, fromCloud: true };
+              }
+            });
+          }
+          if (matchedByUid) {
+            matchedUserDoc = matchedByUid;
+          } else {
+            showErr("login-unified-err", "Aucune fiche Membre n'est liée à ce compte. Connecte-toi avec ton prénom et ton code d'accès pour finaliser la liaison, ou contacte Joey.");
+            return;
+          }
+        } else {
+          showErr("login-unified-err", "Connexion au serveur requise pour te connecter par e-mail.");
+          return;
+        }
+      } catch (emailErr) {
+        const eCode = String(emailErr?.code || emailErr?.message || "");
+        if (eCode.includes("invalid-credential") || eCode.includes("wrong-password") || eCode.includes("user-not-found")) {
+          showErr("login-unified-err", "Adresse e-mail ou mot de passe incorrect. Utilise « Mot de passe oublié ? » ou contacte Joey.");
+        } else if (eCode.includes("operation-not-allowed") || eCode.includes("AUTH_UNAVAILABLE")) {
+          showErr("login-unified-err", "La connexion par e-mail n'est pas encore activée. Utilise ton prénom et ton code d'accès.");
+        } else {
+          showErr("login-unified-err", "Connexion par e-mail impossible pour le moment. Réessaie ou contacte Joey.");
+        }
+        return;
+      }
+    } else if (athleteId) {
       if (firestoreAvailable && db && fsApi) {
         try {
           const snap = await withTimeout(
@@ -5737,104 +5799,108 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
       if (!matchedUserDoc && !userCodeMismatch && hasValidLocal) {
         matchedUserDoc = { id: athleteId, data: localRec, fromCloud: false };
       }
+    }
 
-      if (matchedUserDoc) {
-        const d = matchedUserDoc.data || {};
-        const role = normalizeUserRole(d.role);
-        const displayName = String(d.prenom || rawIdentifier).trim();
-        if (role === "super_admin") {
-          if ($("login-secret")) $("login-secret").value = "";
-          await waitPortalWake();
-          openAdminDashboard("super_admin");
-          return;
-        }
-        if (role === "admin") {
-          if ($("login-secret")) $("login-secret").value = "";
-          await waitPortalWake();
-          openAdminDashboard("admin");
-          return;
-        }
-        if (role === "professeur") {
-          if ($("login-secret")) $("login-secret").value = "";
-          await waitPortalWake();
-          openProfDashboard(`Connecté : ${displayName} (Professeur)`, athleteId, displayName);
-          return;
-        }
-        if (role === "bureau") {
-          if ($("login-secret")) $("login-secret").value = "";
-          await waitPortalWake();
-          openBureauDashboard(`Bureau · ${displayName}`);
-          return;
-        }
-        if (role === "parent") {
-          const allMap = { ...localMap };
-          if (firestoreAvailable && db && fsApi) {
-            const snapAll = await withTimeout(fsApi.getDocs(fsApi.collection(db, "athletes")), FIRESTORE_TIMEOUT_MS).catch(() => null);
-            if (snapAll) snapAll.forEach(docSnap => { allMap[docSnap.id] = { id: docSnap.id, ...(docSnap.data() || {}) }; });
-          }
-          parentSession = { id: athleteId, ...d };
-          if ($("login-secret")) $("login-secret").value = "";
-          await waitPortalWake();
-          nav("parent");
-          renderParentChildren(allMap);
-          return;
-        }
-        // Adhérent / Judoka par défaut
-        const mergedThemes = matchedUserDoc.fromCloud ? mergeThemes(d.themes, localRec?.themes) : normalizeThemesMap(d.themes);
-        const effBirthDate = normalizeBirthDate(d.birthDate) || normalizeBirthDate(localRec?.birthDate);
-        const effSex = normalizeSex(d.sex) || normalizeSex(localRec?.sex);
-        const effWeight = normalizeWeight(d.weight) ?? normalizeWeight(localRec?.weight);
-        const rJp = normalizeJudoProfile(d.judoProfile);
-        const lJp = normalizeJudoProfile(localRec?.judoProfile);
-        const effJudoProfile = matchedUserDoc.fromCloud
-          ? ((Date.parse(lJp.updatedAt || "") || 0) > (Date.parse(rJp.updatedAt || "") || 0) ? lJp : (hasJudoProfileContent(rJp) ? rJp : lJp))
-          : rJp;
-        const loadedProfileTypes = normalizeProfileTypes(d.profileType, d.profileTypes);
-        const effEmail = String(d.email || localRec?.email || localStorage.getItem(`dojo_member_email_${athleteId}`) || "").trim();
-        state = {
-          id: athleteId,
-          name: displayName,
-          nom: normalizeNom(d.nom || localRec?.nom),
-          code: normalizeCode(d.code),
-          authEmail: effEmail,
-          profileType: loadedProfileTypes[0],
-          profileTypes: loadedProfileTypes,
-          birthDate: effBirthDate,
-          sex: effSex,
-          weight: effWeight,
-          judoProfile: effJudoProfile,
-          documentsMeta: normalizeDocumentsMeta(d.documentsMeta || localRec?.documentsMeta),
-          createdAt: d.createdAt || nowISO(),
-          quizzes: mergedThemes
-        };
-        if (matchedUserDoc.fromCloud) {
-          setSyncBadges("live", "☁️ Synchro OK");
-          if (localRec?.themes && firestoreAvailable && db && fsApi) {
-            fsApi.setDoc(fsApi.doc(db, "athletes", athleteId), { themes: mergedThemes }, { merge: true }).catch(() => {});
-          }
-        } else {
-          setSyncBadges("local", "🟠 Hors ligne");
-          toast("Mode hors ligne : tes réponses locales sont chargées.");
-        }
-        saveLocalAthlete(state.id, {
-          prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes,
-          birthDate: state.birthDate, sex: state.sex, weight: state.weight, judoProfile: state.judoProfile,
-          documentsMeta: state.documentsMeta, createdAt: state.createdAt, themes: state.quizzes
-        });
-        saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes });
-        try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: state.name, quizzes: state.quizzes })); } catch (e) {}
+    if (matchedUserDoc) {
+      const resolvedId = matchedUserDoc.id;
+      const d = matchedUserDoc.data || {};
+      const resolvedLocal = localMap[resolvedId] || localRec;
+      const role = normalizeUserRole(d.role);
+      const displayName = String(d.prenom || rawIdentifier).trim();
+      if (role === "super_admin") {
         if ($("login-secret")) $("login-secret").value = "";
-        startAthleteUnlockListener(state.id);
         await waitPortalWake();
-        nav("welcome");
-        toast(`Bienvenue ${state.name} ! ${getProfileMeta(state.profileType).icon}`);
-        if (isProfileInfoMissing(state)) {
-          setTimeout(() => openAthleteProfileInfoModal(true), 250);
-        } else {
-          setTimeout(() => openMemberSecuritySetupIfNeeded(), 300);
-        }
+        openAdminDashboard("super_admin");
         return;
       }
+      if (role === "admin") {
+        if ($("login-secret")) $("login-secret").value = "";
+        await waitPortalWake();
+        openAdminDashboard("admin");
+        return;
+      }
+      if (role === "professeur") {
+        if ($("login-secret")) $("login-secret").value = "";
+        await waitPortalWake();
+        openProfDashboard(`Connecté : ${displayName} (Professeur)`, resolvedId, displayName);
+        return;
+      }
+      if (role === "bureau") {
+        if ($("login-secret")) $("login-secret").value = "";
+        await waitPortalWake();
+        openBureauDashboard(`Bureau · ${displayName}`);
+        return;
+      }
+      if (role === "parent") {
+        const allMap = { ...localMap };
+        if (firestoreAvailable && db && fsApi) {
+          const snapAll = await withTimeout(fsApi.getDocs(fsApi.collection(db, "athletes")), FIRESTORE_TIMEOUT_MS).catch(() => null);
+          if (snapAll) snapAll.forEach(docSnap => { allMap[docSnap.id] = { id: docSnap.id, ...(docSnap.data() || {}) }; });
+        }
+        parentSession = { id: resolvedId, ...d };
+        if ($("login-secret")) $("login-secret").value = "";
+        await waitPortalWake();
+        nav("parent");
+        renderParentChildren(allMap);
+        return;
+      }
+      // Membre / Judoka par défaut
+      const mergedThemes = matchedUserDoc.fromCloud ? mergeThemes(d.themes, resolvedLocal?.themes) : normalizeThemesMap(d.themes);
+      const effBirthDate = normalizeBirthDate(d.birthDate) || normalizeBirthDate(resolvedLocal?.birthDate);
+      const effSex = normalizeSex(d.sex) || normalizeSex(resolvedLocal?.sex);
+      const effWeight = normalizeWeight(d.weight) ?? normalizeWeight(resolvedLocal?.weight);
+      const rJp = normalizeJudoProfile(d.judoProfile);
+      const lJp = normalizeJudoProfile(resolvedLocal?.judoProfile);
+      const effJudoProfile = matchedUserDoc.fromCloud
+        ? ((Date.parse(lJp.updatedAt || "") || 0) > (Date.parse(rJp.updatedAt || "") || 0) ? lJp : (hasJudoProfileContent(rJp) ? rJp : lJp))
+        : rJp;
+      const loadedProfileTypes = normalizeProfileTypes(d.profileType, d.profileTypes);
+      const effEmail = String(d.email || resolvedLocal?.email || localStorage.getItem(`dojo_member_email_${resolvedId}`) || "").trim();
+      const effAuthUid = String(d.authUid || "").trim();
+      state = {
+        id: resolvedId,
+        name: displayName,
+        nom: normalizeNom(d.nom || resolvedLocal?.nom),
+        code: normalizeCode(d.code),
+        authEmail: effEmail,
+        authUid: effAuthUid,
+        profileType: loadedProfileTypes[0],
+        profileTypes: loadedProfileTypes,
+        birthDate: effBirthDate,
+        sex: effSex,
+        weight: effWeight,
+        judoProfile: effJudoProfile,
+        documentsMeta: normalizeDocumentsMeta(d.documentsMeta || resolvedLocal?.documentsMeta),
+        createdAt: d.createdAt || nowISO(),
+        quizzes: mergedThemes
+      };
+      if (matchedUserDoc.fromCloud) {
+        setSyncBadges("live", "☁️ Synchro OK");
+        if (resolvedLocal?.themes && firestoreAvailable && db && fsApi) {
+          fsApi.setDoc(fsApi.doc(db, "athletes", resolvedId), { themes: mergedThemes }, { merge: true }).catch(() => {});
+        }
+      } else {
+        setSyncBadges("local", "🟠 Hors ligne");
+        toast("Mode hors ligne : tes réponses locales sont chargées.");
+      }
+      saveLocalAthlete(state.id, {
+        prenom: state.name, nom: state.nom, code: state.code, email: state.authEmail, profileType: state.profileType, profileTypes: state.profileTypes,
+        birthDate: state.birthDate, sex: state.sex, weight: state.weight, judoProfile: state.judoProfile,
+        documentsMeta: state.documentsMeta, createdAt: state.createdAt, themes: state.quizzes
+      });
+      saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes });
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify({ name: state.name, quizzes: state.quizzes })); } catch (e) {}
+      if ($("login-secret")) $("login-secret").value = "";
+      startAthleteUnlockListener(state.id);
+      await waitPortalWake();
+      nav("welcome");
+      toast(`Bienvenue ${state.name} ! ${getProfileMeta(state.profileType).icon}`);
+      if (isProfileInfoMissing(state)) {
+        setTimeout(() => openAthleteProfileInfoModal(true), 250);
+      } else if (!isEmailLogin) {
+        setTimeout(() => openMemberSecuritySetupIfNeeded(), 300);
+      }
+      return;
     }
 
     // 2. Codes globaux encadrants (Super-Admin, Coach Mental, Professeur, Bureau)
@@ -7481,34 +7547,75 @@ function renderAdminProfileTypesBar(ath) {
   }).join("");
 }
 
-async function persistAdminAthleteProfileTypes(ath, nextTypes, toastMsg) {
-  const normalized = normalizeProfileTypes(nextTypes[0], nextTypes);
-  ath.profileTypes = normalized;
-  ath.profileType = normalized[0];
-  const visible = getVisibleQuizzes(normalized);
-  if (!visible.some(q => q.id === adminSelectedThemeId)) {
-    adminSelectedThemeId = visible[0]?.id || "q1";
-    const t = normalizeTheme(ath.themes?.[adminSelectedThemeId]);
-    adminSelectedPassNum = getLatestActivePass(t).pass || 1;
+let _savingAdminProfileTypes = false;
+function _setAdminProfileTypesDisabled(disabled, statusText = "") {
+  const bar = $("ad-profile-types-bar");
+  if (bar) {
+    bar.querySelectorAll("button").forEach(btn => { btn.disabled = disabled; });
+    bar.style.opacity = disabled ? "0.6" : "1";
   }
+  const sel = $("ad-profile-select");
+  if (sel) sel.disabled = disabled;
+  const wrap = $("ad-profile-types-wrap");
+  const titleEl = wrap?.querySelector("b");
+  if (titleEl) {
+    titleEl.textContent = statusText || "🗂️ Catégories assignées (le membre voit chaque section à la suite)";
+  }
+}
 
-  saveLocalAthlete(ath.id, {
-    prenom: ath.prenom, nom: ath.nom, role: ath.role, code: ath.code,
-    profileType: normalized[0], profileTypes: normalized,
-    birthDate: ath.birthDate, sex: ath.sex, weight: ath.weight,
-    judoProfile: ath.judoProfile, documentsMeta: ath.documentsMeta,
-    assignedProfIds: ath.assignedProfIds, createdAt: ath.createdAt, themes: ath.themes
-  });
-  renderAdminAthleteDetail(false);
-  renderAdminList();
-  toast(toastMsg);
+async function persistAdminAthleteProfileTypes(ath, nextTypes, toastMsg) {
+  if (_savingAdminProfileTypes) return;
+  const prevTypes = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  const normalized = normalizeProfileTypes(nextTypes[0], nextTypes);
+  _savingAdminProfileTypes = true;
+  _setAdminProfileTypesDisabled(true, "⏳ Enregistrement des catégories dans Firestore…");
 
-  // Écrit UNIQUEMENT { profileType, profileTypes } avec { merge: true } dans Firestore (zéro touche sur themes)
-  if (firestoreAvailable && db && fsApi) {
-    withTimeout(
-      fsApi.setDoc(fsApi.doc(db, "athletes", ath.id), { profileType: normalized[0], profileTypes: normalized }, { merge: true }),
-      FIRESTORE_TIMEOUT_MS
-    ).catch(err => console.warn("ProfileTypes sync error:", err));
+  try {
+    if (!firestoreAvailable || !db || !fsApi) {
+      throw new Error("OFFLINE");
+    }
+    // Écrit UNIQUEMENT { profileType, profileTypes } avec { merge: true } et attend la confirmation Firestore
+    await withTimeout(
+      fsApi.setDoc(
+        fsApi.doc(db, "athletes", ath.id),
+        { profileType: normalized[0], profileTypes: normalized },
+        { merge: true }
+      ),
+      10000
+    );
+
+    ath.profileTypes = normalized;
+    ath.profileType = normalized[0];
+    const visible = getVisibleQuizzes(normalized);
+    if (!visible.some(q => q.id === adminSelectedThemeId)) {
+      adminSelectedThemeId = visible[0]?.id || "q1";
+      const t = normalizeTheme(ath.themes?.[adminSelectedThemeId]);
+      adminSelectedPassNum = getLatestActivePass(t).pass || 1;
+    }
+
+    saveLocalAthlete(ath.id, {
+      prenom: ath.prenom, nom: ath.nom, role: ath.role, code: ath.code,
+      profileType: normalized[0], profileTypes: normalized,
+      birthDate: ath.birthDate, sex: ath.sex, weight: ath.weight,
+      judoProfile: ath.judoProfile, documentsMeta: ath.documentsMeta,
+      assignedProfIds: ath.assignedProfIds, createdAt: ath.createdAt, themes: ath.themes
+    });
+    renderAdminAthleteDetail(false);
+    renderAdminList();
+    toast(`✅ ${toastMsg}`);
+  } catch (err) {
+    console.warn("ProfileTypes sync error:", err);
+    ath.profileTypes = prevTypes;
+    ath.profileType = prevTypes[0];
+    renderAdminAthleteDetail(false);
+    renderAdminList();
+    const isTimeout = String(err?.message || "").includes("Délai Firebase") || String(err?.message || "") === "OFFLINE";
+    toast(isTimeout
+      ? "⚠️ Enregistrement non confirmé (hors ligne ou délai dépassé). Vérifie la connexion et réessaie."
+      : "❌ Échec de l'enregistrement Firestore des catégories. Sélection rétablie.");
+  } finally {
+    _savingAdminProfileTypes = false;
+    _setAdminProfileTypesDisabled(false);
   }
 }
 
@@ -13750,10 +13857,9 @@ function validateMemberPassword(pwd) {
   return "";
 }
 function openMemberSecuritySetupIfNeeded() {
-  if (!state.id || state.authEmail) return;
-  const savedEmail = localStorage.getItem(`dojo_member_email_${state.id}`) || "";
-  if (savedEmail) { state.authEmail = savedEmail; return; }
-  if ($("ms-email")) $("ms-email").value = "";
+  if (!state.id || (state.authEmail && state.authUid)) return;
+  const savedEmail = state.authEmail || localStorage.getItem(`dojo_member_email_${state.id}`) || "";
+  if ($("ms-email")) $("ms-email").value = savedEmail;
   if ($("ms-password")) $("ms-password").value = "";
   if ($("ms-password-confirm")) $("ms-password-confirm").value = "";
   showErr("ms-err", "");
@@ -13786,28 +13892,45 @@ async function submitMemberSecuritySetup(e) {
       4000
     );
     if (!fbAuth) throw new Error("AUTH_UNAVAILABLE");
-    await withTimeout(authMod.createUserWithEmailAndPassword(fbAuth, email, pwd), 6000);
-    state.authEmail = email;
-    try { localStorage.setItem(`dojo_member_email_${state.id}`, email); } catch (_) {}
-    if (firestoreAvailable && db && fsApi && state.id) {
-      fsApi.setDoc(fsApi.doc(db, "athletes", state.id), { email, hasAuthAccount: true, updatedAt: nowISO() }, { merge: true }).catch(() => {});
+    let createdUid = "";
+    try {
+      const cred = await withTimeout(authMod.createUserWithEmailAndPassword(fbAuth, email, pwd), 6000);
+      createdUid = cred?.user?.uid || "";
+    } catch (createErr) {
+      if (String(createErr?.code || "").includes("email-already-in-use")) {
+        // Reprise sûre de la liaison si le compte Auth existe déjà avec le même mot de passe
+        const existingCred = await withTimeout(authMod.signInWithEmailAndPassword(fbAuth, email, pwd), 6000);
+        createdUid = existingCred?.user?.uid || "";
+      } else {
+        throw createErr;
+      }
     }
+    if (!firestoreAvailable || !db || !fsApi || !state.id || !createdUid) {
+      throw new Error("FIRESTORE_LINK_FAILED");
+    }
+    await withTimeout(
+      fsApi.setDoc(
+        fsApi.doc(db, "athletes", state.id),
+        { email, authUid: createdUid, hasAuthAccount: true, updatedAt: nowISO() },
+        { merge: true }
+      ),
+      10000
+    );
+    state.authEmail = email;
+    state.authUid = createdUid;
+    try { localStorage.setItem(`dojo_member_email_${state.id}`, email); } catch (_) {}
     closeModal("modal-member-security");
-    toast("✅ E-mail et mot de passe enregistrés.");
+    toast("✅ Compte e-mail et mot de passe liés à ta fiche Firebase.");
   } catch (err) {
     const code = String(err?.code || err?.message || "");
     if (code.includes("email-already-in-use")) {
       showErr("ms-err", "Cette adresse e-mail est déjà utilisée. Utilise « Mot de passe oublié ? » ou contacte Joey.");
+    } else if (code.includes("FIRESTORE_LINK_FAILED")) {
+      showErr("ms-err", "Le compte Firebase Auth a été créé, mais la liaison à ta fiche Firestore n'a pas pu être confirmée. Réessaie ou contacte Joey.");
     } else if (code.includes("operation-not-allowed") || code.includes("AUTH_UNAVAILABLE") || code.includes("configuration-not-found")) {
-      state.authEmail = email;
-      try { localStorage.setItem(`dojo_member_email_${state.id}`, email); } catch (_) {}
-      if (firestoreAvailable && db && fsApi && state.id) {
-        fsApi.setDoc(fsApi.doc(db, "athletes", state.id), { email, updatedAt: nowISO() }, { merge: true }).catch(() => {});
-      }
-      closeModal("modal-member-security");
-      toast("ℹ️ E-mail enregistré. La connexion par mot de passe sera activée prochainement par Joey.");
+      showErr("ms-err", "La création par e-mail/mot de passe n'est pas encore activée dans Firebase Console. Contacte Joey.");
     } else {
-      showErr("ms-err", "Impossible de créer l'accès pour le moment. Contacte Joey.");
+      showErr("ms-err", "Impossible d'enregistrer ton accès pour le moment. Contacte Joey.");
     }
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "Enregistrer mon accès"; }
