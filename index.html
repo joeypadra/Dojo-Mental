@@ -161,9 +161,9 @@ button{font-family:inherit;cursor:pointer}
 .tk.sleeping .zz{animation:tanuki-zzz 2.7s ease-out infinite}
 .tk.sleeping .zz2{animation-delay:.9s}.tk.sleeping .zz3{animation-delay:1.8s}
 .gi-spinner{transform-box:fill-box;transform-origin:center;animation:judogi-spin 1.1s linear infinite}
-.seg-6{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--bg-2);border:1.5px solid var(--line);border-radius:15px;padding:4px}
-.seg-6 button{border:none;border-radius:11px;padding:7px 4px;font-weight:800;font-size:11px;color:var(--muted);background:transparent}
-.seg-6 button.on{background:#fff;color:var(--ink);box-shadow:var(--shadow-sm)}
+.seg-6{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:4px}
+.seg-6 button{border:none;border-radius:10px;padding:7px 4px;font-weight:800;font-size:11px;color:var(--ink);background:transparent}
+.seg-6 button.on{background:var(--sage-l);color:var(--sage-d)}
 .coach-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:10.5px;font-weight:900}
 .coach-badge.green{background:var(--sage-l);color:var(--sage-d);border:1px solid var(--sage)}
 .coach-badge.amber{background:var(--sand-l);color:var(--sand-d);border:1px solid var(--sand)}
@@ -182,7 +182,7 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .btn-main{background:var(--sage);border-color:var(--sage-d);color:#fff}
 .btn-ghost{background:#fff;border-color:var(--line);color:var(--muted)}
 .btn-sky{background:var(--sky);border-color:var(--sky-d);color:#fff}
-.btn-sm{padding:8px 12px;font-size:12px;border-radius:13px;border-bottom-width:4px}
+.btn-sm{padding:6px 12px;font-size:12.5px}
 .card{background:var(--card);border:2px solid var(--line);border-bottom-width:4px;border-radius:20px;box-shadow:var(--shadow-sm)}
 .row{display:flex;align-items:center}
 .truncate{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -300,6 +300,8 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 #modal-identity-admin-viewer.on ~ #fab-feedback,#modal-docs-strip.secure-strip.on ~ #fab-feedback,#modal-identity-admin-viewer.on ~ #btn-oled-toggle,#modal-docs-strip.secure-strip.on ~ #btn-oled-toggle{display:none!important}
 .oled-fab{position:fixed;left:10px;bottom:calc(var(--bottom-safe) + 4px);z-index:45;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;background:rgba(255,255,255,.92);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 4px 12px rgba(0,0,0,.10);font:800 11px 'Nunito',sans-serif;backdrop-filter:blur(6px);transition:transform .12s,background .15s}
 .oled-fab:active{transform:scale(.96)}
+/* Une fenêtre ouverte garde ses boutons dégagés. */
+body:has(.modal.on) .oled-fab,body:has(.modal.on) .fab-feedback{display:none}
 .fb-item{padding:9px 11px;border-radius:13px;background:#fff;border:1.5px solid var(--line);margin-top:7px;font-size:12px;line-height:1.4}
 .fb-item.resolved{opacity:.65;background:#FAF7F0}
 .fb-shots-grid{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
@@ -326,24 +328,32 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .toast{position:absolute;left:50%;top:14px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:99px;font-weight:800;font-size:13px;z-index:40;display:none;max-width:90%;text-align:center}
 
 /* Portail & Espace Admin */
-.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:5px;background:#EAE4D6;border-radius:18px;border:2px solid var(--line)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--card);border-radius:14px;border:1.5px solid var(--line)}
 .seg-3{grid-template-columns:repeat(3,1fr)}
 .seg-4{grid-template-columns:repeat(4,1fr)}
-.seg-4 button{font-size:11.5px;padding:9px 4px}
-.seg button{border:none;background:transparent;padding:10px 8px;border-radius:13px;font-weight:900;font-size:12.5px;color:var(--muted);transition:background .15s,color .15s,box-shadow .15s}
-.seg button.on{background:#fff;color:var(--ink);box-shadow:0 2px 0 var(--line)}
+.seg-4 button{padding:6px 2px;white-space:nowrap}
+.seg button{border:none;background:transparent;min-height:38px;padding:6px 8px;border-radius:10px;font-weight:800;font-size:12.5px;color:var(--ink);transition:background .15s,color .15s}
+.seg button.on{background:var(--sage-l);color:var(--sage-d)}
 .field-lbl{display:block;font-size:11px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:12px 2px 5px}
 .input-row{display:flex;gap:8px;align-items:stretch}
 .input-row .input{flex:1;min-width:0}
 .input-left{text-align:left;padding:12px 14px;font-size:15px}
-.err-msg{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--rose-l);border:2px solid var(--rose);color:#9B4B43;font-size:12.5px;font-weight:800;text-align:center;display:none}
+.err-msg{margin-top:10px;padding:10px 12px;border-radius:14px;background:var(--rose-l);border:2px solid var(--rose);color:#9B4B43;font-size:12.5px;font-weight:800;text-align:center;white-space:pre-line;display:none}
 .err-msg.on{display:block}
 .sync-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:99px;font-size:11px;font-weight:900;border:2px solid var(--line);background:#fff;color:var(--muted);white-space:nowrap}
 .sync-pill.live{background:var(--sage-l);border-color:var(--sage);color:var(--sage-d)}
 .sync-pill.local{background:var(--sand-l);border-color:var(--sand);color:#8C6C2D}
 .btn-rose{background:var(--rose);border-color:var(--rose-d);color:#fff}
 .btn-sand{background:var(--sand);border-color:var(--sand-d);color:#5A4315}
-.btn-icon{padding:7px 10px;font-size:13px;border-radius:12px;border-bottom-width:4px;flex-shrink:0}
+.btn-icon{padding:7px 10px;font-size:13px;flex-shrink:0}
+/* Petits boutons : une seule règle pour tous les écrans.
+   Vert plein = action principale, contour = action secondaire, contour rose = effacer. */
+.btn-sm,.btn-icon{min-height:38px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font-weight:800;letter-spacing:0;text-transform:none}
+.btn-sm:active:not(:disabled),.btn-icon:active:not(:disabled){transform:scale(.97);border-bottom-width:1.5px}
+.btn-sm.btn-main{background:var(--sage-d);border-color:var(--sage-d);color:#fff}
+.btn-sm.btn-rose,.btn-icon.btn-rose{border-color:var(--rose);color:var(--rose-d)}
+body.oled-tapis .btn-sm.btn-sky,body.oled-tapis .btn-sm.btn-sand{color:var(--ink)}
+body.oled-tapis .btn-sm.btn-main{color:#07100E}
 .ath-card{padding:12px;margin-bottom:10px;cursor:pointer;transition:transform .1s,border-color .15s}
 .ath-card:active{transform:scale(.99)}
 .ath-card.complete{border-color:var(--sage);background:linear-gradient(180deg,#fff 65%,var(--sage-l) 100%)}
@@ -353,8 +363,8 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .dot8.done{background:var(--sage)}
 .code-tag{display:inline-block;padding:2px 8px;border-radius:8px;background:var(--sky-l);border:1.5px solid var(--sky);color:var(--sky-d);font-weight:900;font-size:11.5px;letter-spacing:.06em;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
 .theme-strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;padding:2px 0;flex-shrink:0}
-.t-pill{width:100%;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;border-radius:12px;border:2px solid var(--line);border-bottom-width:4px;background:#fff;font-weight:900;font-size:11.5px;color:var(--ink);white-space:nowrap}
-.t-pill.on{background:var(--cl);border-color:var(--cd);color:var(--ink)}
+.t-pill{width:100%;min-width:0;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:6px 4px;min-height:38px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);font-weight:800;font-size:12.5px;color:var(--ink);white-space:nowrap}
+.t-pill.on{background:var(--sage-l);border-color:var(--sage-d);color:var(--sage-d)}
 .t-pill .st{width:8px;height:8px;border-radius:50%;background:#DDD6C6;flex-shrink:0}
 .t-pill .st.part{background:var(--sand-d)}
 .t-pill .st.done{background:var(--sage-d)}
@@ -371,8 +381,8 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .rr-rail button[aria-current="true"]{border-bottom-color:var(--sage-d);font-weight:800}
 .rr-dot{width:8px;height:8px;border-radius:50%;background:var(--c);flex-shrink:0}
 .rr-filters{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0}
-.rr-filters button{min-height:36px;padding:0 11px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums}
-.rr-filters button[aria-pressed="true"]{background:var(--sage-l);border-color:var(--sage-d)}
+.rr-filters button{min-height:38px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums}
+.rr-filters button[aria-pressed="true"]{background:var(--sage-l);border-color:var(--sage-d);color:var(--sage-d)}
 .rr-note{margin:0;padding:8px 0;font-size:13px;line-height:1.45;color:var(--muted)}
 .rr-theme{padding-top:20px}
 .rr-theme h4{margin:0;font-size:16px;line-height:1.3}
@@ -417,7 +427,7 @@ body.oled-tapis .rr-ans>b{color:#07100E}
 .pdot.part{background:var(--sand);border-color:var(--sand-d)}
 .pdot.open{background:var(--sky-l);border-color:var(--sky-d)}
 .pass-tabs{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
-.ptab{padding:5px 10px;border-radius:11px;border:2px solid var(--line);border-bottom-width:3px;background:#fff;font-weight:900;font-size:11.5px;color:var(--muted)}
+.ptab{min-height:38px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums}
 .ptab.on{background:var(--sage-l);border-color:var(--sage-d);color:var(--sage-d)}
 .evo-bar{padding:8px 10px;border-radius:14px;background:var(--lav-l);border:2px solid var(--lav);font-size:11.5px;font-weight:800;line-height:1.4}
 .evo-chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
@@ -429,9 +439,9 @@ body.oled-tapis .rr-ans>b{color:#07100E}
 .cell{position:relative}
 .cell.dimmed{opacity:.22;filter:grayscale(.5)}
 .cell.unk-hi{box-shadow:0 0 0 2.5px var(--rose-d);transform:scale(1.03);z-index:2}
-.filter-btn{padding:5px 9px;border-radius:11px;border:2px solid var(--line);border-bottom-width:3px;background:#fff;font-weight:900;font-size:11px;color:var(--muted)}
-.filter-btn.on{background:var(--rose-l);border-color:var(--rose-d);color:#9B4B43}
-.unlock-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:7px 10px;border-radius:13px;background:#fff;border:2px solid var(--line);flex-wrap:wrap}
+.filter-btn{min-height:38px;padding:0 12px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);font-weight:800;font-size:12.5px;font-variant-numeric:tabular-nums}
+.filter-btn.on{background:var(--sage-l);border-color:var(--sage-d);color:var(--sage-d)}
+.unlock-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:14px;background:var(--card);border:1.5px solid var(--line);flex-wrap:wrap}
 .bin-card{padding:12px;margin-bottom:10px}
 .bin-cols{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
 .bin-box{padding:9px 10px;border-radius:13px;background:var(--bg);border:1.5px solid var(--line);font-size:12px;line-height:1.35}
@@ -552,9 +562,6 @@ body.oled-tapis .drawer-hdr,
 body.oled-tapis .drawer-ftr,
 body.oled-tapis .fb-item,
 body.oled-tapis .sync-pill,
-body.oled-tapis .t-pill,
-body.oled-tapis .ptab,
-body.oled-tapis .filter-btn,
 body.oled-tapis .unlock-bar,
 body.oled-tapis .prof-select-sm,
 body.oled-tapis .demo-bar,
@@ -563,9 +570,7 @@ body.oled-tapis .res-item,
 body.oled-tapis .fchip,
 body.oled-tapis .imp-pill,
 body.oled-tapis .echip,
-body.oled-tapis .seg button.on,
 body.oled-tapis .oled-fab{background:var(--card);color:var(--ink)}
-body.oled-tapis .seg,
 body.oled-tapis .bar,
 body.oled-tapis .prog,
 body.oled-tapis .vakog-bar-track,
@@ -590,22 +595,22 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 <section id="screen-portal" class="screen on">
   <div class="scroll">
     <div class="row" style="justify-content:space-between;align-items:center;margin-top:2px;gap:6px">
-      <span class="pill">🌿 Dojo Mental · v6.9.0</span>
+      <span class="pill">🌿 Dojo Mental</span>
       <div class="row" style="gap:6px">
-        <button type="button" id="btn-mascot-toggle" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="toggleMascotVisibility()">🥋 Mascotte ON</button>
-        <span id="portal-sync" class="sync-pill">⚡ Prêt</span>
+        <button type="button" id="btn-mascot-toggle" class="btn btn-ghost btn-sm" onclick="toggleMascotVisibility()">🥋 Mascotte ON</button>
+        <span id="portal-sync" class="sync-pill" style="display:none"></span>
       </div>
     </div>
 
     <div id="portal-mascot-row" class="row" style="gap:14px;margin:14px 0 8px;align-items:center">
       <div id="portal-mascot" class="tanuki-3d-host m-sleep" style="width:112px;height:112px;flex-shrink:0;cursor:pointer" onclick="tapMascot('portal')" title="Toucher le Tanuki pour interagir"></div>
       <div class="bubble" style="flex:1">
-        <span id="portal-mascot-txt">« Chut… le Tanuki dort sur le tatami. Clique pour te connecter et le réveiller ! »</span>
+        <span id="portal-mascot-txt">« Chut… le Tanuki dort sur le tatami. Connectez-vous pour le réveiller ! »</span>
       </div>
     </div>
 
     <h1 style="font-size:24px;line-height:1.15;font-weight:900;margin:10px 0 4px;text-align:center">Dojo Mental — Connexion</h1>
-    <p style="text-align:center;color:var(--muted);font-size:13px;margin:0 0 14px">Accès direct à ton espace personnel ou encadrant</p>
+    <p style="text-align:center;color:var(--muted);font-size:13px;margin:0 0 14px">Accès direct à votre espace personnel ou encadrant</p>
 
     <div id="portal-cgu-box" class="cgu-box">
       <input id="portal-cgu-chk" type="checkbox" onchange="onPortalCguChange()">
@@ -630,7 +635,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 
         <label class="field-lbl" for="login-secret">Code d'accès ou mot de passe</label>
         <div class="input-row">
-          <input id="login-secret" class="input" type="password" maxlength="80" placeholder="Saisis ton code ou mot de passe" required>
+          <input id="login-secret" class="input" type="password" maxlength="80" placeholder="Votre code ou mot de passe" required>
           <button type="button" class="btn btn-ghost btn-icon" onclick="togglePwd('login-secret', this)" aria-label="Afficher">👁️</button>
         </div>
 
@@ -642,7 +647,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         </div>
       </form>
       <p style="text-align:center;font-size:11.5px;color:var(--muted);margin:10px 0 0;line-height:1.4">
-        Ton prénom et ton code t'orientent automatiquement vers ton espace dédié (même hors ligne pour les bilans enregistrés).
+        Votre prénom et votre code vous orientent automatiquement vers votre espace (même hors ligne pour les bilans enregistrés).
       </p>
     </div>
   </div>
@@ -651,9 +656,9 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 <!-- ACCUEIL -->
 <section id="screen-welcome" class="screen">
   <div class="row" style="justify-content:space-between;align-items:center;gap:8px;margin-bottom:4px">
-    <button class="btn btn-ghost btn-sm" onclick="logoutAthlete()">← Portail</button>
-    <span class="pill">🌿 Dojo Mental · Hub Multi-Quiz</span>
-    <span id="welcome-sync" class="sync-pill">☁️</span>
+    <button class="btn btn-ghost btn-sm" style="white-space:nowrap;flex-shrink:0" onclick="logoutAthlete()">← Portail</button>
+    <span class="pill">🌿 Dojo Mental</span>
+    <span id="welcome-sync" class="sync-pill" style="display:none"></span>
   </div>
   <div class="scroll">
     <div id="welcome-mascot-row" class="row" style="gap:14px;margin:12px 0 6px;align-items:center">
@@ -672,15 +677,15 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <div id="welcome-demo-card" class="card" style="padding:11px 14px;margin-top:12px">
       <div class="row" style="justify-content:space-between;gap:8px">
         <b style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--sage-d)">👤 Mes informations</b>
-        <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px" onclick="openAthleteProfileInfoModal(false)">✏️ Modifier</button>
+        <button type="button" class="btn btn-ghost btn-sm" onclick="openAthleteProfileInfoModal(false)">✏️ Modifier</button>
       </div>
       <div id="welcome-demo-summary" class="demo-pills" style="margin-top:7px"></div>
     </div>
 
     <div id="welcome-judo-card" class="card" style="padding:11px 14px;margin-top:10px">
       <div class="row" style="justify-content:space-between;gap:8px">
-        <b style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--sky-d)">🥋 Mon profil Judo &amp; Palmarès</b>
-        <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 10px;font-size:11px" onclick="openJudoProfileModal('athlete')">✏️ Compléter</button>
+        <b id="welcome-judo-title" style="font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--sky-d)">🥋 Mon profil Judo</b>
+        <button type="button" class="btn btn-ghost btn-sm" style="white-space:nowrap;flex-shrink:0" onclick="openJudoProfileModal('athlete')">✏️ Compléter</button>
       </div>
       <div id="welcome-judo-mascot" style="margin-top:7px"></div>
       <div id="welcome-judo-summary" style="margin-top:7px;font-size:12px;line-height:1.45;color:var(--ink)"></div>
@@ -719,7 +724,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         <span style="color:var(--muted);font-size:12px;flex-shrink:0">✎</span>
       </div>
       <button id="hub-btn-strip" class="btn btn-sky btn-icon" style="display:none" onclick="openUserDocsStripModal()" title="Voir mes 3 documents en frise horizontale" aria-label="Frise 3 documents">🗂️</button>
-      <button id="hub-btn-judo" class="btn btn-ghost btn-icon" onclick="openJudoProfileModal('athlete')" title="Mon profil Judo & Palmarès" aria-label="Profil Judo">🏆</button>
+      <button id="hub-btn-judo" class="btn btn-ghost btn-icon" onclick="openJudoProfileModal('athlete')" title="Mon profil Judo" aria-label="Profil Judo">🏆</button>
       <button id="hub-btn-info" class="btn btn-ghost btn-icon" onclick="openAthleteProfileInfoModal(false)" title="Mes informations (âge, sexe, poids)" aria-label="Mes informations">👤</button>
       <button class="btn btn-ghost btn-icon" onclick="logoutAthlete()" title="Se déconnecter" aria-label="Se déconnecter">⎋</button>
     </div>
@@ -805,8 +810,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <h2 id="admin-space-title" style="margin:0;font-size:18px;font-weight:900" class="truncate">Espace Coach</h2>
     </div>
     <div class="row" style="gap:6px">
-      <button id="btn-admin-lcvss" type="button" class="btn btn-sand btn-sm" style="padding:6px 10px;font-size:11.5px" onclick="openLcvssModal('admin')" title="Mon badge / attestation LCVSS">🛡️ LCVSS</button>
-      <span id="admin-sync" class="sync-pill">⏳ Synchro…</span>
+      <button id="btn-admin-lcvss" type="button" class="btn btn-sand btn-sm" onclick="openLcvssModal('admin')" title="Mon badge / attestation LCVSS">🛡️ LCVSS</button>
+      <span id="admin-sync" class="sync-pill" style="display:none"></span>
       <button class="btn btn-ghost btn-sm" onclick="logoutAdmin()">Quitter</button>
     </div>
   </div>
@@ -940,7 +945,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <div class="card" style="padding:16px">
       <h3 style="margin:0 0 4px;font-size:17px;font-weight:900">Code d'accès Administrateur</h3>
       <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.4">
-        Stocké dans Firestore (<code style="font-size:11.5px">config/admin</code>) avec secours local.
+        Enregistré sur le serveur, avec une copie sur cet appareil.
       </p>
       <form onsubmit="updateAdminCode(event)" autocomplete="off">
         <label class="field-lbl" for="set-old-code" style="margin-top:0">Code actuel</label>
@@ -1001,7 +1006,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <div id="settings-superadmin-card" class="card" style="padding:16px;margin-top:12px;display:none;border-color:var(--lav)">
       <h3 style="margin:0 0 4px;font-size:17px;font-weight:900">👑 Gouvernance Super-Admin &amp; Matrice d'autorisations</h3>
       <p style="margin:0 0 10px;font-size:12px;color:var(--muted);line-height:1.4">
-        Configurez ici qui a accès à <b>Vu</b>, <b>Vu limité</b> ou <b>Édition + Vu</b> sur chaque module (synchronisé dans Firestore <code>config/permissions</code>). Le détail des réponses Q1..Q20 reste verrouillé au Coach Mental seul.
+        Configurez ici qui a accès à <b>Vu</b>, <b>Vu limité</b> ou <b>Édition + Vu</b> sur chaque module. Le détail des réponses Q1..Q20 reste verrouillé au Coach Mental seul.
       </p>
       <div id="sa-permissions-wrap" style="overflow-x:auto"></div>
       <div id="sa-permissions-err" class="err-msg" role="alert"></div>
@@ -1021,7 +1026,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <div class="card" style="padding:14px 16px;margin-top:12px">
       <b style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sage-d)">🚀 Campagnes de repassage (Déblocage groupé)</b>
       <p style="font-size:12px;color:var(--muted);margin:6px 0 10px;line-height:1.4">
-        Débloque en un clic les thèmes évolutifs / baromètres pour <b>tous les athlètes enregistrés</b> (synchronisé sur Firestore).
+        Débloque en un clic les thèmes évolutifs / baromètres pour <b>tous les athlètes enregistrés</b>.
       </p>
       <div style="display:flex;flex-direction:column;gap:8px">
         <button type="button" class="btn btn-main btn-sm camp-btn" onclick="askCampaign('midseason')">
@@ -1059,9 +1064,9 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
           <button type="button" id="fb-flt-resolved" class="ptab" onclick="setAdminFeedbackFilter('resolved')">Traités</button>
         </div>
         <div class="row" style="gap:5px;flex-wrap:wrap">
-          <button type="button" id="btn-fb-export-pdf" class="btn btn-sky btn-sm" style="padding:4px 9px;font-size:11px" onclick="exportAdminFeedbacksPdf()">📄 PDF</button>
-          <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="exportAdminFeedbacksJson()">📦 JSON</button>
-          <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="copyAdminFeedbacksText()">📋 Copier</button>
+          <button type="button" id="btn-fb-export-pdf" class="btn btn-sky btn-sm" onclick="exportAdminFeedbacksPdf()">📄 PDF</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="exportAdminFeedbacksJson()">📦 JSON</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="copyAdminFeedbacksText()">📋 Copier</button>
         </div>
       </div>
       <div id="admin-feedbacks-list" style="margin-top:6px"></div>
@@ -1070,7 +1075,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <div class="card" style="padding:14px 16px;margin-top:12px;border-color:var(--sky)">
       <b style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sky-d)">💾 Sauvegarde &amp; Migration (VPS / Hostinger)</b>
       <p style="font-size:12px;color:var(--muted);margin:6px 0 8px;line-height:1.4">
-        Exporte l'intégralité de la base Firestore (<code>users</code>, <code>responses</code>, <code>coach_notes</code>, <code>archives</code>, paramètres et référentiels) en un fichier JSON horodaté prêt pour une migration vers un autre hébergeur.
+        Exporte toutes les données du club (comptes, réponses, notes, archives et réglages) dans un fichier daté, prêt pour un changement d'hébergeur.
       </p>
       <div style="font-size:11px;font-weight:800;color:#9B4B43;background:var(--rose-l);border:1.5px solid var(--rose);border-radius:11px;padding:7px 10px;margin-bottom:10px;line-height:1.35">
         🔒 <b>Confidentialité :</b> ce fichier contient des données personnelles d'adhérents. Stockez-le en lieu sûr et ne le partagez pas publiquement.
@@ -1080,7 +1085,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     </div>
 
     <div class="card" style="padding:14px 16px;margin-top:12px">
-      <b style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sky-d)">☁️ État Firebase Firestore</b>
+      <b style="font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--sky-d)">☁️ État de la synchronisation</b>
       <p id="settings-fb-info" style="font-size:12.5px;color:var(--muted);margin:6px 0 0;line-height:1.45"></p>
     </div>
   </div>
@@ -1124,7 +1129,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   <!-- Bandeau Identité / Âge / Sexe / Catégorie & Poids -->
   <div id="ad-demo-bar" class="demo-bar">
     <div id="ad-demo-pills" class="demo-pills" style="flex:1;min-width:0"></div>
-    <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px;flex-shrink:0" onclick="openAdminProfileInfoModal()">✏️ Infos</button>
+    <button type="button" class="btn btn-ghost btn-sm" style="flex-shrink:0" onclick="openAdminProfileInfoModal()">✏️ Infos</button>
   </div>
 
   <!-- Catégories assignées (Principale + cumulées) -->
@@ -1158,18 +1163,18 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <button type="button" class="btn btn-sand btn-sm" onclick="openImportModal()" title="Importer des réponses dans l'ordre des thèmes et questions">📤 Importer</button>
     </div>
     <div class="row" style="gap:6px;flex-wrap:wrap;margin-top:6px;padding-top:6px;border-top:1px dashed var(--line)">
-      <button id="ad-btn-unk-pdf-global" type="button" class="btn btn-ghost btn-sm" style="flex:1;font-size:11.5px;border-color:var(--lav);color:var(--lav-d)" onclick="exportAdminUnkPdfGlobal()" title="Exporter le PDF de toutes les réponses « Je ne sais pas » du profil">❓ PDF « Je ne sais pas » (0)</button>
-      <button id="ad-btn-unk-copy-global" type="button" class="btn btn-ghost btn-sm" style="font-size:11.5px" onclick="copyAdminUnkGlobal()" title="Copier tous les « Je ne sais pas » pour vos notes d'entretien">📋 Copier NSP</button>
-      <button id="ad-btn-reset-all" type="button" class="btn btn-rose btn-sm" style="font-size:11.5px;padding:6px 10px" onclick="askResetAllAdminQuizzes()" title="Effacer les réponses de tous les quiz tout en conservant le compte">🗑️ Réinitialiser tous les quiz</button>
+      <button id="ad-btn-unk-pdf-global" type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="exportAdminUnkPdfGlobal()" title="Exporter le PDF de toutes les réponses « Je ne sais pas » du profil">❓ PDF « Je ne sais pas » (0)</button>
+      <button id="ad-btn-unk-copy-global" type="button" class="btn btn-ghost btn-sm" onclick="copyAdminUnkGlobal()" title="Copier tous les « Je ne sais pas » pour vos notes d'entretien">📋 Copier NSP</button>
+      <button id="ad-btn-reset-all" type="button" class="btn btn-rose btn-sm" onclick="askResetAllAdminQuizzes()" title="Effacer les réponses de tous les quiz tout en conservant le compte">🗑️ Réinitialiser tous les quiz</button>
     </div>
   </div>
 
   <!-- Sous-onglets Fiche Athlète -->
   <div id="ad-sub-tabs" class="seg seg-4" role="tablist">
-    <button type="button" id="ad-sub-quiz" class="on" onclick="switchAdminAthleteTab('quiz')">📊 Quiz</button>
-    <button type="button" id="ad-sub-comp" onclick="switchAdminAthleteTab('comp')">🏆 Compét. (<span id="ad-comp-count">0</span>)</button>
-    <button type="button" id="ad-sub-judo" onclick="switchAdminAthleteTab('judo')">📂 Docs &amp; Judo</button>
-    <button type="button" id="ad-sub-notes" onclick="switchAdminAthleteTab('notes')">🪑 Chaise</button>
+    <button type="button" id="ad-sub-quiz" class="on" onclick="switchAdminAthleteTab('quiz')">Quiz</button>
+    <button type="button" id="ad-sub-comp" onclick="switchAdminAthleteTab('comp')">Compét. (<span id="ad-comp-count">0</span>)</button>
+    <button type="button" id="ad-sub-judo" onclick="switchAdminAthleteTab('judo')">Docs &amp; Judo</button>
+    <button type="button" id="ad-sub-notes" onclick="switchAdminAthleteTab('notes')">Chaise</button>
   </div>
 
   <!-- Panneau Quiz & Passages -->
@@ -1210,8 +1215,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <button id="ad-unk-filter-btn" type="button" class="filter-btn" onclick="toggleAdminUnkFilter()">❓ Filtrer "Je ne sais pas"</button>
     </div>
     <div class="row" style="gap:6px;flex-wrap:wrap">
-      <button id="ad-btn-unk-pdf-theme" type="button" class="btn btn-ghost btn-sm" style="flex:1;padding:5px 9px;font-size:11px;border-color:var(--lav);color:var(--lav-d)" onclick="exportAdminUnkPdfTheme()">📄 Exporter les « Je ne sais pas » de ce thème (0)</button>
-      <button id="ad-btn-unk-copy-theme" type="button" class="btn btn-ghost btn-sm" style="padding:5px 9px;font-size:11px" onclick="copyAdminUnkTheme()" title="Copier les « Je ne sais pas » de ce thème">📋 Copier</button>
+      <button id="ad-btn-unk-pdf-theme" type="button" class="btn btn-ghost btn-sm" style="flex:1" onclick="exportAdminUnkPdfTheme()">📄 Exporter les « Je ne sais pas » de ce thème (0)</button>
+      <button id="ad-btn-unk-copy-theme" type="button" class="btn btn-ghost btn-sm" onclick="copyAdminUnkTheme()" title="Copier les « Je ne sais pas » de ce thème">📋 Copier</button>
     </div>
 
     <!-- Comparateur d'évolution (visible dès 2 passages avec réponses) -->
@@ -1228,7 +1233,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
           <div id="ad-theme-meta" style="font-size:11px;font-weight:800;color:var(--muted)"></div>
           <div id="ad-theme-desc" style="display:none;font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35;margin-top:3px"></div>
         </div>
-        <button id="ad-btn-reset-theme" type="button" class="btn btn-rose btn-sm" style="padding:5px 9px;font-size:11px;flex-shrink:0" onclick="askResetAdminTheme()" title="Effacer uniquement les réponses de ce thème">🔄 Réinitialiser</button>
+        <button id="ad-btn-reset-theme" type="button" class="btn btn-rose btn-sm" style="flex-shrink:0" onclick="askResetAdminTheme()" title="Effacer uniquement les réponses de ce thème">🔄 Réinitialiser</button>
       </div>
       <div id="ad-counters" class="counters"></div>
       <div id="ad-vakog-chart" style="display:none"></div>
@@ -1244,7 +1249,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <div class="card" style="padding:14px 16px">
       <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px">
         <b style="font-size:13.5px;color:var(--sand-d)">🏆 Résultats compétitions &amp; ressentis</b>
-        <button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11px" onclick="openAdminCompetitionResultAdd()">➕ Ajouter</button>
+        <button type="button" id="ad-btn-comp-add" class="btn btn-main btn-sm" onclick="openAdminCompetitionResultAdd()">➕ Ajouter</button>
       </div>
       <div style="font-size:11.5px;color:var(--muted);margin-bottom:10px;line-height:1.35">
         Visualise les entrées saisies par l&apos;adhérent (compétition, classement et son ressenti) et complète ton <b>ressenti coaching</b> (pastille, repère partageable et notes privées).
@@ -1258,7 +1263,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <div class="card" style="padding:14px 16px;margin-bottom:10px">
       <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:4px">
         <b style="font-size:13.5px;color:var(--lav-d)">📂 Attestations de licence &amp; Identité</b>
-        <button type="button" class="btn btn-sky btn-sm" style="padding:4px 9px;font-size:11px" onclick="exportAdminChairLicensesPdf()">📄 PDF Chaise + Lic.</button>
+        <button type="button" class="btn btn-sky btn-sm" onclick="exportAdminChairLicensesPdf()">📄 PDF Chaise + Lic.</button>
       </div>
       <div style="font-size:11.5px;color:var(--muted);line-height:1.35">
         Licences 2025-2026 et 2026-2027 prévisualisables, importables et téléchargeables. Pièce d'identité en <b>consultation uniquement</b> (exclue de tout export).
@@ -1267,10 +1272,10 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div id="ad-docs-err" class="err-msg" role="alert" style="margin-top:8px"></div>
     </div>
 
-    <div class="card" style="padding:14px 16px">
+    <div id="ad-judo-card" class="card" style="padding:14px 16px">
       <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:8px">
-        <b style="font-size:13.5px;color:var(--sky-d)">🥋 Profil Technique &amp; Palmarès</b>
-        <button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11px" onclick="openJudoProfileModal('admin')">✏️ Modifier</button>
+        <b id="ad-judo-title" style="font-size:13.5px;color:var(--sky-d)">🥋 Profil technique</b>
+        <button type="button" class="btn btn-main btn-sm" onclick="openJudoProfileModal('admin')">✏️ Modifier</button>
       </div>
       <div id="ad-judo-content"></div>
     </div>
@@ -1391,8 +1396,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div id="prof-role-sub" style="font-size:11px;font-weight:800;color:var(--sand-d)">Fiches chaise &amp; Licences</div>
     </div>
     <div class="row" style="gap:6px">
-      <button id="btn-prof-lcvss" type="button" class="btn btn-sand btn-sm" style="padding:6px 9px;font-size:11.5px" onclick="openLcvssModal('prof')" title="Mon badge / attestation LCVSS">🛡️ LCVSS</button>
-      <span id="prof-sync" class="sync-pill">☁️</span>
+      <button id="btn-prof-lcvss" type="button" class="btn btn-sand btn-sm" onclick="openLcvssModal('prof')" title="Mon badge / attestation LCVSS">🛡️ LCVSS</button>
+      <span id="prof-sync" class="sync-pill" style="display:none"></span>
     </div>
   </div>
 
@@ -1412,7 +1417,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div id="pf-name" class="truncate" style="font-weight:900;font-size:16px"></div>
       <div id="pf-profile-badge" style="margin-top:2px"></div>
     </div>
-    <button type="button" class="btn btn-sky btn-sm" style="padding:6px 10px;font-size:11.5px" onclick="exportProfChairLicensesPdf()" title="Exporter le PDF Fiche Chaise + Licences">📄 PDF</button>
+    <button type="button" class="btn btn-sky btn-sm" onclick="exportProfChairLicensesPdf()" title="Exporter le PDF Fiche Chaise + Licences">📄 PDF</button>
   </div>
 
   <div id="pf-demo-pills" class="demo-pills" style="padding:0 2px"></div>
@@ -1438,7 +1443,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div style="font-weight:900;font-size:15.5px">📊 Espace Bureau</div>
       <div id="bureau-role-sub" style="font-size:11px;font-weight:800;color:var(--sky-d)">Statistiques agrégées sans détail</div>
     </div>
-    <span id="bureau-sync" class="sync-pill">☁️</span>
+    <span id="bureau-sync" class="sync-pill" style="display:none"></span>
   </div>
   <div id="bureau-mascot-row" class="row" style="gap:12px;align-items:center">
     <div id="bureau-mascot" class="tanuki-3d-host m-idle" style="width:74px;height:74px;flex-shrink:0;cursor:pointer" onclick="tapMascot('bureau')" title="Toucher le Tanuki"></div>
@@ -1457,7 +1462,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div style="font-weight:900;font-size:15.5px">👪 Espace Parent</div>
       <div id="parent-role-sub" style="font-size:11px;font-weight:800;color:var(--sand-d)">Palmarès factuel (lecture seule)</div>
     </div>
-    <span id="parent-sync" class="sync-pill">☁️</span>
+    <span id="parent-sync" class="sync-pill" style="display:none"></span>
   </div>
   <div id="parent-content" class="scroll" style="display:flex;flex-direction:column;gap:10px"></div>
 </section>
@@ -1627,7 +1632,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   <div class="sheet" onclick="event.stopPropagation()">
     <h3 id="fp-title" style="margin:0 0 6px;font-size:18px;font-weight:900">🔑 Mot de passe oublié ?</h3>
     <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted);line-height:1.45">
-      Renseigne ton adresse e-mail pour recevoir un lien de réinitialisation. Si la réinitialisation automatique n'est pas disponible, contacte <b>Joey</b> pour qu'il te renvoie ton mot de passe.
+      Saisissez votre adresse e-mail pour recevoir un lien de réinitialisation. Si vous ne recevez rien, contactez <b>Joey</b>.
     </p>
     <form onsubmit="submitForgotPwd(event)" autocomplete="off">
       <label class="field-lbl" for="fp-email" style="margin-top:0">Adresse e-mail</label>
@@ -1688,11 +1693,11 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div class="row" style="justify-content:space-between;align-items:center;margin:10px 2px 5px;gap:8px">
         <label class="field-lbl" for="imp-text" style="margin:0">Réponses (Q1 → Q20)</label>
         <div class="row" style="gap:6px">
-          <label class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px;cursor:pointer">
+          <label class="btn btn-ghost btn-sm" style="cursor:pointer">
             📄 Fichier .txt
             <input id="imp-file" type="file" accept=".txt,.md,.csv,text/plain" style="display:none" onchange="handleImportFile(this)">
           </label>
-          <button type="button" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="clearImportText()">Effacer</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="clearImportText()">Effacer</button>
         </div>
       </div>
 
@@ -1771,12 +1776,13 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <div class="row" style="justify-content:space-between;gap:8px;margin-bottom:6px;flex-shrink:0">
       <div style="min-width:0">
         <div id="jp-title" style="font-size:16.5px;font-weight:900">🥋 Mon profil Judo &amp; Palmarès</div>
-        <div style="font-size:12px;font-weight:700;color:var(--muted)">Côté fort, techniques favorites, judoka inspirant et résultats en compétition.</div>
+        <div id="jp-subtitle" style="font-size:12px;font-weight:700;color:var(--muted)">Côté fort, techniques favorites et judoka inspirant.</div>
       </div>
       <button class="x" onclick="closeModal('modal-judo-profile')" aria-label="Fermer">✕</button>
     </div>
 
     <form class="scroll" style="padding:2px" onsubmit="submitJudoProfileModal(event)">
+      <div id="jp-technique">
       <label class="field-lbl" style="margin-top:4px">Côté fort (garde)</label>
       <div class="sex-grid">
         <button type="button" id="jp-side-gauche" class="sex-btn" onclick="pickJudoSide('gauche')">⬅️ Gauche</button>
@@ -1806,6 +1812,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <label class="field-lbl" for="jp-fav">Mon / ma judoka préféré(e)</label>
       <input id="jp-fav" class="input input-left" type="text" maxlength="80" placeholder="Ex : Clarisse Agbegnenou, Teddy Riner, Shohei Ono...">
 
+      </div>
+      <div id="jp-palmares">
       <label class="field-lbl">🏆 Résultats en compétitions</label>
       <div id="jp-results-mascot" style="margin-bottom:6px"></div>
       <div id="jp-results-list"></div>
@@ -1813,7 +1821,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div id="jp-res-editor" class="card" style="padding:10px 12px;margin-top:8px;background:var(--card-2)">
         <div class="row" style="justify-content:space-between;gap:6px;margin-bottom:6px">
           <div id="jp-res-form-title" style="font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.06em;color:var(--sky-d)">➕ Ajouter un résultat</div>
-          <button type="button" id="jp-res-cancel-btn" class="btn btn-ghost btn-sm" style="display:none;padding:3px 8px;font-size:10.5px" onclick="cancelEditJudoResultDraft()">Annuler modif.</button>
+          <button type="button" id="jp-res-cancel-btn" class="btn btn-ghost btn-sm" style="display:none" onclick="cancelEditJudoResultDraft()">Annuler modif.</button>
         </div>
         <input id="jp-res-name" class="input input-left" style="padding:9px 11px;font-size:13.5px" type="text" maxlength="120" placeholder="Nom de la compétition (ex : Championnat des Yvelines)">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px">
@@ -1864,6 +1872,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
         </div>
 
         <button type="button" id="jp-res-save-btn" class="btn btn-sky btn-sm" style="width:100%;margin-top:8px" onclick="addJudoResultDraft()">➕ Ajouter ce résultat</button>
+      </div>
       </div>
 
       <div id="jp-err" class="err-msg" role="alert"></div>
@@ -2042,7 +2051,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div style="margin-top:10px">
         <div class="row" style="justify-content:space-between;gap:6px;flex-wrap:wrap">
           <span class="field-lbl" style="margin:0">📷 Captures d'écran (optionnel · max 3)</span>
-          <button type="button" id="fb-btn-add-shot" class="btn btn-ghost btn-sm" style="padding:4px 9px;font-size:11px" onclick="triggerFeedbackScreenshotPick()">+ Ajouter un screen</button>
+          <button type="button" id="fb-btn-add-shot" class="btn btn-ghost btn-sm" onclick="triggerFeedbackScreenshotPick()">+ Ajouter un screen</button>
         </div>
         <div style="font-size:10.5px;color:var(--muted);font-weight:700;margin-top:2px">Astuce : vous pouvez aussi coller une capture (Ctrl+V) directement ici.</div>
         <input id="fb-shot-input" type="file" accept="image/png,image/jpeg,image/webp,image/*" multiple style="display:none" onchange="handleFeedbackScreenshotsSelected(this)">
@@ -2448,6 +2457,10 @@ function getAthleteProfilesLabel(ath) {
 function hasJudoProfileInList(profileTypes) {
   const list = normalizeProfileTypes(Array.isArray(profileTypes) ? profileTypes[0] : profileTypes, Array.isArray(profileTypes) ? profileTypes : null);
   return list.some(p => p === "judo_comp" || p === "judo_loisir");
+}
+/* Le palmarès se remplit seulement pour les judokas compétiteurs. */
+function hasPalmaresInList(profileTypes) {
+  return normalizeProfileTypes(Array.isArray(profileTypes) ? profileTypes[0] : profileTypes, Array.isArray(profileTypes) ? profileTypes : null).includes("judo_comp");
 }
 function hasSportProfileInList(profileTypes) {
   const list = normalizeProfileTypes(Array.isArray(profileTypes) ? profileTypes[0] : profileTypes, Array.isArray(profileTypes) ? profileTypes : null);
@@ -3147,7 +3160,7 @@ const COACHING_STATUS_BADGE = {
 function renderJudoProfileSummaryHtml(rawJp, fullDetail = false, viewerRole = "adherent") {
   const jp = normalizeJudoProfile(rawJp);
   if (!hasJudoProfileContent(jp)) {
-    return `<div style="color:var(--muted);font-weight:700">Non renseigné — clique sur « Modifier » pour indiquer ton côté dominant, tes techniques, tes immobilisations, ton judoka préféré et tes résultats.</div>`;
+    return `<div style="color:var(--muted);font-weight:700">Aucune information renseignée pour le moment.</div>`;
   }
   const st = jp.strongTechs.filter(Boolean);
   const wt = jp.weakTechs.filter(Boolean);
@@ -3968,12 +3981,14 @@ function copyText(txt, okMsg, fallbackMsg = "Copie impossible sur cet appareil."
   if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok).catch(fb);
   else fb();
 }
+/* L'état n'est affiché qu'en cas de problème : hors ligne ou mode local. */
 function setSyncBadges(mode, text) {
   ["portal-sync", "welcome-sync", "admin-sync", "prof-sync"].forEach(id => {
     const el = $(id);
     if (!el) return;
     el.className = "sync-pill " + (mode === "live" ? "live" : mode === "local" ? "local" : "");
     el.textContent = text;
+    el.style.display = mode === "local" ? "" : "none";
   });
 }
 function showErr(id, msg) {
@@ -4386,7 +4401,7 @@ function sleepPortalMascot() {
   }
   const txt = $("portal-mascot-txt");
   if (txt) {
-    txt.textContent = "« Chut… le Tanuki dort sur le tatami. Clique pour te connecter et le réveiller ! »";
+    txt.textContent = "« Chut… le Tanuki dort sur le tatami. Connectez-vous pour le réveiller ! »";
   }
 }
 function triggerPortalMascotWake() {
@@ -4946,7 +4961,9 @@ function renderWelcome() {
     $("welcome-docs-card").style.display = isVieGen ? "none" : "block";
   }
   if ($("welcome-judo-card")) {
-    const hideJudo = isAsso || isFitness || isVieGen;
+    const types = normalizeProfileTypes(state.profileType, state.profileTypes);
+    const hideJudo = !hasJudoProfileInList(types);
+    $("welcome-judo-title").textContent = hasPalmaresInList(types) ? "🥋 Mon profil Judo & Palmarès" : "🥋 Mon profil Judo";
     $("welcome-judo-card").style.display = hideJudo ? "none" : "block";
     if (!hideJudo && $("welcome-judo-summary")) {
       $("welcome-judo-summary").innerHTML = renderJudoProfileSummaryHtml(state.judoProfile, true, "adherent");
@@ -5071,8 +5088,8 @@ function renderJudoResultsDraft() {
         </div>
         <div class="row" style="gap:4px;flex-shrink:0">
           ${r.rank ? `<span class="res-rank">🏆 ${esc(r.rank)}</span>` : ""}
-          ${canEditAny ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11px" onclick="editJudoResultDraft(${idx})" title="Modifier">✏️</button>` : ""}
-          ${canDelete ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:3px 7px;font-size:11px" onclick="removeJudoResultDraft(${idx})" aria-label="Supprimer">✕</button>` : ""}
+          ${canEditAny ? `<button type="button" class="btn btn-ghost btn-sm" onclick="editJudoResultDraft(${idx})" title="Modifier">✏️</button>` : ""}
+          ${canDelete ? `<button type="button" class="btn btn-ghost btn-sm" onclick="removeJudoResultDraft(${idx})" aria-label="Supprimer">✕</button>` : ""}
         </div>
       </div>
       ${compFeelHtml}${coachHtml}
@@ -5165,9 +5182,22 @@ function openJudoProfileModal(mode = "athlete") {
   const ath = isAdmin ? adminAthletes[adminCurrentAthleteId] : null;
   if (isAdmin && !ath) return;
   const jp = normalizeJudoProfile(isAdmin ? ath.judoProfile : state.judoProfile);
-  $("jp-title").textContent = isAdmin ? `🥋 Profil Judo — ${ath.prenom}` : "🥋 Mon profil Judo & Palmarès";
   judoProfileDraftSide = jp.strongSide;
   judoProfileDraftResults = jp.results.map(r => ({ ...r }));
+  const types = isAdmin ? normalizeProfileTypes(ath.profileType, ath.profileTypes) : normalizeProfileTypes(state.profileType, state.profileTypes);
+  // Un résultat déjà saisi reste modifiable par le coach, même si la catégorie a changé depuis.
+  const showPalmares = hasPalmaresInList(types) || (isAdmin && jp.results.length > 0);
+  const showTechnique = hasJudoProfileInList(types);
+  $("jp-technique").style.display = showTechnique ? "" : "none";
+  $("jp-palmares").style.display = showPalmares ? "" : "none";
+  $("jp-title").textContent = isAdmin
+    ? `${showTechnique ? "🥋 Profil Judo" : "🏆 Palmarès"} : ${ath.prenom}`
+    : showPalmares ? "🥋 Mon profil Judo & Palmarès" : "🥋 Mon profil Judo";
+  $("jp-subtitle").textContent = !showTechnique
+    ? "Résultats déjà enregistrés en compétition."
+    : showPalmares
+      ? "Côté fort, techniques favorites, judoka inspirant et résultats en compétition."
+      : "Côté fort, techniques favorites et judoka inspirant.";
   renderJudoSideButtons();
   $("jp-st-1").value = jp.strongTechs[0] || "";
   $("jp-st-2").value = jp.strongTechs[1] || "";
@@ -5238,7 +5268,7 @@ async function submitJudoProfileModal(e) {
     });
     if ($("screen-welcome").classList.contains("on")) renderWelcome();
     closeModal("modal-judo-profile");
-    toast("🥋 Ton profil Judo & palmarès est enregistré !");
+    toast("🥋 Ton profil Judo est enregistré !");
     if (firestoreAvailable && db && fsApi && state.id) {
       withTimeout(
         fsApi.setDoc(fsApi.doc(db, "athletes", state.id), { judoProfile: jp }, { merge: true }),
@@ -5576,11 +5606,27 @@ async function loginUnified(e) {
   await performUnifiedLogin(rawIdent, rawCode);
 }
 
+/* Échecs de connexion par e-mail. Un code inconnu ne s'affiche jamais à l'écran. */
+let emailLoginFailures = 0;
+function emailLoginErrorText(code) {
+  if (/invalid-credential|wrong-password|user-not-found|invalid-login/i.test(code)) {
+    emailLoginFailures++;
+    return "Votre adresse e-mail ou votre mot de passe est erroné. Veuillez recommencer."
+      + (emailLoginFailures > 1 ? "\n\nAttention : après plusieurs tentatives, votre accès peut être bloqué momentanément." : "");
+  }
+  if (code.includes("too-many-requests")) return "Votre accès est bloqué momentanément après plusieurs tentatives. Veuillez patienter quelques minutes, puis recommencer.";
+  if (code.includes("invalid-email")) return "Votre adresse e-mail n'est pas valide. Veuillez la vérifier.";
+  if (code.includes("user-disabled")) return "Votre compte est désactivé. Veuillez contacter votre club.";
+  if (code.includes("network-request-failed")) return "Vous n'êtes pas connecté à internet. Veuillez vérifier votre connexion, puis recommencer.";
+  if (/operation-not-allowed|AUTH_UNAVAILABLE/.test(code)) return "La connexion par e-mail n'est pas disponible. Veuillez utiliser votre prénom et votre code d'accès.";
+  return "La connexion est impossible pour le moment. Veuillez réessayer dans quelques minutes.";
+}
+
 async function performUnifiedLogin(rawIdentifier, rawCode) {
   showErr("login-unified-err", "");
   const trimmedCode = String(rawCode || "").trim();
   if (!trimmedCode) {
-    showErr("login-unified-err", "Saisis ton code d'accès.");
+    showErr("login-unified-err", "Veuillez saisir votre code d'accès ou votre mot de passe.");
     return;
   }
   const athleteId = normalizeId(rawIdentifier);
@@ -5605,6 +5651,7 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
     // 1. Si un identifiant est saisi : e-mail Firebase Auth OU compte nominatif par prénom + code
     let matchedUserDoc = null;
     let userCodeMismatch = false;
+    let lookupFailed = false;
     const trimmedIdent = String(rawIdentifier || "").trim();
     const isEmailLogin = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedIdent);
 
@@ -5643,22 +5690,16 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
           if (matchedByUid) {
             matchedUserDoc = matchedByUid;
           } else {
-            showErr("login-unified-err", "Aucune fiche Membre n'est liée à ce compte. Connecte-toi avec ton prénom et ton code d'accès pour finaliser la liaison, ou contacte Joey.");
+            showErr("login-unified-err", "Aucune fiche membre n'est liée à ce compte. Veuillez vous connecter avec votre prénom et votre code d'accès, ou contacter Joey.");
             return;
           }
         } else {
-          showErr("login-unified-err", "Connexion au serveur requise pour te connecter par e-mail.");
+          showErr("login-unified-err", "La connexion par e-mail demande un accès à internet. Veuillez vérifier votre connexion, puis recommencer.");
           return;
         }
       } catch (emailErr) {
         const eCode = String(emailErr?.code || emailErr?.message || "");
-        if (eCode.includes("invalid-credential") || eCode.includes("wrong-password") || eCode.includes("user-not-found")) {
-          showErr("login-unified-err", "Adresse e-mail ou mot de passe incorrect. Utilise « Mot de passe oublié ? » ou contacte Joey.");
-        } else if (eCode.includes("operation-not-allowed") || eCode.includes("AUTH_UNAVAILABLE")) {
-          showErr("login-unified-err", "La connexion par e-mail n'est pas encore activée. Utilise ton prénom et ton code d'accès.");
-        } else {
-          showErr("login-unified-err", "Connexion par e-mail impossible pour le moment. Réessaie ou contacte Joey.");
-        }
+        showErr("login-unified-err", emailLoginErrorText(eCode));
         return;
       }
     } else if (athleteId) {
@@ -5676,7 +5717,7 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
               userCodeMismatch = true;
             }
           }
-        } catch (_) {}
+        } catch (_) { lookupFailed = true; }
       }
       if (!matchedUserDoc && !userCodeMismatch && hasValidLocal) {
         matchedUserDoc = { id: athleteId, data: localRec, fromCloud: false };
@@ -5820,13 +5861,15 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
       return;
     }
 
-    if (userCodeMismatch) {
-      showErr("login-unified-err", "Code d'accès incorrect pour ce profil.");
-    } else if (athleteId) {
-      showErr("login-unified-err", "Aucun accès trouvé pour cet identifiant / code.");
-    } else {
-      showErr("login-unified-err", "Code d'accès invalide (ou saisis ton prénom pour un compte personnel).");
-    }
+    // Le message est le même si le prénom est inconnu : il ne révèle pas qui est inscrit.
+    showErr("login-unified-err", (!firestoreAvailable || lookupFailed)
+      ? "La connexion au serveur est impossible. Veuillez vérifier votre connexion internet, puis recommencer."
+      : athleteId
+        ? "Votre prénom ou votre code d'accès est erroné. Veuillez recommencer."
+        : "Votre code d'accès est erroné. Veuillez recommencer, ou saisir aussi votre prénom.");
+  } catch (err) {
+    console.warn("Connexion :", err);
+    showErr("login-unified-err", "La connexion est impossible pour le moment. Veuillez réessayer dans quelques minutes.");
   } finally {
     if (btn) {
       btn.disabled = false;
@@ -6353,10 +6396,10 @@ async function savePermissionsMatrix() {
     if (firestoreAvailable && db && fsApi) {
       await withTimeout(fsApi.setDoc(fsApi.doc(db, "config", "permissions"), { matrix: currentPermissionsMatrix, updatedAt: nowISO() }, { merge: true }), FIRESTORE_TIMEOUT_MS);
       toast("👑 Matrice des autorisations enregistrée et synchronisée !");
-    } else toast("⚠️ Matrice enregistrée en local (Firestore hors ligne).");
+    } else toast("⚠️ Matrice enregistrée sur cet appareil seulement : le serveur ne répond pas.");
     renderPermissionsMatrixAdmin();
   } catch (err) {
-    showErr("sa-permissions-err", "Erreur lors de la sauvegarde : " + (err?.message || err));
+    showErr("sa-permissions-err", readableError(err, "Les autorisations n'ont pas pu être enregistrées."));
   }
 }
 
@@ -6378,7 +6421,7 @@ async function updateProfCode(e) {
       );
       toast("👨‍🏫 Code Professeur mis à jour et synchronisé !");
     } else {
-      toast("⚠️ Code Professeur mis à jour en local (Firestore hors ligne).");
+      toast("⚠️ Code Professeur mis à jour sur cet appareil seulement : le serveur ne répond pas.");
     }
   } catch (err) {
     console.warn("Update profCode error:", err);
@@ -6804,9 +6847,9 @@ function updateSettingsInfo() {
   const el = $("settings-fb-info");
   if (!el) return;
   const live = !!adminUnsubscribe && !firestoreErrorMsg;
-  el.innerHTML = live
-    ? `Connecté au projet <b>${esc(firebaseConfig.projectId)}</b>.<br>Synchronisation temps réel active (<code>onSnapshot</code> sur <code>athletes</code> et <code>config/admin</code>).`
-    : `Projet configuré : <b>${esc(firebaseConfig.projectId)}</b>.<br>Fonctionnement en secours <code>localStorage</code>.${firestoreErrorMsg ? "<br><span style='color:#9B4B43'>" + esc(firestoreErrorMsg) + "</span>" : ""}`;
+  el.textContent = live
+    ? "Les données sont synchronisées en temps réel."
+    : "Le serveur ne répond pas. L'application travaille avec les données de cet appareil.";
 }
 
 /* ---------- Admin : Création / Copie / Suppression d'athlètes ---------- */
@@ -6896,13 +6939,13 @@ async function createAthlete(e) {
       await withTimeout(fsApi.setDoc(fsApi.doc(db, "athletes", id), newDoc), FIRESTORE_TIMEOUT_MS);
       toast(`✅ Accès créé et synchronisé pour ${prenom} !`);
     } else {
-      toast(`⚠️ Accès créé en local pour ${prenom} (Firestore hors ligne).`);
+      toast(`⚠️ Accès créé sur cet appareil seulement pour ${prenom} : le serveur ne répond pas.`);
     }
   } catch (err) {
     console.error("Create athlete error:", err);
     firestoreErrorMsg = err?.message || "Firestore inaccessible";
     setSyncBadges("local", "🟠 Mode local");
-    toast("⚠️ Créé en local (Firestore inaccessible ou lent).");
+    toast("⚠️ Créé sur cet appareil seulement : le serveur ne répond pas.");
   } finally {
     btn.disabled = false;
     btn.textContent = "✓ Créer l'accès athlète";
@@ -7297,7 +7340,7 @@ async function executeAdminProfileMerge() {
     toast(`✅ Profils fusionnés dans ${formatFullName(mergedRecord)} !`);
   } catch (err) {
     console.error("Merge error:", err);
-    showErr("merge-err", err?.message || "Erreur lors de la fusion.");
+    showErr("merge-err", readableError(err, "Les deux profils n'ont pas pu être fusionnés."));
   } finally {
     btn.disabled = false;
     btn.textContent = "🔀 Fusionner dans A";
@@ -7326,11 +7369,11 @@ async function updateAdminCode(e) {
       await withTimeout(fsApi.setDoc(fsApi.doc(db, "config", "admin"), { code: newC, updatedAt: nowISO() }, { merge: true }), FIRESTORE_TIMEOUT_MS);
       toast("🔐 Code administrateur mis à jour !");
     } else {
-      toast("⚠️ Code mis à jour en local (Firestore hors ligne).");
+      toast("⚠️ Code mis à jour sur cet appareil seulement : le serveur ne répond pas.");
     }
   } catch (err) {
     console.error("Update admin code error:", err);
-    toast("⚠️ Code mis à jour en local (Firestore inaccessible).");
+    toast("⚠️ Code mis à jour sur cet appareil seulement : le serveur ne répond pas.");
   }
 }
 
@@ -7730,7 +7773,7 @@ function renderAdminResultCardHtml(ath, r, idx, showAthleteLink = false) {
     <div class="row" style="justify-content:space-between;gap:8px;align-items:flex-start">
       <div style="min-width:0;flex:1">
         ${showAthleteLink ? `<div class="row" style="gap:6px;flex-wrap:wrap;margin-bottom:4px">
-          <button type="button" class="btn btn-ghost btn-sm" style="padding:2px 8px;font-size:12px;font-weight:900" onclick="openAdminAthleteCompTab('${esc(ath.id)}')">👤 ${esc(formatFullName(ath))}</button>
+          <button type="button" class="btn btn-ghost btn-sm" onclick="openAdminAthleteCompTab('${esc(ath.id)}')">👤 ${esc(formatFullName(ath))}</button>
           <span class="demo-pill">${srcLabel}</span>
         </div>` : `<div style="margin-bottom:4px"><span class="demo-pill">${srcLabel}</span></div>`}
         <div style="font-weight:900;font-size:14.5px">${esc(r.name || "Compétition")}${medalTxt}</div>
@@ -7743,7 +7786,7 @@ function renderAdminResultCardHtml(ath, r, idx, showAthleteLink = false) {
     ${compFeelHtml}
     ${coachHtml}
     ${canEditAny ? `<div class="row" style="justify-content:flex-end;margin-top:8px">
-      <button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11.5px" onclick="openAdminCompetitionResultEdit('${esc(ath.id)}', ${idx})">✏️ Éditer / Ressenti coaching</button>
+      <button type="button" class="btn btn-main btn-sm" onclick="openAdminCompetitionResultEdit('${esc(ath.id)}', ${idx})">✏️ Éditer / Ressenti coaching</button>
     </div>` : ""}
   </div>`;
 }
@@ -8052,7 +8095,17 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   const onlyVieGen = athTypes.length === 1 && athTypes[0] === "vie_generale";
   if ($("ad-btn-fitness-report")) $("ad-btn-fitness-report").style.display = athTypes.includes("fitness_wellbeing") ? "inline-flex" : "none";
   if ($("ad-sub-tabs")) $("ad-sub-tabs").style.display = onlyVieGen ? "none" : "";
-  if ($("ad-sub-comp")) $("ad-sub-comp").style.display = onlyVieGen ? "none" : "";
+  const hasJudo = hasJudoProfileInList(athTypes);
+  const hasPalmares = hasPalmaresInList(athTypes);
+  // Des résultats déjà saisis restent consultables, même si le membre n'est plus compétiteur.
+  const showComp = hasPalmares || normalizeJudoProfile(ath.judoProfile).results.length > 0;
+  $("ad-sub-comp").style.display = showComp ? "" : "none";
+  $("ad-btn-comp-add").style.display = hasPalmares ? "" : "none";
+  $("ad-judo-card").style.display = hasJudo ? "" : "none";
+  $("ad-judo-title").textContent = hasPalmares ? "🥋 Profil technique & Palmarès" : "🥋 Profil technique";
+  $("ad-sub-judo").textContent = hasJudo ? "Docs & Judo" : "Docs";
+  $("ad-sub-tabs").className = `seg seg-${showComp ? 4 : 3}`;
+  if (!showComp && adminAthleteSubTab === "comp") switchAdminAthleteTab("quiz");
   if ($("ad-sub-judo")) $("ad-sub-judo").style.display = onlyVieGen ? "none" : "";
   if ($("ad-sub-notes")) $("ad-sub-notes").style.display = onlyVieGen ? "none" : "";
   if (onlyVieGen && adminAthleteSubTab !== "quiz") switchAdminAthleteTab("quiz");
@@ -8113,12 +8166,12 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   const p2Done = !!(themeObj.passes[1] && themeObj.passes[1].answers.filter(Boolean).length === 20);
   let unlockBtns = "";
   if (unlocked === 1) {
-    unlockBtns += `<button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11px" onclick="setAthleteThemeUnlock(2)">🔓 ${evolutive ? "Débloquer le passage 2" : "Débloquer P2 (exceptionnel)"}</button>`;
+    unlockBtns += `<button type="button" class="btn btn-main btn-sm" onclick="setAthleteThemeUnlock(2)">🔓 ${evolutive ? "Débloquer le passage 2" : "Débloquer P2 (exceptionnel)"}</button>`;
   } else if (unlocked === 2 && evolutive) {
     if (p2Done) {
-      unlockBtns += `<button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11px" onclick="setAthleteThemeUnlock(3)">🔓 Débloquer le passage 3</button>`;
+      unlockBtns += `<button type="button" class="btn btn-main btn-sm" onclick="setAthleteThemeUnlock(3)">🔓 Débloquer le passage 3</button>`;
     } else {
-      unlockBtns += `<button type="button" class="btn btn-ghost btn-sm" style="padding:5px 10px;font-size:11px" onclick="setAthleteThemeUnlock(3)" title="Passage 2 pas encore terminé — cliquer pour forcer le déblocage P3">🔓 Débloquer P3 (P2 en cours)</button>`;
+      unlockBtns += `<button type="button" class="btn btn-ghost btn-sm" onclick="setAthleteThemeUnlock(3)" title="Passage 2 pas encore terminé — cliquer pour forcer le déblocage P3">🔓 Débloquer P3 (P2 en cours)</button>`;
     }
   } else if (unlocked >= maxAllowed) {
     unlockBtns += `<span class="pass-badge">✓ Max débloqué (${unlocked}/${maxAllowed})</span>`;
@@ -8126,7 +8179,7 @@ function renderAdminAthleteDetail(refreshNotes = false) {
   const highestAnsweredPass = themeObj.passes.reduce((mx, p) => p.answers.some(Boolean) ? Math.max(mx, p.pass) : mx, 1);
   if (unlocked > highestAnsweredPass) {
     const targetLock = Math.max(highestAnsweredPass, unlocked - 1);
-    unlockBtns += `<button type="button" class="btn btn-ghost btn-sm" style="padding:5px 8px;font-size:11px" onclick="setAthleteThemeUnlock(${targetLock})" title="Reverrouiller au passage ${targetLock}">🔒</button>`;
+    unlockBtns += `<button type="button" class="btn btn-ghost btn-sm" onclick="setAthleteThemeUnlock(${targetLock})" title="Reverrouiller au passage ${targetLock}">🔒</button>`;
   }
 
   $("ad-unlock-bar").innerHTML = `
@@ -8610,11 +8663,11 @@ async function saveCoachNotes(e) {
       );
       toast(`🔒 Consignes chaise & notes de ${ath.prenom} enregistrées !`);
     } else {
-      toast(`⚠️ Enregistré en local (Firestore hors ligne).`);
+      toast(`⚠️ Enregistré sur cet appareil seulement : le serveur ne répond pas.`);
     }
   } catch (err) {
     console.warn("Save coachNotes error:", err);
-    toast("⚠️ Enregistré en local (Firestore inaccessible).");
+    toast("⚠️ Enregistré sur cet appareil seulement : le serveur ne répond pas.");
   } finally {
     btn.disabled = false;
     btn.textContent = "💾 Enregistrer Consignes Chaise";
@@ -9711,11 +9764,11 @@ async function applyImportedAnswers() {
       );
       toast(`✅ ${nbRep} réponses (${nbTh} thème${nbTh > 1 ? "s" : ""} · Passage ${targetPass}) importées pour ${ath.prenom} !`);
     } else {
-      toast(`⚠️ ${nbRep} réponses importées en local pour ${ath.prenom} (Firestore hors ligne).`);
+      toast(`⚠️ ${nbRep} réponses importées sur cet appareil seulement pour ${ath.prenom} : le serveur ne répond pas.`);
     }
   } catch (err) {
     console.warn("Firestore import sync error:", err);
-    toast(`⚠️ ${nbRep} réponses enregistrées en local (Firestore lent ou hors ligne).`);
+    toast(`⚠️ ${nbRep} réponses enregistrées sur cet appareil seulement : le serveur ne répond pas.`);
   }
 }
 
@@ -9729,11 +9782,11 @@ function renderHub() {
   const eff = resolveEffectiveThemesForProfiles(assignedProfiles, completedThemeIds);
   const quizById = new Map(QUIZZES.map(q => [q.id, q]));
   const entryByThemeId = new Map(eff.themes.map(e => [e.themeId, e]));
-  const hasSport = hasSportProfileInList(assignedProfiles);
+  const hasSport = hasPalmaresInList(assignedProfiles);
   const onlyVieGen = assignedProfiles.length === 1 && assignedProfiles[0] === "vie_generale";
 
   if ($("hub-profile-icon")) $("hub-profile-icon").textContent = primaryProf.icon;
-  if ($("hub-btn-judo")) $("hub-btn-judo").style.display = hasSport ? "inline-flex" : "none";
+  if ($("hub-btn-judo")) $("hub-btn-judo").style.display = hasJudoProfileInList(normalizeProfileTypes(state.profileType, state.profileTypes)) ? "inline-flex" : "none";
   if ($("hub-btn-info")) $("hub-btn-info").title = onlyVieGen ? "Mes informations (prénom, naissance, sexe)" : "Mes informations (âge, sexe, poids)";
   if ($("hub-btn-strip")) $("hub-btn-strip").style.display = (!onlyVieGen && hasAllThreeDocs(state.documentsMeta)) ? "inline-flex" : "none";
 
@@ -9883,7 +9936,7 @@ function renderHub() {
             <span>Passage P${activePNum} · ${activeCnt}/20 réponses</span>
             ${completedCount >= 1 ? `<span style="color:var(--sage-d)">✓</span>` : ""}
           </div>
-          <div class="row" style="gap:6px;flex-wrap:wrap">${act.replace(/class="btn btn-main btn-sm"/g, 'class="btn btn-main btn-sm" style="width:100%;text-transform:none;letter-spacing:0"').replace(/class="btn btn-ghost btn-sm"/g, 'class="btn btn-ghost btn-sm" style="flex:1;text-transform:none;letter-spacing:0"')}</div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">${act.replace(/class="btn btn-main btn-sm"/g, 'class="btn btn-main btn-sm" style="width:100%"').replace(/class="btn btn-ghost btn-sm"/g, 'class="btn btn-ghost btn-sm" style="flex:1"')}</div>
         </div>
       </div>`;
     }).join("");
@@ -10356,35 +10409,29 @@ async function loadPdfLib() {
   return pdfLibPromise;
 }
 
-function formatFirebaseDocError(err, ctx = {}) {
+/* Erreur dont le texte est écrit pour l'utilisateur : elle s'affiche telle quelle. */
+class AppError extends Error {}
+/* Texte à afficher après un échec : `action` dit ce qui n'a pas marché, la suite dit quoi faire.
+   Le détail technique reste dans la console du navigateur. */
+function readableError(err, action) {
+  if (err instanceof AppError) return err.message;
+  console.warn(action, err);
   const code = String(err?.code || "").toLowerCase();
-  const rawMsg = String(err?.message || err || "Erreur inconnue");
-  const pathInfo = ctx.path ? ` (chemin : ${ctx.path})` : "";
-  const authLabel = firebaseAuthState === "authenticated"
-    ? `Firebase Auth : connecté (${firebaseAuthUid.slice(0, 6)}…)`
-    : firebaseAuthState === "anonymous-disabled"
-      ? "Firebase Auth : anonyme non activé en console"
-      : "Firebase Auth : non initialisé";
-  const sessionLabel = ctx.scope === "admin"
-    ? "Session : Administrateur"
-    : (state.id && state.code ? `Session : Adhérent (${state.id})` : "Session : non connecté");
-
-  if (code.startsWith("storage/")) {
-    return `[Firebase Storage — ${code}] Refus ou erreur de stockage${pathInfo}. (${sessionLabel} · ${authLabel})`;
+  const raw = String(err?.message || err || "").toLowerCase();
+  if (/permission-denied|unauthorized/.test(code) || raw.includes("insufficient permissions")) {
+    return `${action} Ton accès ne permet pas cette action. Reconnecte-toi. Si le problème continue, contacte un responsable du club.`;
   }
-  if (code.startsWith("auth/") || ctx.source === "auth") {
-    return `[Authentification / Session] ${rawMsg} (${sessionLabel} · ${authLabel})`;
+  if (/unauthenticated|session-missing|token-expired|requires-recent-login/.test(code)) {
+    return `${action} Ta session a expiré. Reconnecte-toi, puis réessaie.`;
   }
-  if (code === "permission-denied" || rawMsg.toLowerCase().includes("missing or insufficient permissions")) {
-    return `[Cloud Firestore — permission-denied] Écriture/lecture refusée${pathInfo}. La synchro profil fonctionne sur athletes/{id}, mais les règles Firestore n'autorisent pas encore la sous-collection documents/chunks ou exigent une session valide. Publiez firestore.rules dans Firebase Console → Firestore Database → Règles. (${sessionLabel} · ${authLabel})`;
+  if (/unavailable|deadline-exceeded|network/.test(code) || /délai|network|failed to fetch|offline/.test(raw)) {
+    return `${action} Vérifie ta connexion internet, puis réessaie.`;
   }
-  if (code === "unavailable" || rawMsg.toLowerCase().includes("délai") || rawMsg.toLowerCase().includes("network")) {
-    return `[Cloud Firestore — Réseau] Connexion instable ou hors ligne${pathInfo}. Réessayez avec une connexion active.`;
+  if (raw.includes("exceeds the maximum allowed size")) {
+    return `${action} Le fichier est trop lourd. La limite est de 8 Mo.`;
   }
-  if (code === "invalid-argument" || rawMsg.toLowerCase().includes("exceeds the maximum allowed size")) {
-    return `[Cloud Firestore — Taille] Le document dépasse la limite autorisée${pathInfo}. Compressez le fichier (max 8 Mo).`;
-  }
-  return `[Cloud Firestore${code ? " — " + code : ""}] ${rawMsg}${pathInfo} (${sessionLabel} · ${authLabel})`;
+  if (code.includes("not-found")) return `${action} L'élément demandé n'existe plus.`;
+  return `${action} Réessaie dans quelques minutes.`;
 }
 
 async function uploadAthleteDocument(athleteId, docKey, file, opts = {}) {
@@ -10396,12 +10443,10 @@ async function uploadAthleteDocument(athleteId, docKey, file, opts = {}) {
     ? String(adminCurrentCode || "").trim()
     : normalizeCode(state.code);
   if (!accessCode) {
-    const authErr = new Error("Session expirée ou code d'accès manquant : reconnecte-toi puis réessaie.");
-    authErr.code = "auth/session-missing";
-    throw new Error(formatFirebaseDocError(authErr, { scope, source: "auth", path: `athletes/${athleteId}/documents/${docKey}` }));
+    throw new AppError("Ta session a expiré. Reconnecte-toi, puis réessaie.");
   }
   if (scope === "admin" && docKey === "identity") {
-    throw new Error("[Confidentialité] La pièce d'identité ne peut être importée que par l'adhérent depuis son espace.");
+    throw new AppError("La pièce d'identité ne peut être importée que par l'adhérent depuis son espace.");
   }
 
   const mime = (file.type || "").toLowerCase().trim();
@@ -10409,19 +10454,19 @@ async function uploadAthleteDocument(athleteId, docKey, file, opts = {}) {
   const isPdf = mime === "application/pdf" || ext === "pdf";
   const isImg = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(mime) || ["png", "jpg", "jpeg", "webp"].includes(ext);
   if (!isPdf && !isImg) {
-    throw new Error("Format non supporté : choisis un fichier .pdf, .jpg, .jpeg, .png ou .webp.");
+    throw new AppError("Format non supporté : choisis un fichier .pdf, .jpg, .jpeg, .png ou .webp.");
   }
   if (file.size <= 0) {
-    throw new Error("Fichier vide : choisis un document valide.");
+    throw new AppError("Fichier vide : choisis un document valide.");
   }
   if (file.size > DOC_MAX_FILE_BYTES) {
-    throw new Error("Fichier trop volumineux (max 8 Mo). Compresse le document avant l'envoi.");
+    throw new AppError("Fichier trop volumineux (max 8 Mo). Compresse le document avant l'envoi.");
   }
   if (!firestoreAvailable) {
     await withTimeout(loadFirebase(), 4000).catch(() => {});
   }
   if (!firestoreAvailable || !db || !fsApi) {
-    throw new Error("[Cloud Firestore] Connexion Firestore requise pour enregistrer ce document (mode hors ligne actif).");
+    throw new AppError("Le serveur ne répond pas. Vérifie ta connexion internet, puis réessaie.");
   }
 
   const ab = await file.arrayBuffer();
@@ -10460,12 +10505,12 @@ async function uploadAthleteDocument(athleteId, docKey, file, opts = {}) {
         const chunkPath = `${docPath}/chunks/${i}`;
         const cRef = fsApi.doc(db, "athletes", athleteId, "documents", docKey, "chunks", String(i));
         return withTimeout(fsApi.setDoc(cRef, { index: i, ...authPayload, dataBase64: chunkB64 }), 15000)
-          .catch(chunkErr => { throw new Error(formatFirebaseDocError(chunkErr, { scope, path: chunkPath })); });
+          .catch(chunkErr => { throw new AppError(readableError(chunkErr, "Le document n'a pas pu être envoyé.")); });
       }));
     }
   } catch (writeErr) {
-    if (String(writeErr?.message || "").startsWith("[")) throw writeErr;
-    throw new Error(formatFirebaseDocError(writeErr, { scope, path: docPath }));
+    if (writeErr instanceof AppError) throw writeErr;
+    throw new AppError(readableError(writeErr, "Le document n'a pas pu être envoyé."));
   }
 
   try {
@@ -10474,7 +10519,7 @@ async function uploadAthleteDocument(athleteId, docKey, file, opts = {}) {
       10000
     );
   } catch (metaErr) {
-    throw new Error(formatFirebaseDocError(metaErr, { scope, path: `athletes/${athleteId} (documentsMeta)` }));
+    throw new AppError(readableError(metaErr, "Le document n'a pas pu être envoyé."));
   }
   if (docKey !== "identity") {
     licenseDocCache.set(`${athleteId}::${docKey}`, { bytes, mimeType: finalMime, fileName: meta.fileName, size: meta.size, uploadedAt: meta.uploadedAt });
@@ -10499,7 +10544,7 @@ async function fetchAthleteDocument(athleteId, docKey) {
     await withTimeout(loadFirebase(), 4000).catch(() => {});
   }
   if (!firestoreAvailable || !db || !fsApi) {
-    throw new Error("[Cloud Firestore] Connexion Firestore requise pour lire ce document.");
+    throw new AppError("Le serveur ne répond pas. Vérifie ta connexion internet, puis réessaie.");
   }
   const docPath = `athletes/${athleteId}/documents/${docKey}`;
   const docRef = fsApi.doc(db, "athletes", athleteId, "documents", docKey);
@@ -10507,7 +10552,7 @@ async function fetchAthleteDocument(athleteId, docKey) {
   try {
     snap = await withTimeout(fsApi.getDoc(docRef), 15000);
   } catch (readErr) {
-    throw new Error(formatFirebaseDocError(readErr, { scope: adminCurrentAthleteId ? "admin" : "athlete", path: docPath }));
+    throw new AppError(readableError(readErr, "Le document n'a pas pu être chargé."));
   }
   if (!snap.exists()) return null;
   const d = snap.data() || {};
@@ -10519,10 +10564,10 @@ async function fetchAthleteDocument(athleteId, docKey) {
         fsApi.getDoc(fsApi.doc(db, "athletes", athleteId, "documents", docKey, "chunks", String(i))),
         15000
       ).then(cSnap => {
-        if (!cSnap.exists()) throw new Error("Document incomplet dans le stockage.");
+        if (!cSnap.exists()) throw new AppError("Le document est incomplet. Importe-le de nouveau.");
         return cSnap.data()?.dataBase64 || "";
       }).catch(cErr => {
-        throw new Error(formatFirebaseDocError(cErr, { scope: adminCurrentAthleteId ? "admin" : "athlete", path: chunkPath }));
+        throw new AppError(readableError(cErr, "Le document n'a pas pu être chargé."));
       });
     }));
     fullB64 = parts.join("");
@@ -10554,11 +10599,11 @@ function renderUserDocsSection() {
       ? `<span style="color:var(--sage-d)">✓ ${esc(m.fileName)} (${formatBytesShort(m.size)})</span>`
       : `<span style="color:var(--muted)">Non importé</span>`;
     const actions = m
-      ? `<button type="button" class="btn btn-sky btn-sm" style="padding:5px 9px;font-size:11px" onclick="openDocPreviewModal('athlete','${k}')">👁️ Voir</button>
-         ${!def.isIdentity ? `<button type="button" class="btn btn-ghost btn-sm" style="padding:5px 8px;font-size:11px" onclick="downloadAthleteDoc('athlete','${k}')" title="Télécharger">⬇️</button>` : ""}
-         <button type="button" class="btn btn-ghost btn-sm" style="padding:5px 8px;font-size:11px" onclick="triggerDocUpload('athlete','${k}')" title="Remplacer">⬆️</button>
-         <button type="button" class="btn btn-rose btn-sm" style="padding:5px 8px;font-size:11px" onclick="askDeleteDoc('athlete','${k}')" title="Supprimer">🗑️</button>`
-      : `<button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11px" onclick="triggerDocUpload('athlete','${k}')">⬆️ Importer</button>`;
+      ? `<button type="button" class="btn btn-sky btn-sm" onclick="openDocPreviewModal('athlete','${k}')">👁️ Voir</button>
+         ${!def.isIdentity ? `<button type="button" class="btn btn-ghost btn-sm" onclick="downloadAthleteDoc('athlete','${k}')" title="Télécharger">⬇️</button>` : ""}
+         <button type="button" class="btn btn-ghost btn-sm" onclick="triggerDocUpload('athlete','${k}')" title="Remplacer">⬆️</button>
+         <button type="button" class="btn btn-rose btn-sm" onclick="askDeleteDoc('athlete','${k}')" title="Supprimer">🗑️</button>`
+      : `<button type="button" class="btn btn-main btn-sm" onclick="triggerDocUpload('athlete','${k}')">⬆️ Importer</button>`;
     return `<div class="doc-row">
       <div class="doc-meta">
         <div class="truncate" style="font-weight:900;font-size:12.5px">${def.icon} ${esc(def.label)}</div>
@@ -10586,11 +10631,11 @@ function renderAdminDocsSection(ath) {
       ? `<span style="color:var(--sage-d)">✓ ${esc(m.fileName)} (${formatBytesShort(m.size)})</span>`
       : `<span style="color:var(--muted)">Non importée</span>`;
     const actions = m
-      ? `<button type="button" class="btn btn-sky btn-sm" style="padding:5px 9px;font-size:11px" onclick="openDocPreviewModal('admin','${k}')">👁️ Aperçu</button>
-         <button type="button" class="btn btn-ghost btn-sm" style="padding:5px 8px;font-size:11px" onclick="downloadAthleteDoc('admin','${k}')" title="Télécharger">⬇️</button>
-         <button type="button" class="btn btn-ghost btn-sm" style="padding:5px 8px;font-size:11px" onclick="triggerDocUpload('admin','${k}')" title="Remplacer">⬆️</button>
-         <button type="button" class="btn btn-rose btn-sm" style="padding:5px 8px;font-size:11px" onclick="askDeleteDoc('admin','${k}')" title="Supprimer">🗑️</button>`
-      : `<button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11px" onclick="triggerDocUpload('admin','${k}')">⬆️ Importer</button>`;
+      ? `<button type="button" class="btn btn-sky btn-sm" onclick="openDocPreviewModal('admin','${k}')">👁️ Aperçu</button>
+         <button type="button" class="btn btn-ghost btn-sm" onclick="downloadAthleteDoc('admin','${k}')" title="Télécharger">⬇️</button>
+         <button type="button" class="btn btn-ghost btn-sm" onclick="triggerDocUpload('admin','${k}')" title="Remplacer">⬆️</button>
+         <button type="button" class="btn btn-rose btn-sm" onclick="askDeleteDoc('admin','${k}')" title="Supprimer">🗑️</button>`
+      : `<button type="button" class="btn btn-main btn-sm" onclick="triggerDocUpload('admin','${k}')">⬆️ Importer</button>`;
     return `<div class="doc-row">
       <div class="doc-meta">
         <div class="truncate" style="font-weight:900;font-size:12.5px">${def.icon} ${esc(def.short)}</div>
@@ -10607,7 +10652,7 @@ function renderAdminDocsSection(ath) {
       <div class="truncate" style="font-size:11px;font-weight:700;color:var(--muted)">${idMeta ? `✓ Déposée par l'adhérent (${formatBytesShort(idMeta.size)}) · Sans téléchargement` : "Non déposée par l'adhérent"}</div>
     </div>
     <div class="row" style="gap:5px;flex-shrink:0">
-      ${idMeta ? `<button type="button" class="btn btn-rose btn-sm" style="padding:5px 10px;font-size:11px" onclick="openSecureIdentityModal('${esc(ath.id)}')">👁️ Consulter</button>` : `<span style="font-size:11px;font-weight:800;color:var(--muted)">—</span>`}
+      ${idMeta ? `<button type="button" class="btn btn-rose btn-sm" onclick="openSecureIdentityModal('${esc(ath.id)}')">👁️ Consulter</button>` : `<span style="font-size:11px;font-weight:800;color:var(--muted)">—</span>`}
     </div>
   </div>`;
 
@@ -10624,13 +10669,13 @@ async function deleteAthleteDocument(athleteId, docKey, opts = {}) {
   const scope = opts.scope === "admin" ? "admin" : "athlete";
   if (!athleteId || !DOC_DEFS[docKey]) return;
   if (scope === "admin" && docKey === "identity") {
-    throw new Error("[Confidentialité] La pièce d'identité ne peut être supprimée que par l'adhérent.");
+    throw new AppError("La pièce d'identité ne peut être supprimée que par l'adhérent.");
   }
   if (!firestoreAvailable) {
     await withTimeout(loadFirebase(), 4000).catch(() => {});
   }
   if (!firestoreAvailable || !db || !fsApi) {
-    throw new Error("[Cloud Firestore] Connexion Firestore requise pour supprimer ce document.");
+    throw new AppError("Le serveur ne répond pas. Vérifie ta connexion internet, puis réessaie.");
   }
   const docPath = `athletes/${athleteId}/documents/${docKey}`;
   const chunkCount = Math.max(1, Number(opts.chunkCount) || 1);
@@ -10649,7 +10694,7 @@ async function deleteAthleteDocument(athleteId, docKey, opts = {}) {
     );
     invalidateLicenseDocCache(athleteId, docKey);
   } catch (delErr) {
-    throw new Error(formatFirebaseDocError(delErr, { scope, path: docPath }));
+    throw new AppError(readableError(delErr, "Le document n'a pas pu être supprimé."));
   }
 
   try {
@@ -10662,7 +10707,7 @@ async function deleteAthleteDocument(athleteId, docKey, opts = {}) {
       10000
     );
   } catch (metaErr) {
-    throw new Error(formatFirebaseDocError(metaErr, { scope, path: `athletes/${athleteId} (documentsMeta.${docKey})` }));
+    throw new AppError(readableError(metaErr, "Le document n'a pas pu être supprimé."));
   }
 }
 
@@ -10728,9 +10773,9 @@ async function confirmDeleteDoc() {
   } catch (err) {
     console.error("Delete doc error:", err);
     closeModal("modal-delete-doc");
-    const diagMsg = err?.message || "Erreur lors de la suppression du document.";
+    const diagMsg = readableError(err, "Le document n'a pas pu être supprimé.");
     showErr(errBoxId, diagMsg);
-    toast("❌ " + diagMsg.slice(0, 140));
+    toast("❌ " + diagMsg);
   } finally {
     btn.disabled = false;
     btn.textContent = "Supprimer";
@@ -10787,9 +10832,9 @@ async function handleHiddenDocFileSelected(input) {
     toast(`✅ ${def?.short || "Document"} enregistré !`);
   } catch (err) {
     console.error("Upload doc error:", err);
-    const diagMsg = err?.message || "Erreur lors de l'envoi du document.";
+    const diagMsg = readableError(err, "Le document n'a pas pu être envoyé.");
     showErr(errBoxId, diagMsg);
-    toast("❌ " + diagMsg.slice(0, 140));
+    toast("❌ " + diagMsg);
   }
 }
 
@@ -10811,7 +10856,7 @@ async function downloadAthleteDoc(scope, docKey) {
     triggerBytesDownload(doc.bytes, doc.mimeType, doc.fileName);
     toast(`📥 ${doc.fileName} téléchargé !`);
   } catch (err) {
-    toast("❌ " + (err?.message || "Téléchargement impossible."));
+    toast("❌ " + readableError(err, "Le document n'a pas pu être téléchargé."));
   }
 }
 
@@ -10990,7 +11035,7 @@ async function openDocPreviewModal(scope, docKey) {
     $("dp-sub").textContent = `${doc.fileName} · ${formatBytesShort(doc.size)}`;
     await rerenderDocPreview();
   } catch (err) {
-    $("dp-body").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:30px;text-align:center">❌ ${esc(err?.message || "Erreur d'affichage")}</div>`;
+    $("dp-body").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:30px;text-align:center">❌ ${esc(readableError(err, "Le document n'a pas pu être affiché."))}</div>`;
   }
 }
 
@@ -11058,7 +11103,7 @@ async function openSecureIdentityModal(athleteId) {
       watermarkText: stamp
     });
   } catch (err) {
-    $("idv-body").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:30px;text-align:center">❌ ${esc(err?.message || "Erreur de chargement")}</div>`;
+    $("idv-body").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:30px;text-align:center">❌ ${esc(readableError(err, "La pièce d'identité n'a pas pu être chargée."))}</div>`;
   }
 }
 
@@ -11147,7 +11192,7 @@ async function openDocsStripModal(scope = "athlete") {
     await renderDocsStrip();
     attachStripPinchHandlers();
   } catch (err) {
-    $("strip-track").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:32px">❌ ${esc(err?.message || "Impossible d'afficher la frise.")}</div>`;
+    $("strip-track").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:32px">❌ ${esc(readableError(err, "Les documents n'ont pas pu être affichés."))}</div>`;
   }
 }
 
@@ -11556,7 +11601,7 @@ async function exportAdminChairLicensesPdf(customAth = null) {
     toast(`📄 PDF généré : ${fileName}`);
   } catch (err) {
     console.error("PDF export error:", err);
-    toast("❌ Impossible de générer le PDF : " + (err?.message || "erreur inconnue"));
+    toast("❌ " + readableError(err, "Le PDF n'a pas pu être créé."));
   }
 }
 
@@ -12226,6 +12271,9 @@ function renderProfAthleteDetail() {
   const wtList = jp.weakTechs.filter(Boolean);
   const okList = jp.osaeKomi.filter(Boolean);
   const autoHint = buildProfCoachingHint(ath);
+  const pfTypes = normalizeProfileTypes(ath.profileType, ath.profileTypes);
+  const pfJudo = hasJudoProfileInList(pfTypes);
+  const pfPalmares = hasPalmaresInList(pfTypes) || jp.results.length > 0;
 
   const listOrEmpty = (arr, emptyMsg) => arr.length
     ? arr.map((t, i) => `<div style="font-size:15px;font-weight:900;margin-top:4px">${i + 1}. ${esc(t)}</div>`).join("")
@@ -12233,7 +12281,7 @@ function renderProfAthleteDetail() {
 
   // NOTE STRICTE : aucune section ni mention de visualisation, hypnose ou micro-hypnose ici !
   $("pf-chair-content").innerHTML = `
-    <div class="card" style="padding:14px 16px;background:var(--ink);color:#fff;border-color:var(--ink)">
+    ${pfJudo ? `<div class="card" style="padding:14px 16px;background:var(--ink);color:#fff;border-color:var(--ink)">
       <div style="font-size:10.5px;font-weight:900;letter-spacing:.08em;text-transform:uppercase;color:#BFE0D1">🥋 Côté dominant</div>
       <div style="font-size:22px;font-weight:900;margin-top:2px">${sideLbl}</div>
     </div>
@@ -12252,7 +12300,7 @@ function renderProfAthleteDetail() {
     <div class="card" style="padding:12px 14px;margin-top:8px;background:var(--sand-l);border-color:var(--sand)">
       <div style="font-size:10.5px;font-weight:900;letter-spacing:.06em;text-transform:uppercase;color:var(--sand-d)">📌 Immobilisations préférées (Osae-komi-waza)</div>
       ${listOrEmpty(okList, "Aucune immobilisation renseignée")}
-    </div>
+    </div>` : ""}
 
     <div class="card" style="padding:14px 16px;margin-top:8px">
       <b style="font-size:13.5px;color:var(--sage-d)">💬 Comment coacher &amp; Repères chaise</b>
@@ -12264,7 +12312,7 @@ function renderProfAthleteDetail() {
       ${(!notes.keywords && !notes.archetype && !notes.vigilance && !notes.teacherPrivateNotes && !autoHint) ? `<div style="margin-top:6px;font-size:12.5px;color:var(--muted);font-weight:700">Aucun repère de coaching renseigné pour le moment.</div>` : ""}
     </div>
 
-    ${getPermission("professeur", "competition_results") !== "none" ? `<div class="card" style="padding:14px 16px;margin-top:8px">
+    ${pfPalmares && getPermission("professeur", "competition_results") !== "none" ? `<div class="card" style="padding:14px 16px;margin-top:8px">
       <b style="font-size:13.5px;color:var(--sky-d)">🏆 Palmarès &amp; Compétitions</b>
       <div style="margin-top:6px;font-size:12px">${renderJudoProfileSummaryHtml(jp, true, "professeur")}</div>
     </div>` : ""}
@@ -12279,8 +12327,8 @@ function renderProfAthleteDetail() {
       ? `<span style="color:var(--sage-d)">✓ ${esc(m.fileName)} (${formatBytesShort(m.size)})</span>`
       : `<span style="color:var(--muted)">Non importée</span>`;
     const actions = m
-      ? `<button type="button" class="btn btn-sky btn-sm" style="padding:5px 9px;font-size:11px" onclick="openDocPreviewModal('prof','${k}')">👁️ Voir</button>
-         <button type="button" class="btn btn-ghost btn-sm" style="padding:5px 8px;font-size:11px" onclick="downloadAthleteDoc('prof','${k}')" title="Télécharger">⬇️</button>`
+      ? `<button type="button" class="btn btn-sky btn-sm" onclick="openDocPreviewModal('prof','${k}')">👁️ Voir</button>
+         <button type="button" class="btn btn-ghost btn-sm" onclick="downloadAthleteDoc('prof','${k}')" title="Télécharger">⬇️</button>`
       : `<span style="font-size:11px;font-weight:800;color:var(--muted)">—</span>`;
     return `<div class="doc-row">
       <div class="doc-meta">
@@ -12535,7 +12583,7 @@ async function generateAdminUnkPdf(ath, specificThemeId = null, specificPassNum 
     toast(`📄 PDF généré : ${fileName}`);
   } catch (err) {
     console.error("NSP PDF export error:", err);
-    toast("❌ Impossible de générer le PDF : " + (err?.message || "erreur inconnue"));
+    toast("❌ " + readableError(err, "Le PDF n'a pas pu être créé."));
   }
 }
 
@@ -12643,10 +12691,10 @@ function renderLcvssCards(scope) {
     ? `<span style="color:var(--sage-d)">✓ ${esc(meta.fileName)} (${formatBytesShort(meta.size)})</span>`
     : `<span style="color:var(--muted)">Aucun badge / attestation LCVSS importé</span>`;
   const actionsHtml = meta
-    ? `<button type="button" class="btn btn-sky btn-sm" style="padding:5px 9px;font-size:11px" onclick="openLcvssModal('${scope}')">👁️ Voir</button>
-       <button type="button" class="btn btn-ghost btn-sm" style="padding:5px 8px;font-size:11px" onclick="triggerLcvssUpload('${scope}')" title="Remplacer">⬆️</button>
-       <button type="button" class="btn btn-rose btn-sm" style="padding:5px 8px;font-size:11px" onclick="askDeleteLcvss('${scope}')" title="Effacer cet import">🗑️</button>`
-    : `<button type="button" class="btn btn-main btn-sm" style="padding:5px 10px;font-size:11.5px" onclick="triggerLcvssUpload('${scope}')">⬆️ Importer</button>`;
+    ? `<button type="button" class="btn btn-sky btn-sm" onclick="openLcvssModal('${scope}')">👁️ Voir</button>
+       <button type="button" class="btn btn-ghost btn-sm" onclick="triggerLcvssUpload('${scope}')" title="Remplacer">⬆️</button>
+       <button type="button" class="btn btn-rose btn-sm" onclick="askDeleteLcvss('${scope}')" title="Effacer cet import">🗑️</button>`
+    : `<button type="button" class="btn btn-main btn-sm" onclick="triggerLcvssUpload('${scope}')">⬆️ Importer</button>`;
 
   box.innerHTML = `<div class="doc-row ${meta ? "ok" : ""}" style="margin-top:0">
     <div style="min-width:0;flex:1">
@@ -12663,7 +12711,7 @@ async function fetchStaffLcvss(docId) {
     await withTimeout(loadFirebase(), 4000).catch(() => {});
   }
   if (!firestoreAvailable || !db || !fsApi) {
-    throw new Error("[Cloud Firestore] Connexion Firestore requise pour lire le document LCVSS.");
+    throw new AppError("Le serveur ne répond pas. Vérifie ta connexion internet, puis réessaie.");
   }
   const ref = fsApi.doc(db, "config", docId);
   const snap = await withTimeout(fsApi.getDoc(ref), 12000);
@@ -12708,17 +12756,17 @@ async function uploadStaffLcvss(scope, file) {
   const isPdf = mime === "application/pdf" || ext === "pdf";
   const isImg = ["image/jpeg", "image/jpg", "image/png", "image/webp"].includes(mime) || ["png", "jpg", "jpeg", "webp"].includes(ext);
   if (!isPdf && !isImg) {
-    throw new Error("Format non supporté : choisis un fichier .pdf, .jpg, .jpeg, .png ou .webp.");
+    throw new AppError("Format non supporté : choisis un fichier .pdf, .jpg, .jpeg, .png ou .webp.");
   }
-  if (file.size <= 0) throw new Error("Fichier vide : choisis un document valide.");
+  if (file.size <= 0) throw new AppError("Fichier vide : choisis un document valide.");
   if (file.size > DOC_MAX_FILE_BYTES) {
-    throw new Error("Fichier trop volumineux (max 8 Mo). Compresse le document avant l'envoi.");
+    throw new AppError("Fichier trop volumineux (max 8 Mo). Compresse le document avant l'envoi.");
   }
   if (!firestoreAvailable) {
     await withTimeout(loadFirebase(), 4000).catch(() => {});
   }
   if (!firestoreAvailable || !db || !fsApi) {
-    throw new Error("[Cloud Firestore] Connexion Firestore requise pour enregistrer ce badge/attestation LCVSS.");
+    throw new AppError("Le serveur ne répond pas. Vérifie ta connexion internet, puis réessaie.");
   }
 
   const ab = await file.arrayBuffer();
@@ -12755,12 +12803,12 @@ async function uploadStaffLcvss(scope, file) {
       await Promise.all(chunks.map((chunkB64, i) => {
         const cRef = fsApi.doc(db, "config", ctx.docId, "chunks", String(i));
         return withTimeout(fsApi.setDoc(cRef, { index: i, dataBase64: chunkB64 }), 15000)
-          .catch(chunkErr => { throw new Error(formatFirebaseDocError(chunkErr, { scope: ctx.scope, path: `${docPath}/chunks/${i}` })); });
+          .catch(chunkErr => { throw new AppError(readableError(chunkErr, "Le document n'a pas pu être envoyé.")); });
       }));
     }
   } catch (writeErr) {
-    if (String(writeErr?.message || "").startsWith("[")) throw writeErr;
-    throw new Error(formatFirebaseDocError(writeErr, { scope: ctx.scope, path: docPath }));
+    if (writeErr instanceof AppError) throw writeErr;
+    throw new AppError(readableError(writeErr, "Le document n'a pas pu être envoyé."));
   }
 
   lcvssMetaByScope[scope] = meta;
@@ -12776,7 +12824,7 @@ async function deleteStaffLcvss(scope) {
     await withTimeout(loadFirebase(), 4000).catch(() => {});
   }
   if (!firestoreAvailable || !db || !fsApi) {
-    throw new Error("[Cloud Firestore] Connexion Firestore requise pour effacer ce document LCVSS.");
+    throw new AppError("Le serveur ne répond pas. Vérifie ta connexion internet, puis réessaie.");
   }
   const prevMeta = lcvssMetaByScope[scope];
   const chunkCount = Math.max(1, Number(prevMeta?.chunkCount) || 1);
@@ -12856,7 +12904,7 @@ async function renderLcvssModalBody(scope) {
     });
   } catch (err) {
     if (token !== lcvssModalRenderToken) return;
-    prevBox.innerHTML = `<div style="font-size:12px;font-weight:800;color:#9B4B43;padding:12px">❌ ${esc(err?.message || "Erreur d'affichage")}</div>`;
+    prevBox.innerHTML = `<div style="font-size:12px;font-weight:800;color:#9B4B43;padding:12px">❌ ${esc(readableError(err, "Le document n'a pas pu être affiché."))}</div>`;
   }
 }
 
@@ -12886,9 +12934,9 @@ async function handleHiddenLcvssFileSelected(input) {
     toast("✅ Badge / Attestation LCVSS enregistré !");
   } catch (err) {
     console.error("Upload LCVSS error:", err);
-    const diagMsg = err?.message || "Erreur lors de l'envoi du document LCVSS.";
+    const diagMsg = readableError(err, "Le document n'a pas pu être envoyé.");
     showErr(errBoxId, diagMsg);
-    toast("❌ " + diagMsg.slice(0, 140));
+    toast("❌ " + diagMsg);
   }
 }
 
@@ -12921,7 +12969,7 @@ async function openLcvssFullscreen(scope) {
     $("dp-sub").textContent = `${doc.fileName} · ${formatBytesShort(doc.size)}`;
     await rerenderDocPreview();
   } catch (err) {
-    $("dp-body").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:30px;text-align:center">❌ ${esc(err?.message || "Erreur d'affichage")}</div>`;
+    $("dp-body").innerHTML = `<div style="color:#F8E6E3;font-weight:800;padding:30px;text-align:center">❌ ${esc(readableError(err, "Le document n'a pas pu être affiché."))}</div>`;
   }
 }
 
@@ -12956,9 +13004,9 @@ async function confirmDeleteLcvss() {
   } catch (err) {
     console.error("Delete LCVSS error:", err);
     closeModal("modal-delete-lcvss");
-    const diagMsg = err?.message || "Erreur lors de la suppression du document LCVSS.";
+    const diagMsg = readableError(err, "Le document n'a pas pu être supprimé.");
     showErr(errBoxId, diagMsg);
-    toast("❌ " + diagMsg.slice(0, 140));
+    toast("❌ " + diagMsg);
   } finally {
     btn.disabled = false;
     btn.textContent = "Effacer";
@@ -13105,7 +13153,7 @@ async function confirmAdminReset() {
     );
   } catch (err) {
     console.error("Admin reset error:", err);
-    showErr("mar-err", err?.message || "Erreur lors de la réinitialisation.");
+    showErr("mar-err", readableError(err, "La réinitialisation n'a pas pu être faite."));
     btn.disabled = false;
     btn.textContent = req.mode === "theme" ? "Réinitialiser ce thème" : "Tout réinitialiser";
   }
@@ -13164,13 +13212,13 @@ async function exportFullDatabaseJson() {
   };
   btn.disabled = true;
   btn.textContent = "⏳ Export en cours…";
-  setProg("⏳ Connexion à Firestore…");
+  setProg("⏳ Connexion au serveur…");
   try {
     if (!firestoreAvailable) {
       await withTimeout(loadFirebase(), 4500).catch(() => {});
     }
     if (!firestoreAvailable || !db || !fsApi) {
-      throw new Error("Connexion Firestore requise pour l'export complet de la base.");
+      throw new AppError("Le serveur ne répond pas. Vérifie ta connexion internet, puis réessaie.");
     }
 
     setProg("⏳ 1/3 — Lecture paginée des profils & réponses (athletes)…");
@@ -13321,8 +13369,9 @@ async function exportFullDatabaseJson() {
     toast(`📦 Sauvegarde téléchargée : ${fileName}`);
   } catch (err) {
     console.error("Full JSON export error:", err);
-    setProg(`❌ ${err?.message || "Erreur lors de l'export complet."}`);
-    toast("❌ " + (err?.message || "Export impossible."));
+    const msg = readableError(err, "La sauvegarde n'a pas pu être créée.");
+    setProg(`❌ ${msg}`);
+    toast("❌ " + msg);
   } finally {
     btn.disabled = false;
     btn.textContent = "📦 Télécharger toutes les données (JSON)";
@@ -13497,10 +13546,10 @@ function triggerFeedbackScreenshotPick() {
 function compressFeedbackImageFile(file) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
-    reader.onerror = () => reject(new Error("Lecture de l'image impossible."));
+    reader.onerror = () => reject(new AppError("Lecture de l'image impossible."));
     reader.onload = () => {
       const img = new Image();
-      img.onerror = () => reject(new Error("Format d'image non pris en charge."));
+      img.onerror = () => reject(new AppError("Format d'image non pris en charge."));
       img.onload = () => {
         const maxSide = 1200;
         let w = img.naturalWidth || img.width;
@@ -13550,7 +13599,7 @@ async function addFeedbackImageFiles(fileList) {
       const compressed = await compressFeedbackImageFile(file);
       if (compressed.dataBase64) feedbackDraftShots.push(compressed);
     } catch (err) {
-      showErr("fb-err", err?.message || "Impossible de traiter cette image.");
+      showErr("fb-err", readableError(err, "L'image n'a pas pu être ajoutée."));
     }
   }
   renderFeedbackDraftShots();
@@ -13601,7 +13650,7 @@ async function submitFeedback(e) {
       await withTimeout(loadFirebase(), 3500).catch(() => {});
     }
     if (!firestoreAvailable || !db || !fsApi) {
-      throw new Error("Connexion Firestore requise pour envoyer votre retour.");
+      throw new AppError("Le serveur ne répond pas. Vérifie ta connexion internet, puis réessaie.");
     }
     const ctx = detectCurrentWebContext();
     const fbId = `fb_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
@@ -13627,7 +13676,7 @@ async function submitFeedback(e) {
     toast(feedbackDraftType === "bug" ? "✅ Erreur signalée, merci !" : "💡 Suggestion envoyée, merci !");
   } catch (err) {
     console.error("Feedback submit error:", err);
-    showErr("fb-err", err?.message || "Impossible d'envoyer le retour.");
+    showErr("fb-err", readableError(err, "Ton retour n'a pas pu être envoyé."));
   } finally {
     btn.disabled = false;
     btn.textContent = "📨 Envoyer mon retour";
@@ -13874,7 +13923,7 @@ async function exportAdminFeedbacksPdf() {
     toast(`📄 PDF généré : ${fileName}`);
   } catch (err) {
     console.error("Feedback PDF export error:", err);
-    toast("❌ Export PDF impossible : " + (err?.message || "erreur"));
+    toast("❌ " + readableError(err, "Le PDF des retours n'a pas pu être créé."));
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "📄 PDF"; }
   }
@@ -13888,7 +13937,7 @@ async function toggleFeedbackResolved(fbId) {
     await withTimeout(fsApi.setDoc(fsApi.doc(db, "feedbacks", fbId), { status: nextStatus, accessCode: String(adminCurrentCode || "").trim() }, { merge: true }), 8000);
     toast(nextStatus === "resolved" ? "✅ Retour marqué comme traité." : "Retour rouvert.");
   } catch (err) {
-    toast("❌ " + (err?.message || "Mise à jour impossible."));
+    toast("❌ " + readableError(err, "Le retour n'a pas pu être modifié."));
   }
 }
 
@@ -14188,15 +14237,15 @@ async function submitMemberSecuritySetup(e) {
     state.authUid = createdUid;
     try { localStorage.setItem(`dojo_member_email_${state.id}`, email); } catch (_) {}
     closeModal("modal-member-security");
-    toast("✅ Compte e-mail et mot de passe liés à ta fiche Firebase.");
+    toast("✅ Compte e-mail et mot de passe liés à ta fiche.");
   } catch (err) {
     const code = String(err?.code || err?.message || "");
     if (code.includes("email-already-in-use")) {
       showErr("ms-err", "Cette adresse e-mail est déjà utilisée. Utilise « Mot de passe oublié ? » ou contacte Joey.");
     } else if (code.includes("FIRESTORE_LINK_FAILED")) {
-      showErr("ms-err", "Le compte Firebase Auth a été créé, mais la liaison à ta fiche Firestore n'a pas pu être confirmée. Réessaie ou contacte Joey.");
+      showErr("ms-err", "Ton compte a été créé, mais il n'a pas pu être relié à ta fiche. Réessaie ou contacte Joey.");
     } else if (code.includes("operation-not-allowed") || code.includes("AUTH_UNAVAILABLE") || code.includes("configuration-not-found")) {
-      showErr("ms-err", "La création par e-mail/mot de passe n'est pas encore activée dans Firebase Console. Contacte Joey.");
+      showErr("ms-err", "La connexion par e-mail n'est pas encore disponible. Contacte Joey.");
     } else {
       showErr("ms-err", "Impossible d'enregistrer ton accès pour le moment. Contacte Joey.");
     }
@@ -14217,7 +14266,7 @@ async function submitForgotPwd(e) {
   if ($("fp-ok")) $("fp-ok").style.display = "none";
   const email = String($("fp-email")?.value || "").trim().toLowerCase();
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    showErr("fp-err", "Saisis une adresse e-mail valide.");
+    showErr("fp-err", "Veuillez saisir une adresse e-mail valide.");
     return;
   }
   const btn = $("btn-fp-send");
@@ -14233,11 +14282,11 @@ async function submitForgotPwd(e) {
     if (!fbAuth) throw new Error("AUTH_UNAVAILABLE");
     await withTimeout(authMod.sendPasswordResetEmail(fbAuth, email), 6000);
     if ($("fp-ok")) {
-      $("fp-ok").textContent = "Si un compte existe pour cette adresse, un e-mail de réinitialisation a été envoyé. Sinon, contacte Joey pour qu'il te renvoie ton mot de passe.";
+      $("fp-ok").textContent = "Si un compte existe pour cette adresse, un e-mail de réinitialisation a été envoyé. Si vous ne recevez rien, contactez Joey.";
       $("fp-ok").style.display = "block";
     }
   } catch (err) {
-    showErr("fp-err", "La réinitialisation automatique n'est pas disponible pour le moment. Contacte Joey pour qu'il te renvoie ton mot de passe.");
+    showErr("fp-err", "La réinitialisation automatique n'est pas disponible pour le moment. Veuillez contacter Joey.");
   } finally {
     if (btn) { btn.disabled = false; btn.textContent = "Réinitialiser"; }
   }
