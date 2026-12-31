@@ -59,8 +59,6 @@ button{font-family:inherit;cursor:pointer}
 .tanuki-3d-host{position:relative;display:block;user-select:none;overflow:visible;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.34,1.56,.64,1)}
 .tanuki-3d-host.m-idle,.tanuki-3d-host.m-nod,.tanuki-3d-host.m-breathe,.tanuki-3d-host.m-celebrate,.tanuki-3d-host.m-sleep,.tanuki-3d-host.m-wake,.tanuki-3d-host.m-think,.tanuki-3d-host.m-spin-gi{animation:none}
 .tanuki-3d-host:active{transform:scale(.95)}
-.tanuki-quiz{display:none;flex-shrink:0;aspect-ratio:420/400;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tanuki-quiz canvas{width:100%;height:100%;display:block;pointer-events:none}
 .tanuki-3d-host svg,.tanuki-3d-host canvas{width:100%!important;height:100%!important;display:block;overflow:visible;pointer-events:none}
 .tz1,.tz2,.tz3{animation:tanuki-zzz 2.4s ease-out infinite}
 .tz2{animation-delay:.7s}.tz3{animation-delay:1.4s}
@@ -650,7 +648,6 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   <div class="scroll" style="margin-top:6px">
     <div class="row" style="gap:12px;align-items:center">
       <div id="q-mascot" class="tanuki-3d-host m-idle" style="width:76px;height:76px;flex-shrink:0;cursor:pointer" onclick="tapMascot('q')" title="Toucher le Tanuki pour un encouragement"></div>
-      <div id="q-tanuki" class="tanuki-quiz" style="width:104px" onclick="tapMascot('q')"></div>
       <div class="bubble" style="flex:1;padding:9px 12px;font-size:13px">
         <b id="q-mood" style="color:var(--sage-d);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Sensei Kumi</b><br>
         <span id="q-speech"></span>
@@ -674,7 +671,6 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 <section id="screen-results" class="screen" style="gap:8px">
   <div class="card row" style="gap:12px;padding:10px 12px">
     <div id="r-mascot" class="tanuki-3d-host m-idle" style="width:68px;height:68px;flex-shrink:0;cursor:pointer" onclick="tapMascot('r')" title="Toucher le Tanuki"></div>
-    <div id="r-tanuki" class="tanuki-quiz" style="width:116px"></div>
     <div style="min-width:0;flex:1">
       <div class="row" style="gap:6px;flex-wrap:wrap">
         <span id="r-name" class="truncate" style="background:var(--sage);color:#fff;font-weight:900;font-size:12px;padding:2px 10px;border-radius:99px;max-width:150px"></span>
@@ -4755,7 +4751,6 @@ function syncMascotVisibilityUI() {
     $("settings-mascot-btn").textContent = show ? "Activée" : "Masquée";
     $("settings-mascot-btn").className = show ? "btn btn-main btn-sm" : "btn btn-ghost btn-sm";
   }
-  quizTanuki.refresh();
 }
 function toggleMascotVisibility() {
   const next = !isMascotEnabled();
@@ -4763,160 +4758,6 @@ function toggleMascotVisibility() {
   syncMascotVisibilityUI();
   toast(next ? "🥋 Mascotte activée !" : "🥋 Mascotte masquée.");
 }
-
-/* ---------- Tanuki animé du questionnaire (Rive) ----------
-   Les fichiers sont dans le dossier « tanuki », à publier à côté de cette page. Ils sont
-   chargés à l'ouverture d'un questionnaire. S'ils manquent, si la mascotte est masquée ou
-   si l'appareil demande moins d'animations, la mascotte habituelle reste affichée.
-   Source de l'animation : apps/web/tools/tanuki-rive. */
-const quizTanuki = (() => {
-  const SLEEP_AFTER_MS = 45000; // sans réponse pendant ce délai, il s'endort
-  const GUARD_MS = 1500;        // mise en garde au réveil : un geste demandé pendant ce temps attend la fin
-  const FOLDER = "tanuki/";
-  const OUTFITS = { judo_comp: "judo", judo_loisir: "judo", sport_general: "sport", fitness_wellbeing: "sport" };
-  const PREFIX = { quiz: "q", results: "r" };
-  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
-  let player = null;  // lecteur Rive, chargé une seule fois
-  let screen = "";
-  let profile = "judo_comp";
-  let finished = false;
-  let current = null; // { key, rive, inputs } : une seule animation à la fois
-  let asleep = false, guardUntil = 0, sleepTimer = 0, gestureTimer = 0;
-
-  function loadPlayer() {
-    if (!player) {
-      player = new Promise((resolve, reject) => {
-        const s = document.createElement("script");
-        s.src = FOLDER + "rive.js";
-        s.onload = () => {
-          if (!window.rive?.Rive) return reject(new Error("Lecteur Rive illisible"));
-          // Aucun appel à un site tiers, même en cas d'échec.
-          window.rive.RuntimeLoader.setWasmUrl(FOLDER + "rive.wasm");
-          window.rive.RuntimeLoader.setWasmFallbackUrl(null);
-          resolve(window.rive);
-        };
-        s.onerror = () => { s.remove(); reject(new Error("Lecteur Rive absent")); };
-        document.head.appendChild(s);
-      });
-      player.catch(() => { player = null; }); // nouvel essai au prochain questionnaire
-    }
-    return player;
-  }
-  function set(name, value) {
-    const input = current?.inputs.get(name);
-    if (input) input.value = value;
-  }
-  function stop() {
-    clearTimeout(sleepTimer);
-    clearTimeout(gestureTimer);
-    asleep = false;
-    guardUntil = 0;
-    const old = current;
-    current = null;
-    if (!old) return;
-    try { old.rive?.cleanup(); } catch (e) {}
-    old.box.style.display = "none";
-    old.box.innerHTML = "";
-    old.host.style.display = isMascotEnabled() ? "block" : "none";
-  }
-  function waitForAnswer() {
-    clearTimeout(sleepTimer);
-    if (screen !== "quiz") return;
-    sleepTimer = setTimeout(() => { asleep = true; set("dort", true); }, SLEEP_AFTER_MS);
-  }
-  function wake() {
-    if (!asleep || !current) return;
-    asleep = false;
-    guardUntil = Date.now() + GUARD_MS;
-    set("dort", false);
-    waitForAnswer();
-  }
-  /* Angle du bras vers le milieu du bouton : 0° à l'horizontale, 90° vers le bas. */
-  function point(target) {
-    if (!current?.inputs || screen !== "results") return;
-    if (!target) { set("pointe", false); return; }
-    const c = current.box.getBoundingClientRect(), t = target.getBoundingClientRect();
-    const x = t.left + t.width / 2, y = t.top + t.height / 2;
-    const left = x < c.left + c.width * 0.45;
-    const fromX = c.left + c.width * (left ? 163 : 247) / 420;
-    const across = Math.max(0, left ? fromX - x : x - fromX);
-    set("gauche", left);
-    set("angle", Math.atan2(y - (c.top + c.height * 228 / 400), across) * 180 / Math.PI);
-    set("pointe", true);
-  }
-  function pointHovered(e) {
-    if (screen === "results") point(e.target?.closest?.("#screen-results :is(button:not(:disabled),a[href])"));
-  }
-  async function refresh() {
-    const prefix = PREFIX[screen];
-    const wanted = prefix && isMascotEnabled() && !calm.matches && (screen === "quiz" || finished);
-    const outfit = OUTFITS[profile] || "ville";
-    const key = wanted ? `${screen}/${outfit}` : "";
-    if (current?.key === key) {
-      if (current.inputs) current.host.style.display = "none";
-      return;
-    }
-    stop();
-    if (!wanted) return;
-    const mine = current = { key, box: $(prefix + "-tanuki"), host: $(prefix + "-mascot"), rive: null, inputs: null };
-    try {
-      const lib = await loadPlayer();
-      if (current !== mine) return;
-      const canvas = document.createElement("canvas");
-      canvas.width = 420;
-      canvas.height = 400;
-      canvas.setAttribute("aria-hidden", "true");
-      mine.box.appendChild(canvas);
-      await new Promise((resolve, reject) => {
-        mine.rive = new lib.Rive({
-          src: `${FOLDER}quiz-${outfit}.riv`,
-          canvas,
-          stateMachine: "Questionnaire",
-          autoplay: true,
-          shouldDisableRiveListeners: true,
-          onLoad: resolve,
-          onLoadError: () => reject(new Error("Animation de Tanuki illisible"))
-        });
-      });
-      if (current !== mine) return;
-      mine.inputs = new Map((mine.rive.stateMachineInputs("Questionnaire") || []).map(i => [i.name, i]));
-      mine.host.style.display = "none";
-      mine.box.style.display = "block";
-      mine.rive.resizeDrawingSurfaceToCanvas();
-      if (screen === "quiz") waitForAnswer();
-      else {
-        set("fini", true);
-        // Sans curseur, il montre d'office le bouton principal.
-        point(document.querySelector(window.matchMedia("(hover: none)").matches
-          ? "#screen-results .btn-main" : "#screen-results button:hover"));
-      }
-    } catch (e) {
-      console.warn("[Tanuki] Animation indisponible, mascotte habituelle conservée.", e);
-      if (current === mine) stop();
-    }
-  }
-  // En phase de capture : le réveil passe avant le clic sur la réponse.
-  window.addEventListener("pointerdown", wake, true);
-  window.addEventListener("keydown", wake, true);
-  document.addEventListener("pointerover", pointHovered);
-  document.addEventListener("focusin", pointHovered);
-  document.documentElement.addEventListener("pointerleave", () => point(null));
-  window.addEventListener("resize", () => { if (current?.inputs) current.rive.resizeDrawingSurfaceToCanvas(); });
-  calm.addEventListener?.("change", refresh);
-  return {
-    refresh,
-    onNav(next) { screen = next; refresh(); },
-    setProfile(id) { profile = id; },
-    setFinished(value) { finished = value; },
-    /* « repond » ou « suivant ». Même geste pour toutes les réponses, pour n'en favoriser aucune. */
-    play(gesture) {
-      if (!current?.inputs) return;
-      clearTimeout(gestureTimer);
-      gestureTimer = setTimeout(() => current?.inputs?.get(gesture)?.fire(), Math.max(0, guardUntil - Date.now()));
-      waitForAnswer();
-    }
-  };
-})();
 
 /* Réactions calmes, comme une présence qui écoute */
 const REACTIONS = [
@@ -5945,7 +5786,6 @@ function nav(screen) {
   if (screen === "quiz") _refreshScreenMascot("quiz");
   if (screen === "results") _refreshScreenMascot("results");
   if (screen === "bureau") _refreshScreenMascot("bureau");
-  quizTanuki.onNav(screen);
 }
 
 function initApp() {
@@ -10400,7 +10240,6 @@ function openQuiz(id, passNum = null, sourceProfileId = null) {
     ? sourceProfileId
     : (eff.themes.find(t => t.themeId === id)?.sourceProfileIds[0] || assignedProfiles[0]);
   activeQuiz = getAdaptedQuiz(rawQuiz, ownerId);
-  quizTanuki.setProfile(ownerId);
   const qs = ensureQuizState(id);
   const completedCount = getCompletedPassesCount(qs);
   const targetP = passNum || Math.min(qs.unlockedPass, completedCount + 1);
@@ -10512,7 +10351,6 @@ function pick(code) {
   saveState(activeQuiz.id);
   const activeCode = slot.answers[qIdx];
   if (activeCode) {
-    quizTanuki.play("repond");
     const answeredCount = slot.answers.filter(Boolean).length;
     if (answeredCount === 5 || answeredCount === 10 || answeredCount === 15 || answeredCount === 20) {
       const milestoneQuotes = {
@@ -10540,7 +10378,6 @@ function nextQ() {
   if (!slot.answers[qIdx]) return;
   if (qIdx < 19) {
     qIdx++;
-    quizTanuki.play("suivant");
     if (!slot.answers[qIdx]) {
       setMascot("thinking", "m-think");
       $("q-mood").textContent = "Réflexion…";
@@ -10563,13 +10400,11 @@ function prevQ() {
 function openResults(id, passNum = null) {
   const rawQuiz = QUIZZES.find(x => x.id === id);
   if (!rawQuiz) return;
-  if (activeQuiz?.id !== id) quizTanuki.setProfile(state.profileType);
   activeQuiz = getAdaptedQuiz(rawQuiz, state.profileType);
   const qs = ensureQuizState(id);
   const answeredPasses = getAnsweredPasses(qs);
   resultsPassNum = passNum || (answeredPasses.length ? answeredPasses[answeredPasses.length - 1].pass : 1);
   renderResultsView();
-  quizTanuki.setFinished(ensurePassSlot(qs, resultsPassNum, id).answers.every(Boolean));
   nav("results");
   $("r-body").scrollTop = 0; // sans effet tant que l'écran est masqué
 }
