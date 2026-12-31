@@ -59,6 +59,8 @@ button{font-family:inherit;cursor:pointer}
 .tanuki-3d-host{position:relative;display:block;user-select:none;overflow:visible;-webkit-tap-highlight-color:transparent;transition:transform .16s cubic-bezier(.34,1.56,.64,1)}
 .tanuki-3d-host.m-idle,.tanuki-3d-host.m-nod,.tanuki-3d-host.m-breathe,.tanuki-3d-host.m-celebrate,.tanuki-3d-host.m-sleep,.tanuki-3d-host.m-wake,.tanuki-3d-host.m-think,.tanuki-3d-host.m-spin-gi{animation:none}
 .tanuki-3d-host:active{transform:scale(.95)}
+.tanuki-quiz{display:none;flex-shrink:0;aspect-ratio:420/400;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tanuki-quiz canvas{width:100%;height:100%;display:block;pointer-events:none}
 .tanuki-3d-host svg,.tanuki-3d-host canvas{width:100%!important;height:100%!important;display:block;overflow:visible;pointer-events:none}
 .tz1,.tz2,.tz3{animation:tanuki-zzz 2.4s ease-out infinite}
 .tz2{animation-delay:.7s}.tz3{animation-delay:1.4s}
@@ -191,7 +193,12 @@ body.oled-tapis .seg-6 button.on{background:var(--card);color:var(--ink)}
 .drawer-ftr{display:flex;gap:8px;padding:12px 16px calc(var(--bottom-safe) + 8px);border-top:2px solid var(--line);background:#fff;flex-shrink:0}
 /* Bouton global discret Feedback (Bug / Suggestion) */
 .fab-feedback{position:fixed;right:10px;bottom:calc(var(--bottom-safe) + 4px);z-index:45;display:inline-flex;align-items:center;gap:5px;padding:6px 10px;border-radius:99px;background:rgba(65,80,90,.86);color:#fff;border:1.5px solid rgba(255,255,255,.25);box-shadow:0 4px 12px rgba(0,0,0,.2);font:800 11px 'Nunito',sans-serif;backdrop-filter:blur(6px);transition:transform .12s,background .15s}
-#screen-quiz{padding-bottom:calc(62px + var(--bottom-safe))}
+/* Place réservée aux boutons flottants, pour qu'ils ne recouvrent pas ceux du bas de l'écran. */
+#screen-welcome,#screen-quiz,#screen-results{padding-bottom:calc(62px + var(--bottom-safe))}
+.results-body{display:flex;flex-direction:column;gap:8px}
+.results-body>*{flex-shrink:0}
+.results-body .grid{flex:1 0 auto;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:none;grid-auto-rows:minmax(38px,1fr)}
+@media (max-width:480px){.results-body .grid.dual{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .fab-feedback:hover{background:var(--ink)}
 .fab-feedback:active{transform:scale(.96)}
 #modal-identity-admin-viewer.on ~ #fab-feedback,#modal-docs-strip.secure-strip.on ~ #fab-feedback,#modal-identity-admin-viewer.on ~ #btn-oled-toggle,#modal-docs-strip.secure-strip.on ~ #btn-oled-toggle{display:none!important}
@@ -643,6 +650,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
   <div class="scroll" style="margin-top:6px">
     <div class="row" style="gap:12px;align-items:center">
       <div id="q-mascot" class="tanuki-3d-host m-idle" style="width:76px;height:76px;flex-shrink:0;cursor:pointer" onclick="tapMascot('q')" title="Toucher le Tanuki pour un encouragement"></div>
+      <div id="q-tanuki" class="tanuki-quiz" style="width:104px" onclick="tapMascot('q')"></div>
       <div class="bubble" style="flex:1;padding:9px 12px;font-size:13px">
         <b id="q-mood" style="color:var(--sage-d);font-size:11px;text-transform:uppercase;letter-spacing:.06em">Sensei Kumi</b><br>
         <span id="q-speech"></span>
@@ -666,6 +674,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
 <section id="screen-results" class="screen" style="gap:8px">
   <div class="card row" style="gap:12px;padding:10px 12px">
     <div id="r-mascot" class="tanuki-3d-host m-idle" style="width:68px;height:68px;flex-shrink:0;cursor:pointer" onclick="tapMascot('r')" title="Toucher le Tanuki"></div>
+    <div id="r-tanuki" class="tanuki-quiz" style="width:116px"></div>
     <div style="min-width:0;flex:1">
       <div class="row" style="gap:6px;flex-wrap:wrap">
         <span id="r-name" class="truncate" style="background:var(--sage);color:#fff;font-weight:900;font-size:12px;padding:2px 10px;border-radius:99px;max-width:150px"></span>
@@ -676,6 +685,7 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
       <div id="r-subtitle" style="font-size:11px;font-weight:700;color:var(--muted)">Tu peux faire une capture d'écran de cette page ou la transmettre à ton coach.</div>
     </div>
   </div>
+  <div id="r-body" class="scroll results-body">
   <div id="r-pass-tabs" class="pass-tabs" style="display:none"></div>
   <div id="r-counters" class="counters"></div>
   <div id="r-vakog-chart" style="display:none"></div>
@@ -684,7 +694,8 @@ body.oled-tapis .ath-card.complete{background:linear-gradient(180deg,var(--card)
     <span style="font-size:11px;font-weight:800;color:var(--sky-d)">Touche une case pour le détail</span>
   </div>
   <div id="r-grid" class="grid"></div>
-  <div id="r-dual-list" style="display:none;max-height:36dvh;overflow-y:auto;padding-right:2px"></div>
+  <div id="r-dual-list" style="display:none"></div>
+  </div>
   <div class="row" style="gap:8px;flex-wrap:wrap">
     <button class="btn btn-main btn-sm" style="flex:1" onclick="copySummary()">📋 Copier le résumé</button>
     <button id="r-btn-sent" class="btn btn-sm" onclick="toggleSentResult()"></button>
@@ -3165,7 +3176,13 @@ function loadFirebase() {
           db = fs.getFirestore(fbApp);
         }
       }
-      fsApi = fs;
+      if (localStorage.getItem(WIPE_PENDING_KEY)) {
+        // Un autre onglet était ouvert à la déconnexion : la copie des fiches est effacée avant toute lecture.
+        await withTimeout(fs.clearIndexedDbPersistence(db), 3000)
+          .then(() => localStorage.removeItem(WIPE_PENDING_KEY))
+          .catch(err => console.warn("Copie Firestore toujours présente :", err));
+      }
+      fsApi = { ...fs, setDoc: trackedSetDoc(fs) };
       firestoreAvailable = true;
       setSyncBadges("live", "☁️ Connecté");
       // Tentative silencieuse d'authentification anonyme Firebase (satisfait request.auth != null si activée en console)
@@ -3950,6 +3967,40 @@ function deleteLocalAthlete(id) {
   delete map[id];
   writeLocalMap(CACHE_ATHLETES_KEY, map);
 }
+/* ---------- Modifications pas encore confirmées par Firestore ----------
+   { identifiant de la fiche : { champ : numéro d'envoi } }. Sert à ne rien effacer d'important à la déconnexion. */
+const UNSENT_KEY = "dojo_mental_unsent";
+const UNSENT_FIELDS = ["prenom", "nom", "birthDate", "sex", "weight", "judoProfile", "coachNotes", "role", "profileType", "profileTypes", "assignedProfIds"];
+function markUnsent(id, fields) {
+  if (!id || !fields.length) return 0;
+  const map = readLocalMap(UNSENT_KEY);
+  const ticket = Date.now() + Math.random();
+  map[id] = { ...(map[id] || {}) };
+  fields.forEach(f => { map[id][f] = ticket; });
+  writeLocalMap(UNSENT_KEY, map);
+  return ticket;
+}
+function clearUnsent(id, fields, ticket) {
+  const map = readLocalMap(UNSENT_KEY);
+  if (!map[id]) return;
+  fields.forEach(f => { if (map[id][f] === ticket) delete map[id][f]; });
+  if (!Object.keys(map[id]).length) delete map[id];
+  writeLocalMap(UNSENT_KEY, map);
+}
+/* Même appel que Firestore, avec la liste de ce qui n'est pas encore arrivé. */
+function trackedSetDoc(fs) {
+  return (ref, data, opts) => {
+    const sending = fs.setDoc(ref, data, opts);
+    const [col, id, more] = String(ref?.path || "").split("/");
+    if (col === "athletes" && id && !more) {
+      const fields = UNSENT_FIELDS.filter(f => data[f] !== undefined)
+        .concat(Object.keys(data.themes || {}).map(t => "themes." + t));
+      const ticket = markUnsent(id, fields);
+      sending.then(() => clearUnsent(id, fields, ticket), () => {});
+    }
+    return sending;
+  };
+}
 function getSavedSession() {
   try {
     const raw = localStorage.getItem(CACHE_SESSION_KEY);
@@ -4704,6 +4755,7 @@ function syncMascotVisibilityUI() {
     $("settings-mascot-btn").textContent = show ? "Activée" : "Masquée";
     $("settings-mascot-btn").className = show ? "btn btn-main btn-sm" : "btn btn-ghost btn-sm";
   }
+  quizTanuki.refresh();
 }
 function toggleMascotVisibility() {
   const next = !isMascotEnabled();
@@ -4711,6 +4763,160 @@ function toggleMascotVisibility() {
   syncMascotVisibilityUI();
   toast(next ? "🥋 Mascotte activée !" : "🥋 Mascotte masquée.");
 }
+
+/* ---------- Tanuki animé du questionnaire (Rive) ----------
+   Les fichiers sont dans le dossier « tanuki », à publier à côté de cette page. Ils sont
+   chargés à l'ouverture d'un questionnaire. S'ils manquent, si la mascotte est masquée ou
+   si l'appareil demande moins d'animations, la mascotte habituelle reste affichée.
+   Source de l'animation : apps/web/tools/tanuki-rive. */
+const quizTanuki = (() => {
+  const SLEEP_AFTER_MS = 45000; // sans réponse pendant ce délai, il s'endort
+  const GUARD_MS = 1500;        // mise en garde au réveil : un geste demandé pendant ce temps attend la fin
+  const FOLDER = "tanuki/";
+  const OUTFITS = { judo_comp: "judo", judo_loisir: "judo", sport_general: "sport", fitness_wellbeing: "sport" };
+  const PREFIX = { quiz: "q", results: "r" };
+  const calm = window.matchMedia("(prefers-reduced-motion: reduce)");
+  let player = null;  // lecteur Rive, chargé une seule fois
+  let screen = "";
+  let profile = "judo_comp";
+  let finished = false;
+  let current = null; // { key, rive, inputs } : une seule animation à la fois
+  let asleep = false, guardUntil = 0, sleepTimer = 0, gestureTimer = 0;
+
+  function loadPlayer() {
+    if (!player) {
+      player = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = FOLDER + "rive.js";
+        s.onload = () => {
+          if (!window.rive?.Rive) return reject(new Error("Lecteur Rive illisible"));
+          // Aucun appel à un site tiers, même en cas d'échec.
+          window.rive.RuntimeLoader.setWasmUrl(FOLDER + "rive.wasm");
+          window.rive.RuntimeLoader.setWasmFallbackUrl(null);
+          resolve(window.rive);
+        };
+        s.onerror = () => { s.remove(); reject(new Error("Lecteur Rive absent")); };
+        document.head.appendChild(s);
+      });
+      player.catch(() => { player = null; }); // nouvel essai au prochain questionnaire
+    }
+    return player;
+  }
+  function set(name, value) {
+    const input = current?.inputs.get(name);
+    if (input) input.value = value;
+  }
+  function stop() {
+    clearTimeout(sleepTimer);
+    clearTimeout(gestureTimer);
+    asleep = false;
+    guardUntil = 0;
+    const old = current;
+    current = null;
+    if (!old) return;
+    try { old.rive?.cleanup(); } catch (e) {}
+    old.box.style.display = "none";
+    old.box.innerHTML = "";
+    old.host.style.display = isMascotEnabled() ? "block" : "none";
+  }
+  function waitForAnswer() {
+    clearTimeout(sleepTimer);
+    if (screen !== "quiz") return;
+    sleepTimer = setTimeout(() => { asleep = true; set("dort", true); }, SLEEP_AFTER_MS);
+  }
+  function wake() {
+    if (!asleep || !current) return;
+    asleep = false;
+    guardUntil = Date.now() + GUARD_MS;
+    set("dort", false);
+    waitForAnswer();
+  }
+  /* Angle du bras vers le milieu du bouton : 0° à l'horizontale, 90° vers le bas. */
+  function point(target) {
+    if (!current?.inputs || screen !== "results") return;
+    if (!target) { set("pointe", false); return; }
+    const c = current.box.getBoundingClientRect(), t = target.getBoundingClientRect();
+    const x = t.left + t.width / 2, y = t.top + t.height / 2;
+    const left = x < c.left + c.width * 0.45;
+    const fromX = c.left + c.width * (left ? 163 : 247) / 420;
+    const across = Math.max(0, left ? fromX - x : x - fromX);
+    set("gauche", left);
+    set("angle", Math.atan2(y - (c.top + c.height * 228 / 400), across) * 180 / Math.PI);
+    set("pointe", true);
+  }
+  function pointHovered(e) {
+    if (screen === "results") point(e.target?.closest?.("#screen-results :is(button:not(:disabled),a[href])"));
+  }
+  async function refresh() {
+    const prefix = PREFIX[screen];
+    const wanted = prefix && isMascotEnabled() && !calm.matches && (screen === "quiz" || finished);
+    const outfit = OUTFITS[profile] || "ville";
+    const key = wanted ? `${screen}/${outfit}` : "";
+    if (current?.key === key) {
+      if (current.inputs) current.host.style.display = "none";
+      return;
+    }
+    stop();
+    if (!wanted) return;
+    const mine = current = { key, box: $(prefix + "-tanuki"), host: $(prefix + "-mascot"), rive: null, inputs: null };
+    try {
+      const lib = await loadPlayer();
+      if (current !== mine) return;
+      const canvas = document.createElement("canvas");
+      canvas.width = 420;
+      canvas.height = 400;
+      canvas.setAttribute("aria-hidden", "true");
+      mine.box.appendChild(canvas);
+      await new Promise((resolve, reject) => {
+        mine.rive = new lib.Rive({
+          src: `${FOLDER}quiz-${outfit}.riv`,
+          canvas,
+          stateMachine: "Questionnaire",
+          autoplay: true,
+          shouldDisableRiveListeners: true,
+          onLoad: resolve,
+          onLoadError: () => reject(new Error("Animation de Tanuki illisible"))
+        });
+      });
+      if (current !== mine) return;
+      mine.inputs = new Map((mine.rive.stateMachineInputs("Questionnaire") || []).map(i => [i.name, i]));
+      mine.host.style.display = "none";
+      mine.box.style.display = "block";
+      mine.rive.resizeDrawingSurfaceToCanvas();
+      if (screen === "quiz") waitForAnswer();
+      else {
+        set("fini", true);
+        // Sans curseur, il montre d'office le bouton principal.
+        point(document.querySelector(window.matchMedia("(hover: none)").matches
+          ? "#screen-results .btn-main" : "#screen-results button:hover"));
+      }
+    } catch (e) {
+      console.warn("[Tanuki] Animation indisponible, mascotte habituelle conservée.", e);
+      if (current === mine) stop();
+    }
+  }
+  // En phase de capture : le réveil passe avant le clic sur la réponse.
+  window.addEventListener("pointerdown", wake, true);
+  window.addEventListener("keydown", wake, true);
+  document.addEventListener("pointerover", pointHovered);
+  document.addEventListener("focusin", pointHovered);
+  document.documentElement.addEventListener("pointerleave", () => point(null));
+  window.addEventListener("resize", () => { if (current?.inputs) current.rive.resizeDrawingSurfaceToCanvas(); });
+  calm.addEventListener?.("change", refresh);
+  return {
+    refresh,
+    onNav(next) { screen = next; refresh(); },
+    setProfile(id) { profile = id; },
+    setFinished(value) { finished = value; },
+    /* « repond » ou « suivant ». Même geste pour toutes les réponses, pour n'en favoriser aucune. */
+    play(gesture) {
+      if (!current?.inputs) return;
+      clearTimeout(gestureTimer);
+      gestureTimer = setTimeout(() => current?.inputs?.get(gesture)?.fire(), Math.max(0, guardUntil - Date.now()));
+      waitForAnswer();
+    }
+  };
+})();
 
 /* Réactions calmes, comme une présence qui écoute */
 const REACTIONS = [
@@ -5038,6 +5244,7 @@ function saveState(changedThemeId = null) {
 
 async function syncThemeToFirestore(athleteId, themeId, themeData) {
   if (!firestoreAvailable || !db || !fsApi || !athleteId) {
+    markUnsent(athleteId, ["themes." + themeId]);
     syncPending = true;
     setSyncBadges("local", "🟠 Hors ligne");
     return;
@@ -5058,6 +5265,7 @@ async function syncThemeToFirestore(athleteId, themeId, themeData) {
 
 async function syncProfileToFirestore(athleteId, record) {
   if (!firestoreAvailable || !db || !fsApi || !athleteId) {
+    markUnsent(athleteId, Object.keys(record.themes || {}).map(t => "themes." + t));
     syncPending = true;
     setSyncBadges("local", "🟠 Hors ligne");
     return;
@@ -5093,6 +5301,7 @@ function setName(val) {
     const rec = { prenom: state.name, code: state.code, profileType: pTypes[0], profileTypes: pTypes, createdAt: state.createdAt || nowISO(), themes: normalizeThemesMap(state.quizzes) };
     saveLocalAthlete(state.id, rec);
     saveSession({ id: state.id, prenom: state.name, code: state.code, profileType: pTypes[0], profileTypes: pTypes });
+    markUnsent(state.id, ["prenom"]);
     clearTimeout(nameSyncTimer);
     nameSyncTimer = setTimeout(() => {
       if (firestoreAvailable && db && fsApi && state.id && state.name) {
@@ -5439,6 +5648,7 @@ async function submitJudoProfileModal(e) {
     const ath = adminAthletes[adminCurrentAthleteId];
     if (!ath) return;
     ath.judoProfile = jp;
+    markUnsent(ath.id, ["judoProfile"]);
     saveLocalAthlete(ath.id, {
       prenom: ath.prenom, nom: ath.nom, role: ath.role, code: ath.code, profileType: ath.profileType,
       birthDate: ath.birthDate, sex: ath.sex, weight: ath.weight, judoProfile: jp,
@@ -5458,6 +5668,7 @@ async function submitJudoProfileModal(e) {
     }
   } else {
     state.judoProfile = jp;
+    markUnsent(state.id, ["judoProfile"]);
     saveLocalAthlete(state.id, {
       prenom: state.name, code: state.code, profileType: normalizeProfileType(state.profileType),
       birthDate: state.birthDate, sex: state.sex, weight: state.weight, judoProfile: jp,
@@ -5607,6 +5818,7 @@ async function submitProfileInfoModal(e) {
     ath.birthDate = patch.birthDate;
     ath.sex = patch.sex;
     ath.weight = patch.weight;
+    markUnsent(ath.id, ["nom", "birthDate", "sex", "weight"]);
     saveLocalAthlete(ath.id, {
       prenom: ath.prenom, nom: ath.nom, code: ath.code, profileType: ath.profileType,
       birthDate: ath.birthDate, sex: ath.sex, weight: ath.weight, judoProfile: ath.judoProfile,
@@ -5633,6 +5845,7 @@ async function submitProfileInfoModal(e) {
     state.birthDate = patch.birthDate;
     state.sex = patch.sex;
     state.weight = patch.weight;
+    markUnsent(state.id, ["nom", "birthDate", "sex", "weight"]);
     saveLocalAthlete(state.id, {
       prenom: state.name, nom: state.nom, code: state.code, profileType: state.profileType, profileTypes: state.profileTypes,
       birthDate: state.birthDate, sex: state.sex, weight: state.weight, judoProfile: state.judoProfile,
@@ -5732,6 +5945,7 @@ function nav(screen) {
   if (screen === "quiz") _refreshScreenMascot("quiz");
   if (screen === "results") _refreshScreenMascot("results");
   if (screen === "bureau") _refreshScreenMascot("bureau");
+  quizTanuki.onNav(screen);
 }
 
 function initApp() {
@@ -5747,6 +5961,10 @@ function initApp() {
   renderPortalResume();
   syncPortalCguUI();
   nav("portal");
+  try {
+    const notice = sessionStorage.getItem(LOGOUT_NOTICE_KEY);
+    if (notice) { sessionStorage.removeItem(LOGOUT_NOTICE_KEY); toast(notice); }
+  } catch (_) {}
   // Chargement Firebase asynchrone en arrière-plan (0 ms de blocage au démarrage)
   loadFirebase().then(ok => {
     if (ok) loadPermissionsMatrix();
@@ -6010,8 +6228,10 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
     }
 
     // 2. Codes globaux encadrants (Super-Admin, Coach Mental, Professeur, Bureau)
+    // Seul le code qui vient de servir est gardé dans le navigateur, pour travailler hors connexion.
     const saCode = await fetchSuperAdminCode();
     if (trimmedCode === saCode) {
+      setCachedSuperAdminCode(saCode);
       if ($("login-secret")) $("login-secret").value = "";
       await waitPortalWake();
       openAdminDashboard("super_admin");
@@ -6019,6 +6239,7 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
     }
     const adminCode = await fetchAdminCode();
     if (trimmedCode === adminCode) {
+      setCachedAdminCode(adminCode);
       if ($("login-secret")) $("login-secret").value = "";
       await waitPortalWake();
       openAdminDashboard("admin");
@@ -6026,6 +6247,7 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
     }
     const profCode = await fetchProfCode();
     if (trimmedCode === profCode) {
+      setCachedProfCode(profCode);
       if ($("login-secret")) $("login-secret").value = "";
       await waitPortalWake();
       openProfDashboard("Fiches chaise & Licences", "", "");
@@ -6033,6 +6255,7 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
     }
     const bureauCode = await fetchBureauCode();
     if (trimmedCode === bureauCode) {
+      setCachedBureauCode(bureauCode);
       if ($("login-secret")) $("login-secret").value = "";
       await waitPortalWake();
       openBureauDashboard("Statistiques agrégées sans détail");
@@ -6283,25 +6506,134 @@ function stopAthleteUnlockListener() {
   if (typeof athleteUnsubscribe === "function") { athleteUnsubscribe(); athleteUnsubscribe = null; }
 }
 
-function logoutAthlete() {
+/* ---------- Déconnexion : rien ne doit rester sur l'appareil ---------- */
+const KEEP_ON_LOGOUT = [CGU_STORAGE_KEY, CACHE_MASCOT_VISIBLE_KEY, CACHE_PERMISSIONS_KEY, "dojo_legacy_oled"];
+const WIPE_PENDING_KEY = "dojo_wipe_pending";
+const LOGOUT_NOTICE_KEY = "dojo_logout_notice";
+let leavingApp = false;
+
+/* Renvoie ce qui n'est pas confirmé. Résultat : les fiches qui gardent quelque chose de non envoyé. */
+async function sendUnsent(ids) {
+  const local = getLocalAthletes();
+  if (firestoreAvailable && db && fsApi) {
+    await Promise.allSettled(ids.map(id => {
+      const waiting = readLocalMap(UNSENT_KEY)[id];
+      if (!waiting) return null;
+      const record = { ...(local[id] || {}) };
+      const notes = getLocalCoachNotes(id);
+      if (hasCoachNotesContent(notes)) record.coachNotes = notes;
+      const data = {};
+      Object.keys(waiting).forEach(f => {
+        if (f.startsWith("themes.")) {
+          const t = f.slice(7);
+          if (record.themes?.[t]) (data.themes ||= {})[t] = record.themes[t];
+        } else if (record[f] !== undefined) data[f] = record[f];
+      });
+      // Fiche supprimée entre-temps : la renvoyer la ferait réapparaître.
+      if (!local[id] || !Object.keys(data).length) {
+        Object.entries(waiting).forEach(([f, ticket]) => clearUnsent(id, [f], ticket));
+        return null;
+      }
+      return withTimeout(fsApi.setDoc(fsApi.doc(db, "athletes", id), data, { merge: true }), 6000);
+    }));
+  }
+  const left = readLocalMap(UNSENT_KEY);
+  return ids.filter(id => left[id]);
+}
+
+async function leaveApp(stop) {
+  if (leavingApp) return;
+  leavingApp = true;
+  const memberId = state.id;
+  try {
+    toast("Déconnexion en cours…");
+    const everyone = Object.keys(readLocalMap(UNSENT_KEY));
+    const blocked = await sendUnsent(memberId ? [memberId] : everyone);
+    if (blocked.length || !firestoreAvailable) {
+      const ok = window.confirm(
+        "Certaines modifications ne sont peut-être pas encore enregistrées en ligne.\n\n" +
+        "OK : quitter et les effacer de cet appareil.\n" +
+        "Annuler : rester connecté et réessayer avec internet."
+      );
+      if (!ok) { leavingApp = false; return; }
+    }
+    stop();
+    const complete = await wipeDevice(memberId);
+    nav("portal");
+    const notice = complete
+      ? "Tu es déconnecté. Tes données sont effacées de cet appareil."
+      : "Tu es déconnecté. Ferme les autres onglets Dojo Mental, puis recharge cette page pour finir l'effacement.";
+    if (navigator.onLine === false) {
+      toast(notice);
+      window.addEventListener("online", () => location.reload(), { once: true });
+      return;
+    }
+    // Recharger vide aussi la mémoire de la page.
+    try { sessionStorage.setItem(LOGOUT_NOTICE_KEY, notice); } catch (_) {}
+    location.reload();
+  } catch (err) {
+    leavingApp = false;
+    console.warn("Déconnexion incomplète :", err);
+    toast("⚠️ La déconnexion n'a pas abouti. Réessaie.");
+  }
+}
+
+async function wipeDevice(memberId) {
+  // Un autre membre du même appareil peut avoir des réponses non envoyées : elles sont gardées pour lui.
+  const unsent = memberId ? readLocalMap(UNSENT_KEY) : {};
+  delete unsent[memberId];
+  const local = getLocalAthletes();
+  const kept = {};
+  Object.keys(unsent).forEach(id => { if (local[id]) kept[id] = local[id]; else delete unsent[id]; });
+  Object.keys(localStorage)
+    .filter(k => k.startsWith("dojo_") && !KEEP_ON_LOGOUT.includes(k))
+    .forEach(k => localStorage.removeItem(k));
+  if (Object.keys(kept).length) {
+    writeLocalMap(CACHE_ATHLETES_KEY, kept);
+    writeLocalMap(UNSENT_KEY, unsent);
+  }
+
+  adminAthletes = {};
+  profAthletes = {};
+  parentSession = null;
+  const store = db;
+  db = null;
+  firestoreAvailable = false;
+  firebaseInitPromise = Promise.resolve(false);
+  let complete = true;
+  try {
+    if (fbAuth?.currentUser && !fbAuth.currentUser.isAnonymous) await withTimeout(fbAuth.signOut(), 4000);
+  } catch (err) { complete = false; console.warn("Fermeture du compte Firebase :", err); }
+  try {
+    // Firestore garde sa propre copie des fiches dans le navigateur.
+    if (store && fsApi) {
+      await withTimeout(fsApi.terminate(store), 4000);
+      await withTimeout(fsApi.clearIndexedDbPersistence(store), 4000);
+    }
+  } catch (err) { complete = false; localStorage.setItem(WIPE_PENDING_KEY, "1"); console.warn("Copie Firestore non effacée :", err); }
+  return complete;
+}
+
+function logoutAthlete() { return leaveApp(closeAthleteSession); }
+function closeAthleteSession() {
+  clearTimeout(nameSyncTimer);
   stopAthleteUnlockListener();
   state = { id: "", name: "", nom: "", code: "", profileType: "judo_comp", profileTypes: ["judo_comp"], birthDate: "", sex: "", weight: null, judoProfile: emptyJudoProfile(), documentsMeta: {}, createdAt: "", quizzes: {} };
   activeQuiz = null;
-  nav("portal");
 }
 
 /* ---------- Connexion & Paramètres Admin (Coach) ---------- */
 async function prefetchAdminCode() {
+  // Avant toute connexion, les codes ne sont pas copiés dans le navigateur.
   if (!firestoreAvailable || !db || !fsApi) return;
   try {
     const ref = fsApi.doc(db, "config", "admin");
     const snap = await withTimeout(fsApi.getDoc(ref), FIRESTORE_TIMEOUT_MS);
     if (snap.exists() && snap.data()?.code) {
       adminCurrentCode = String(snap.data().code).trim();
-      setCachedAdminCode(adminCurrentCode);
+      if (snap.data()?.bureauCode) bureauCurrentCode = String(snap.data().bureauCode).trim();
       if (snap.data()?.profCode) {
         profCurrentCode = String(snap.data().profCode).trim();
-        setCachedProfCode(profCurrentCode);
       } else {
         fsApi.setDoc(ref, { profCode: profCurrentCode }, { merge: true }).catch(() => {});
       }
@@ -6333,14 +6665,11 @@ async function fetchAdminCode() {
       const snap = await withTimeout(fsApi.getDoc(ref), 2500);
       if (snap.exists() && snap.data()?.code) {
         code = String(snap.data().code).trim();
-        setCachedAdminCode(code);
         if (snap.data()?.profCode) {
           profCurrentCode = String(snap.data().profCode).trim();
-          setCachedProfCode(profCurrentCode);
         }
         if (snap.data()?.bureauCode) {
           bureauCurrentCode = String(snap.data().bureauCode).trim();
-          setCachedBureauCode(bureauCurrentCode);
         }
       } else {
         // Initialise config/admin en arrière-plan (ne bloque pas la connexion)
@@ -6376,7 +6705,6 @@ async function fetchSuperAdminCode() {
       const snap = await withTimeout(fsApi.getDoc(ref), 2500);
       if (snap.exists() && snap.data()?.code) {
         code = String(snap.data().code).trim();
-        setCachedSuperAdminCode(code);
       } else {
         fsApi.setDoc(ref, { code, updatedAt: nowISO() }, { merge: true }).catch(() => {});
       }
@@ -6615,9 +6943,9 @@ function openBureauDashboard(label = "Statistiques agrégées sans détail") {
   nav("bureau");
   startBureauRealtime();
 }
-function logoutBureau() {
+function logoutBureau() { return leaveApp(closeBureauSession); }
+function closeBureauSession() {
   if (typeof bureauUnsubscribe === "function") { bureauUnsubscribe(); bureauUnsubscribe = null; }
-  nav("portal");
 }
 function startBureauRealtime() {
   if (typeof bureauUnsubscribe === "function") { bureauUnsubscribe(); bureauUnsubscribe = null; }
@@ -6736,9 +7064,9 @@ async function loginParent(e) {
     if ($("screen-portal")?.classList.contains("on")) sleepPortalMascot();
   }
 }
-function logoutParent() {
+function logoutParent() { return leaveApp(closeParentSession); }
+function closeParentSession() {
   parentSession = null;
-  nav("portal");
 }
 function renderParentChildren(allMap) {
   const el = $("parent-content");
@@ -6764,12 +7092,12 @@ function renderParentChildren(allMap) {
     </div>`).join("");
 }
 
-function logoutAdmin() {
+function logoutAdmin() { return leaveApp(closeAdminSession); }
+function closeAdminSession() {
   stopAdminRealtime();
   stopLcvssListener("admin");
   stopAdminFeedbacksRealtime();
   adminCurrentAthleteId = null;
-  nav("portal");
 }
 
 function startAdminRealtime() {
@@ -6820,6 +7148,7 @@ function startAdminRealtime() {
         const rT = remoteNotes.updatedAt ? Date.parse(remoteNotes.updatedAt) || 0 : 0;
         const lT = localNotes.updatedAt ? Date.parse(localNotes.updatedAt) || 0 : 0;
         const mergedNotes = lT > rT ? localNotes : (hasCoachNotesContent(remoteNotes) ? remoteNotes : localNotes);
+        if (lT > rT && hasCoachNotesContent(localNotes)) markUnsent(docSnap.id, ["coachNotes"]);
         saveLocalCoachNotes(docSnap.id, mergedNotes);
         const rTypes = normalizeProfileTypes(d.profileType, d.profileTypes);
         next[docSnap.id] = {
@@ -8703,6 +9032,7 @@ async function saveCoachNotes(e) {
   ath.coachNotes = notes;
   ath.judoProfile = nextJp;
   saveLocalCoachNotes(ath.id, notes);
+  markUnsent(ath.id, ["coachNotes", "judoProfile"]);
   saveLocalAthlete(ath.id, {
     prenom: ath.prenom, nom: ath.nom, code: ath.code, profileType: ath.profileType,
     birthDate: ath.birthDate, sex: ath.sex, weight: ath.weight, judoProfile: nextJp,
@@ -10070,6 +10400,7 @@ function openQuiz(id, passNum = null, sourceProfileId = null) {
     ? sourceProfileId
     : (eff.themes.find(t => t.themeId === id)?.sourceProfileIds[0] || assignedProfiles[0]);
   activeQuiz = getAdaptedQuiz(rawQuiz, ownerId);
+  quizTanuki.setProfile(ownerId);
   const qs = ensureQuizState(id);
   const completedCount = getCompletedPassesCount(qs);
   const targetP = passNum || Math.min(qs.unlockedPass, completedCount + 1);
@@ -10181,6 +10512,7 @@ function pick(code) {
   saveState(activeQuiz.id);
   const activeCode = slot.answers[qIdx];
   if (activeCode) {
+    quizTanuki.play("repond");
     const answeredCount = slot.answers.filter(Boolean).length;
     if (answeredCount === 5 || answeredCount === 10 || answeredCount === 15 || answeredCount === 20) {
       const milestoneQuotes = {
@@ -10208,6 +10540,7 @@ function nextQ() {
   if (!slot.answers[qIdx]) return;
   if (qIdx < 19) {
     qIdx++;
+    quizTanuki.play("suivant");
     if (!slot.answers[qIdx]) {
       setMascot("thinking", "m-think");
       $("q-mood").textContent = "Réflexion…";
@@ -10230,12 +10563,15 @@ function prevQ() {
 function openResults(id, passNum = null) {
   const rawQuiz = QUIZZES.find(x => x.id === id);
   if (!rawQuiz) return;
+  if (activeQuiz?.id !== id) quizTanuki.setProfile(state.profileType);
   activeQuiz = getAdaptedQuiz(rawQuiz, state.profileType);
   const qs = ensureQuizState(id);
   const answeredPasses = getAnsweredPasses(qs);
   resultsPassNum = passNum || (answeredPasses.length ? answeredPasses[answeredPasses.length - 1].pass : 1);
   renderResultsView();
+  quizTanuki.setFinished(ensurePassSlot(qs, resultsPassNum, id).answers.every(Boolean));
   nav("results");
+  $("r-body").scrollTop = 0; // sans effet tant que l'écran est masqué
 }
 function selectResultsPass(passNum) {
   resultsPassNum = passNum;
@@ -10313,6 +10649,7 @@ function renderResultsView() {
   }
 
   // Côté questionné : grille Q1–Q20 neutre sur les Thèmes 2 à 8 (aucune pastille vert/orange/rouge).
+  $("r-grid").classList.toggle("dual", isDual);
   $("r-grid").innerHTML = slot.answers.map((ans, i) => {
     const code = ans || "-";
     const sec = isDual && ans !== activeQuiz.unk ? (slot.secondaryAnswers?.[i] || null) : null;
@@ -12115,14 +12452,14 @@ function openProfDashboard(label = "Fiches chaise & Licences", ownerId = "", own
   startLcvssListener("prof");
 }
 
-function logoutProf() {
+function logoutProf() { return leaveApp(closeProfSession); }
+function closeProfSession() {
   stopProfRealtime();
   stopLcvssListener("prof");
   profCurrentAthleteId = null;
   profSessionOwnerId = "";
   profSessionOwnerName = "";
   profAthletes = {};
-  nav("portal");
 }
 
 function stopProfRealtime() {
