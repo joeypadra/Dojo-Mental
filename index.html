@@ -3219,6 +3219,15 @@ let firestoreAvailable = false;
 let firestoreErrorMsg = "";
 let firebaseInitPromise = null;
 let adminCodeSyncedFromCloud = false;
+/* Vrai quand le serveur refuse les codes d'encadrement : ce n'est pas une panne, l'espace est fermé ici. */
+let staffAccessClosed = false;
+const STAFF_CLOSED_MSG = "L'encadrement se connecte maintenant sur l'application mobile, avec une adresse e-mail et un mot de passe.";
+const PARENT_CLOSED_MSG = "La fiche de votre enfant n'est plus affichée sur ce site. Veuillez contacter le club pour la consulter.";
+function noteStaffRefusal(err) {
+  if (!String(err?.code || "").includes("permission-denied")) return false;
+  staffAccessClosed = true;
+  return true;
+}
 
 function withTimeout(promise, ms = FIRESTORE_TIMEOUT_MS) {
   let timer;
@@ -5730,6 +5739,13 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
       const resolvedLocal = localMap[resolvedId] || localRec;
       const role = normalizeUserRole(d.role);
       const displayName = String(d.prenom || rawIdentifier).trim();
+      if (!isEmailLogin && ["super_admin", "admin", "professeur", "bureau", "parent"].includes(role)) {
+        await fetchAdminCode();
+        if (staffAccessClosed) {
+          showErr("login-unified-err", role === "parent" ? PARENT_CLOSED_MSG : STAFF_CLOSED_MSG);
+          return;
+        }
+      }
       if (role === "super_admin") {
         if ($("login-secret")) $("login-secret").value = "";
         await waitPortalWake();
@@ -5828,6 +5844,14 @@ async function performUnifiedLogin(rawIdentifier, rawCode) {
 
     // 2. Codes globaux encadrants (Super-Admin, Coach Mental, Professeur, Bureau)
     // Seul le code qui vient de servir est gardé dans le navigateur, pour travailler hors connexion.
+    // Si le serveur refuse ces codes, un ancien code gardé ici n'ouvre pas une copie périmée des fiches.
+    await fetchAdminCode();
+    if (staffAccessClosed) {
+      showErr("login-unified-err", athleteId
+        ? "Votre prénom ou votre code d'accès est erroné. Veuillez recommencer. " + STAFF_CLOSED_MSG
+        : "Veuillez saisir aussi votre prénom. " + STAFF_CLOSED_MSG);
+      return;
+    }
     const saCode = await fetchSuperAdminCode();
     if (trimmedCode === saCode) {
       setCachedSuperAdminCode(saCode);
@@ -6243,9 +6267,11 @@ async function prefetchAdminCode() {
       fsApi.setDoc(ref, { code: adminCurrentCode, profCode: profCurrentCode, updatedAt: nowISO() }, { merge: true }).catch(() => {});
     }
     adminCodeSyncedFromCloud = true;
+    staffAccessClosed = false;
     firestoreErrorMsg = "";
     setSyncBadges("live", "🟢 Firestore actif");
   } catch (err) {
+    if (noteStaffRefusal(err)) return;
     console.warn("Firestore admin prefetch fallback:", err);
     firestoreErrorMsg = err?.message || "Firestore indisponible";
     setSyncBadges("local", "🟠 Mode local");
@@ -6277,12 +6303,15 @@ async function fetchAdminCode() {
         fsApi.setDoc(ref, { code, profCode: profCurrentCode, updatedAt: nowISO() }, { merge: true }).catch(() => {});
       }
       adminCodeSyncedFromCloud = true;
+      staffAccessClosed = false;
       firestoreErrorMsg = "";
       setSyncBadges("live", "🟢 Firestore actif");
     } catch (err) {
-      console.warn("Firestore admin config fallback:", err);
-      firestoreErrorMsg = err?.message || "Délai Firestore dépassé";
-      setSyncBadges("local", "🟠 Mode local");
+      if (!noteStaffRefusal(err)) {
+        console.warn("Firestore admin config fallback:", err);
+        firestoreErrorMsg = err?.message || "Délai Firestore dépassé";
+        setSyncBadges("local", "🟠 Mode local");
+      }
     }
   }
   adminCurrentCode = code;
